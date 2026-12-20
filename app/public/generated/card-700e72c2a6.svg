@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+  <defs>
+    <linearGradient id="g1031135605bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B2A21"/><stop offset="1" stop-color="#2C4C40"/>
+    </linearGradient>
+    <linearGradient id="g1031135605panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#33584B"/><stop offset="1" stop-color="#1E3329"/>
+    </linearGradient>
+    <radialGradient id="g1031135605glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E2C275" stop-opacity="0.5"/><stop offset="1" stop-color="#E2C275" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="g1031135605dots" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.4" fill="#F4F1E6" opacity="0.14"/>
+    </pattern>
+    <linearGradient id="g1031135605fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2A21" stop-opacity="0"/><stop offset="1" stop-color="#1B2A21" stop-opacity="0.9"/>
+    </linearGradient>
+    <clipPath id="g1031135605clip"><rect x="96" y="168" width="888" height="568" rx="48"/></clipPath>
+  </defs>
+
+  <rect width="1080" height="1440" fill="url(#g1031135605bg)"/>
+  <rect width="1080" height="1440" fill="url(#g1031135605dots)"/>
+  <circle cx="930" cy="90" r="360" fill="url(#g1031135605glow)"/>
+  <circle cx="60" cy="1380" r="300" fill="url(#g1031135605glow)" opacity="0.55"/>
+
+  <!-- 顶部栏 -->
+  <rect x="96" y="92" width="18" height="18" rx="5" fill="#E2C275"/>
+  <text x="132" y="110" font-size="28" fill="#F4F1E6" opacity="0.82" letter-spacing="4" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">银行人考证成长 · 知识卡片</text>
+  <rect x="884" y="80" width="100" height="46" rx="23" fill="#E2C275" opacity="0.95"/>
+  <text x="934" y="112" font-size="26" font-weight="700" fill="#1B2A21" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">05</text>
+
+  <!-- 场景插画面板 -->
+  <rect x="96" y="168" width="888" height="568" rx="48" fill="url(#g1031135605panel)" stroke="#E2C275" stroke-opacity="0.35" stroke-width="3"/>
+  <g clip-path="url(#g1031135605clip)">
+    <g transform="translate(110 182)">
+    <polygon points="430,90 690,220 170,220" fill="#E2C275" opacity="0.85"/>
+    <rect x="150" y="220" width="560" height="22" rx="8" fill="#121E17" opacity="0.8"/>
+    <rect x="196" y="250" width="46" height="190" rx="8" fill="#F4F1E6" opacity="0.3"/><rect x="186" y="238" width="66" height="18" rx="6" fill="#E2C275" opacity="0.8"/><rect x="186" y="440" width="66" height="16" rx="6" fill="#E2C275" opacity="0.8"/><rect x="310" y="250" width="46" height="190" rx="8" fill="#F4F1E6" opacity="0.3"/><rect x="300" y="238" width="66" height="18" rx="6" fill="#E2C275" opacity="0.8"/><rect x="300" y="440" width="66" height="16" rx="6" fill="#E2C275" opacity="0.8"/><rect x="424" y="250" width="46" height="190" rx="8" fill="#F4F1E6" opacity="0.3"/><rect x="414" y="238" width="66" height="18" rx="6" fill="#E2C275" opacity="0.8"/><rect x="414" y="440" width="66" height="16" rx="6" fill="#E2C275" opacity="0.8"/><rect x="538" y="250" width="46" height="190" rx="8" fill="#F4F1E6" opacity="0.3"/><rect x="528" y="238" width="66" height="18" rx="6" fill="#E2C275" opacity="0.8"/><rect x="528" y="440" width="66" height="16" rx="6" fill="#E2C275" opacity="0.8"/><rect x="644" y="250" width="46" height="190" rx="8" fill="#F4F1E6" opacity="0.3"/><rect x="634" y="238" width="66" height="18" rx="6" fill="#E2C275" opacity="0.8"/><rect x="634" y="440" width="66" height="16" rx="6" fill="#E2C275" opacity="0.8"/>
+    <rect x="130" y="456" width="600" height="26" rx="10" fill="#121E17" opacity="0.9"/>
+    <rect x="170" y="482" width="520" height="20" rx="10" fill="#121E17" opacity="0.6"/>
+    <circle cx="430" cy="164" r="34" fill="#121E17" opacity="0.85"/>
+    <path d="M414 164 l12 12 l22 -24" fill="none" stroke="#E2C275" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M760 300 l52 20 v50 c0 44 -22 74 -52 90 c-30 -16 -52 -46 -52 -90 v-50 z" fill="#121E17" opacity="0.85"/>
+    <path d="M742 358 l14 14 l26 -28" fill="none" stroke="#E2C275" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </g>
+
+  <!-- 标题与正文 -->
+  <text x="96" y="852" font-size="80" font-weight="900" fill="#F4F1E6" font-family="'Noto Serif SC','Songti SC','SimSun',serif" letter-spacing="2">可以马上做的 3 件事</text>
+  <rect x="96" y="934" width="132" height="12" rx="6" fill="#E2C275"/>
+  <circle cx="106" cy="998" r="6" fill="#E2C275"/><text x="130" y="1012" font-size="42" fill="#F4F1E6" opacity="0.88" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">先看官方原文，确认时间节点与报名条件</text><circle cx="106" cy="1066" r="6" fill="#E2C275"/><text x="130" y="1080" font-size="42" fill="#F4F1E6" opacity="0.88" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">对照自己的条线，判断这本证/这次机会是否</text><text x="130" y="1148" font-size="42" fill="#F4F1E6" opacity="0.88" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">相关</text><circle cx="106" cy="1202" r="6" fill="#E2C275"/><text x="130" y="1216" font-size="42" fill="#F4F1E6" opacity="0.88" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">把时间写进日历，按周倒排 2-3 个准备动作</text>
+
+  <!-- 底部 -->
+  <line x1="96" y1="1326" x2="984" y2="1326" stroke="#F4F1E6" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="96" y="1378" font-size="26" fill="#F4F1E6" opacity="0.62" letter-spacing="2" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">银行人考证成长</text>
+  <text x="984" y="1378" font-size="26" fill="#F4F1E6" opacity="0.62" letter-spacing="2" text-anchor="end" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">收藏 · 转给需要的同事</text>
+</svg>

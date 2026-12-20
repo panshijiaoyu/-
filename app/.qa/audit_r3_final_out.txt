@@ -1,0 +1,148 @@
+
+===== A. FR-71 每日选题：登录即生成 / 同日不重复 / 换一批 / 断网降级 =====
+PASS | 进入选题页自动生成 3 条（联网） | 新增 3 条；engine=rule provider=bing
+PASS | 3 条选题 100% 带真实 sourceUrl（H-15） | 从柜员到行长，银行员工晋升需→https://www.sohu.com/a/710932700_121124003 ; 校招速看｜中国工商银行人才招→https://job.icbc.com.cn/pc/index.html ; AFP金融理财师_AFP认证→https://www.licaiedu.com/afp
+PASS | daily_topics_v1 以本地日期为锚存 3 条索引 | date=2026-12-20 items=3
+PASS | 每条索引含 sourceTrust（权威 / 一般） | general/BOTH,general/BOTH,general/BOTH
+PASS | daily_topics_v1 独立 key 持久化，未写入 wxops:v1 | namespace=true
+PASS | 自动生成写入操作流水（可审计） | 每日自动生成 3 条选题（联网·规则；检索：bing）
+PASS | 同日第 2 次进入不重复生成（XF-12 ①） | topics 9 → 9
+PASS | 同日第 3 次进入仍不重复生成 | topics=9
+PASS | probeDateChange=false / hasTodayPool=true | probe=false has=true
+PASS | 采纳当日选题成功（进入写稿） | ar_v6axke5nwut1b4
+PASS | 「换一批」保留已采纳选题（不覆盖已采纳 / 已写稿） | pool=tp_v6axk,tp_v6ay6,tp_v6az2
+PASS | 「换一批」产生了新选题 | 新增 2 条：2026中级会计师报名条件、报名 / 在职提升观察：AFP最新信息与行
+PASS | 「换一批」新选题不与已有标题重复（7 天去重生效）
+PASS | 换一批后当日池仍 ≤3 条 | items=3
+PASS | （观察）换一批新增条数与池内索引条数一致性 | 新增 2 条，池内新增引用 2 条
+PASS | 新增选题全部进入当日池索引（无孤儿选题）
+PASS | 换一批后当日池未被置为 degraded（QA-R3-01 修复） | degraded=false focusCursor=1
+PASS | 检索主题轮换游标 +1（focus=基金从业） | focusCursor=1
+PASS | 第 2 次「换一批」仍能拿到新候选（不恒 0） | 新增 2 条：经济专业技术资格考试（初级、 / 2026年度中级会计专业技术
+PASS | 第 2 次换一批不与既有标题重复（7 天去重仍生效）
+PASS | 第 2 次换一批池仍可用且游标推进到 2（focus=银行校招） | degraded=false focusCursor=2
+PASS | 连续换批仍保留已采纳项 | pool=tp_v6axk,tp_v6b0d,tp_v6b0d
+PASS | 断网（真网络异常）→ degraded 空池，不伪造当日选题 | degraded=true items=0
+PASS | 断网时未写入任何伪造选题 | topics 13 → 13
+PASS | 断网有用户可见提示（降级不静默） | 联网不可用，未生成新选题（内容引擎未启动或不可达）
+PASS | 降级后进入重试冷却窗口（15 分钟） | cooldown=true
+PASS | 冷却期内 probeDateChange=false（不重复触发） | probe=false
+PASS | 冷却期内进入选题页不发起新的联网请求 | fetch 7 → 7
+PASS | 冷却到期（generatedAt 早于 15 分钟）→ 冷却解除 | cooldown=false
+PASS | 冷却到期后再次进入可重新联网生成（降级可自愈） | degraded=false items=3
+PASS | 无来源选题在 store 层被拦截（禁写稿，FR-71 ②） | ret=null toast=该选题来源待补：无来源选题禁用写稿（FR-71 ②）
+PASS | 联网选题（带 engine）无 sourceUrl 时 adoptTopic 亦被拦（QA 观察项 3 修复） | ret=null toast=该选题来源待补：无来源选题禁用写稿（FR-71 ②），请先换一批带来源的选题
+
+===== A2. FR-71 ③ 标题归一化 / 相似度 / 7 天窗口 =====
+PASS | 标题归一化（全角/标点/空白） | 2026银行从业考试
+PASS | 近似标题相似度 ≥0.8（判为重复） | 0.91
+PASS | 不同主题标题不误判重复 | 0.10
+PASS | 7 天窗口过滤（8 天前不再参与去重） | 6 天前
+PASS | 7 天去重默认不含今天（QA-R3-01 修复：避免换一批被当日标题排空） | 6 天前
+PASS | includeToday=true 时可显式包含今天（语义保留） | 6 天前,今天
+
+===== B. FR-72 质量门禁四口径 / DRAFT_QUALITY_FAIL / 缓存不生效 / 人工 override =====
+PASS | 联网生成公众号文章成功 | blocks=13 facts=1 engine=rule sources=1
+PASS | 生成稿纳入质量门禁适用范围（wechat + generation） | platform=wechat generation=true
+PASS | 生成后自动产出 4 口径质量报告并存 quality_reports_v1 | anchorCoverage=false,compliance=true,wordCount=false,structure=false
+  明细：anchorCoverage:[锚点覆盖 1/1=100%（阈值 ≥90%）；存在 2 个未登记锚点：[src:2]、[src:3]] || compliance:[合规命中 0 处] || wordCount:[正文 647 字（要求 1200~2000 字）] || structure:[结构不完整：缺少风险提示]
+  阈值：{"anchorCoverageMin":0.9,"wordCountMin":1200,"wordCountMax":2000,"h2Min":3,"sourceMin":1,"staleDays":365}
+PASS | 字数口径有实测值 | 字数=647
+PASS | 四口径不达标 → 状态置 DRAFT_QUALITY_FAIL（不静默放行） | status=DRAFT_QUALITY_FAIL failures=3
+PASS | canBeReady 阻断并列出未达标项 | 事实核查未通过：仍有 1 条论断未核实（未核实 1 / 存疑 0） | 质量门禁未通过：事实锚点覆盖率：锚点覆盖 1/1=100%（阈值 ≥90%）；存在 2 个未登记锚点：[src:2]、[src:3] / 字数：正文 647 字（要求 1200~2000 字） / 结构完整：结构不完整：缺少风险提示
+PASS | 质量未达标时状态可观测 | status=DRAFT_QUALITY_FAIL
+PASS | 质量结论实时复算，不读 qualityReports 缓存（缓存撒谎仍被拦） | report.passed=false canBeReady.ok=false
+PASS | 人工确认必须填写原因（空原因被拒） | 人工确认必须填写原因（留痕可审计）
+PASS | 人工确认留痕（operator/at/note/fingerprint） | {"at":"2026-12-20 09:34","operator":"管理员","note":"QA：人工复核确认正文事实无误，接受字数偏低","fingerprint":"8121b231"}
+PASS | 人工确认后文章回到草稿（继续流程） | status=DRAFT
+PASS | 人工确认写入审计流水 | 人工确认质量达标：从柜员到行长，银行员工晋升需要通多少关？（原因：QA：人工复核确认正文事实无误，接受字数偏低；未达标项：3 项）
+PASS | 留痕指纹与当前内容一致 → 豁免有效 | fpMatch=true
+PASS | 人工确认豁免使 canBeReady 放行且列出豁免项（留痕可审计） | ok=true waived=质量四口径未达标，已由人工确认豁免（管理员 · 2026-12-20 09:34）：QA：人工复核确认正文事实无误，接受字数偏低 reasons=
+PASS | 正文改动后人工确认留痕自动失效（指纹不匹配） | fpMatch=false
+PASS | 改正文后 canBeReady 重新阻断（人工确认无法绕过） | 质量门禁未通过：事实锚点覆盖率：锚点覆盖 1/1=100%（阈值 ≥90%）；存在 2 个未登记锚点：[src:2]、[src:3] / 字数：正文 676 字（要求 1200~2000 字） / 结构完整：结构不完整：缺少风险提示
+PASS | 改正文后质量报告重新判不通过 | passed=false failures=3
+PASS | 未达标文章不会停留在可发布/已复核状态 | status=DRAFT
+PASS | 结构性变更同步清 qualityReports / qualityOverride（缓存失效） | before=1 after=0
+
+===== C. FR-75~78 小红书工作台：双栏分层 / 卡片级编辑 / 换图回退 / 导出包自检 =====
+PASS | 存在可装载的小红书选题文章 | ar_teller_to_rm topic=tp_teller_to_rm
+PASS | 装载工作台：种子笔记图集卡片数 ≥5（FR-75 ②） | cards=5 title=柜员转岗客户经理的证书清单
+PASS | 卡片编号 01…NN 连续 | 01,02,03,04,05
+PASS | 文字层与画面分离（renderText / textLayer / assetId 分字段） | sample={"title":"柜员转岗客户经理\n先补这 3 张证","lines":["从柜面转客户经理，考核的东西全变了：不只
+PASS | 卡片改标题同步 renderText（文字层） | QA 改文案标题/QA 改文案标题
+PASS | 改文案不重置图片（assetId/imageUrl/来源保持） | asset undefined → undefined
+PASS | 素材库命中 AI 素材（provider=imagegen-asset，/generated/*.png） | imagegen-asset /generated/city-finance__navy-gold__v1__6886ff30.png
+PASS | 替换为素材库 AI 图成功并记录 assetId / 来源 | src=imagegen assetId=city-finance__navy-gold__v1__6886ff30
+PASS | 换图片不重置文案（title / renderText 保持） | QA 改文案标题
+PASS | 替换写入历史（可回退） | {"assetId":"","source":"design-svg","replacedAt":"2026-12-20 09:34"}
+PASS | 规格不达标（800×800）被阻断且不污染当前配图 | toast=配图替换被阻断：素材规格不达标：800×800（需 3:4、≥720×960）
+PASS | replaceAsset 纯函数也拒绝非 3:4 素材 | 素材规格不达标：1000×1000（需 3:4、≥720×960）
+PASS | 一键回退到上一张素材 | imageUrl=undefined
+PASS | 无历史可回退时给出提示（不报错） | 没有可回退的历史素材
+PASS | 新增卡片（默认沿用当前 scene / palette） | xc_v6b0uad43yx05r
+PASS | 新增卡片带合法 scene/palette | data-chart/crimson-cream
+PASS | 拖拽排序生效 | 首卡=xc_v6b0u
+PASS | 排序后编号重排连续 | 01,02,03,04,05,06
+PASS | 复制卡片生效 | len=7
+PASS | 删除卡片生效 | len=6
+PASS | 可加到上限 18 张 | len=18
+PASS | 超 18 张被阻断并提示拆分笔记 | 图集已达上限 18 张，请拆分笔记或删除不用的卡片
+PASS | 满 18 张时复制亦被阻断 | 图集已达上限 18 张，无法复制
+PASS | 最后一张卡片不可删除（图集不为空） | len=1
+PASS | 标题超 20 字被截断 / 阻断（≤20） | len=20
+PASS | 正文超 1000 字符被截断（≤1000） | len=1000
+PASS | 话题超 10 个被截断（≤10） | len=10
+PASS | 满足条件时导出自检通过 | files=6 missing=0 reasons=
+PASS | 导出包 6 类文件齐全（配图按 01-cover.png 起编号 + 5 个文本件） | 01-cover.png,文案.txt,话题.txt … 共 6
+PASS | 缺配图 → 自检不通过并列出缺失文件 | 01-cover.png（缺配图）
+PASS | 未确认 AI 标识 → 导出阻断 | 尚未确认 AI 生成标识（FR-35 / FR-67）|导出包缺少 1 项：AI声明勾选清单.md（未确认 AI 生成标识）
+PASS | 合规命中 → 导出阻断 | 合规预检命中高危词，禁止导出
+PASS | 事实不一致 → 导出阻断 | 事实一致性校验未通过，禁止导出
+PASS | 卡片 19 张 → 超限阻断 | 图集 19/18 张，超限请拆分笔记
+PASS | 单卡标题超 20 字 → 阻断 | 卡片 01-cover.png 标题 22/20 字
+PASS | 导出 ≠ 发布 口径存在（V-08 无官方发布 API） | 导出 ≠ 发布：本导出包为人工上传素材，平台无官方发布 API，小红书侧不提供自
+PASS | （观察）3 张卡片的图集 → 导出自检阻断 | reasons=图集 3 张，至少需 5 张（FR-75 ②）
+PASS | 联网「一键出笔记」→ 图集卡片 5~6 张且 ≤18（FR-75 ②） | article=ar_v6b12hghg4urt5 cards=6 title=银行人成长｜柜员
+
+===== D. FR-79~82 素材库：manifest 命中 / 未命中回退 / 禁用覆盖 / 违规条目剔除 / 规格质检 =====
+PASS | 加载权威 manifest.json（P0 12 张 ImageGen 成品） | entries=12 generatedAt=2026-12-20T00:26:55
+PASS | 素材统计：12 张 imagegen / 覆盖 12 组合 | {"total":12,"enabled":12,"imagegen":12,"coveredCombos":12}
+PASS | 6 场景 × 5 配色 = 30 组合（矩阵规模与引擎常量一致） | size=30
+PASS | 全部条目 hasText=false / 3:4 / 1080×1440 | 3:4 1080x1440 hasText=false
+PASS | 全部条目 prompt 含 no text 约束（文字与画面分离，FR-80） | 12/12
+PASS | 12 个 (scene,palette) 组合全部命中 AI 素材（provider=imagegen-asset） | 12/12
+PASS | 未入库组合回退 design-svg（fallback=true，不伪造素材） | design-svg fallback=true
+PASS | 未覆盖组合 hasAsset=false（UI 可标「仅设计渲染兜底」） | bank-hall/violet-mist
+PASS | 禁用素材后不再参与命中（回退 design-svg） | city-finance__navy-gold__v1__688 → design-svg
+PASS | 禁用写入 asset_manifest_v1 覆盖态 | {"city-finance__navy-gold__v1__6886ff30":false}
+PASS | 重新启用后恢复命中 | imagegen-asset
+PASS | 违规条目（hasText≠false / prompt 无 no-text / scene 非法 / 缺 id）被剔除 | 保留 1 条：good-one
+PASS | manifest 缺失 → 空清单优雅回退 design-svg（不抛错不白屏） | entries=0 err=manifest 404
+PASS | 规格质检通过：1080×1440（3:4）
+PASS | 边界：720×960 达标（≥720×960）
+PASS | 非 3:4 判不合格
+PASS | 低于 720×960 判不合格
+PASS | 单图体积超 5MB 阈值判不合格（V-05 可配置） | maxBytes=5242880
+PASS | 2.4MB 素材通过体积校验
+PASS | V-05 单图体积阈值标注「待核实」（未硬编码为平台规则） | maxBytesVerified=false
+
+===== E. FR-73 LLM 双轨配置（key 不入库）+ 命名空间隔离 =====
+PASS | 配置元数据写入 llm_config_v1（baseUrl / model） | {"schemaVersion":1,"baseUrl":"https://api.deepseek.com/v1","model":"deepseek-chat","configuredAt":"2026-12-20 09:34","maskedHint":"****（仅存服务
+PASS | llm_config_v1 不含 key / 敏感字段（key 不入库，FR-73 ④） | {"schemaVersion":1,"baseUrl":"https://api.deepseek.com/v1","model":"deepseek-chat","configuredAt":"2026-12-20 09:34","ma
+PASS | .env.local 模板含三项关键变量（一键复制） | # 复制到 app/.env.local（该文件不入库、不随导出包外泄） ⏎ # 任意 OpenAI 兼容端点均可：DeepSeek / 通义千问 / 豆包方舟 / OpenAI … ⏎ LLM_BASE_URL=https://api.deepseek.com/v1 ⏎ LLM_API_KEY=s
+PASS | 5 个新增命名空间独立 key | daily_topics_v1,quality_reports_v1,xhs_workbench_v1,asset_manifest_v1,llm_config_v1
+PASS | wxops:v1 中不含任何命名空间 key（隔离） | len(wxops:v1)=26685
+PASS | wxops:v1 版本仍为 2（结构未破坏） | version=2 stateKeys=17
+PASS | 5 个命名空间字段未进入 wxops:v1 partialize | 无
+
+===== F. XF-19 既有门禁回归 =====
+PASS | READY 文章结构性变更 → 回退草稿并计退回 | status=DRAFT rc=1
+PASS | VIEWER 下新增 action 亦被拦截（ensureDailyTopics/toggleAsset/confirmQualityOverride） | {"t":6,"a":7,"wb":[]} vs {"t":6,"a":7,"wb":[]}
+PASS | 角色矩阵未被破坏
+
+===== G. 异常与边界：清空 localStorage / 重置数据 =====
+PASS | 重置数据后恢复种子（词库 / 文章） | words=29 articles=7
+PASS | 重置后 quality_reports_v1 清空 | {}
+PASS | 重置后 daily_topics_v1 复位（下一次进入重新生成） | {"schemaVersion":1,"date":"","generatedAt":"","engine":"rule","provider":"","deg
+
+==== 合计 128 项，通过 128 项，失败 0 项 ====

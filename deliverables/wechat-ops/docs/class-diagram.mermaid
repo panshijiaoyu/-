@@ -1,0 +1,190 @@
+classDiagram
+    direction TB
+
+    class User {
+        +uuid id
+        +string email
+        +string phone
+        +string displayName
+        +Role role
+        +Status status
+        +login(account, code) Token
+    }
+    class Role {
+        <<enumeration>>
+        ADMIN
+        EDITOR
+        VIEWER
+    }
+    class Account {
+        +uuid id
+        +string name
+        +string appId
+        +boolean isActive
+    }
+    class TopicPool {
+        +uuid id
+        +date poolDate
+        +string[] candidateTitles
+        +generate(date) TopicPool
+        +refresh() Topic[]
+    }
+    class Topic {
+        +uuid id
+        +string title
+        +string reason
+        +int hotScore
+        +int viralScore
+        +string[] readerTags
+        +TopicStatus status
+        +adopt() Article
+    }
+    class Article {
+        +uuid id
+        +string title
+        +string contentMd
+        +Style style
+        +ArticleStatus status
+        +int wordCount
+        +boolean aiLabeled
+        +generate() Article
+        +changeStatus(next) void
+    }
+    class Source {
+        +uuid id
+        +string title
+        +string url
+        +string authorityType
+        +string domain
+        +boolean isWhitelisted
+    }
+    class FactCheckRecord {
+        +uuid id
+        +Verdict verdict
+        +jsonb checklist
+        +boolean blocked
+        +run(articleId) FactCheckRecord
+    }
+    class FactItem {
+        +uuid id
+        +string claim
+        +FactStatus status
+        +float confidence
+        +string evidenceQuote
+    }
+    class ComplianceCheck {
+        +uuid id
+        +RiskLevel riskLevel
+        +jsonb hits
+        +boolean passed
+        +check(articleId) ComplianceCheck
+    }
+    class TitleCandidate {
+        +uuid id
+        +string title
+        +float ctrEstimate
+        +string formula
+        +boolean chosen
+    }
+    class ImageAsset {
+        +uuid id
+        +ImageKind kind
+        +ImageStyle style
+        +string url
+        +int width
+        +int height
+        +string prompt
+        +generate(articleId, style) ImageAsset[]
+    }
+    class ReferenceArticle {
+        +uuid id
+        +string sourceName
+        +string url
+        +string title
+        +string viralBreakdown
+        +int viralScore
+        +string copyrightNotice
+        +collect() ReferenceArticle[]
+    }
+    class PublishRecord {
+        +uuid id
+        +Channel channel
+        +datetime scheduledAt
+        +PublishStatus status
+        +string shareUrl
+        +schedule(at) PublishRecord
+        +execute() void
+    }
+    class ShareLink {
+        +uuid id
+        +string token
+        +Permission permission
+        +datetime expiresAt
+        +boolean revoked
+        +create(articleId, opts) ShareLink
+        +access(token) Article
+    }
+    class RecycleBin {
+        +uuid id
+        +string entityType
+        +jsonb snapshot
+        +datetime purgeAfter
+        +restore() void
+    }
+
+    class TopicService {
+        +dailyGenerate(date) TopicPool
+        +refresh(poolId) Topic[]
+        +scoreViral(topics) Topic[]
+    }
+    class ArticleService {
+        +generate(topicId, style) Article
+        +assembleRagContext(topic) Context
+    }
+    class FactCheckService {
+        +extractFacts(contentMd) FactItem[]
+        +verify(fact, source) Verdict
+        +buildChecklist(article) FactCheckRecord
+    }
+    class ImageService {
+        +generateCover(article, style) ImageAsset
+        +generateInline(article, style) ImageAsset[]
+    }
+    class ReferenceService {
+        +collect(sources) int
+        +scoreViral(article) int
+    }
+    class RecordService {
+        +list(filters) Page
+        +softDelete(ids) RecycleBin[]
+        +cleanup(beforeDate) int
+    }
+    class ShareService {
+        +create(articleId, opts) ShareLink
+        +validate(token) boolean
+    }
+
+    User "1" --> "0..*" Article : 创建/复核
+    User "1" --> "0..*" ShareLink : 生成
+    Account "1" --> "0..*" Article : 定向分发
+    TopicPool "1" --> "0..*" Topic : 包含
+    Topic "1" --> "0..1" Article : 产出
+    Article "1" --> "0..*" FactItem : 事实条目
+    Article "1" --> "0..1" FactCheckRecord : 核查记录
+    Article "1" --> "0..1" ComplianceCheck : 合规校验
+    Article "1" --> "0..*" TitleCandidate : 标题候选
+    Article "1" --> "0..*" ImageAsset : 配图
+    Article "1" --> "0..1" PublishRecord : 发布
+    Article "1" --> "0..1" ShareLink : 分享
+    Article "1" --> "0..1" RecycleBin : 软删除
+    FactItem "*" --> "1" Source : 引用来源
+
+    TopicService ..> Topic : 生成/评分
+    ArticleService ..> Article : 生成
+    ArticleService ..> Source : RAG检索
+    FactCheckService ..> FactItem : 抽取/验证
+    FactCheckService ..> FactCheckRecord : 输出
+    ImageService ..> ImageAsset : 生成
+    ReferenceService ..> ReferenceArticle : 采集/评分
+    RecordService ..> RecycleBin : 软删除/清理
+    ShareService ..> ShareLink : 生成/校验

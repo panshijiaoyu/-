@@ -1,0 +1,83 @@
+sequenceDiagram
+    autonumber
+    actor U as 运营者
+    participant TP as Topics 页
+    participant DT as dailyTopics 编排
+    participant ST as useAppStore
+    participant CE as contentEngine(引擎)
+    participant QG as QualityGate
+    participant CO as Compose 页
+    participant XS as XhsStudio 工作台
+    participant AM as assetManifest
+    participant EX as xhsExport / exportCheck
+
+    U->>TP: 进入选题页
+    TP->>DT: ensureToday({platform:'all'})
+    DT->>DT: probeDate() / getRecentTitles(7d)
+    alt 今日未生成或跨天
+        DT->>CE: POST /topics {date,count:3,exclude}
+        CE-->>DT: TopicsResponse{engine,provider,topics[sourceUrl]}
+        DT->>DT: 7 天去重 + 来源校验 + 构建索引
+        DT->>ST: setNamespaced(daily_topics_v1, pool)
+        DT->>ST: 合并实体进 wxops:v1.topics
+    else 今日已生成
+        DT-->>TP: 复用当日池（不重复生成）
+    end
+    TP->>U: 展示 3 条 + ProvenanceBadge(联网/规则/较旧来源)
+    Note over TP: 无 sourceUrl → 禁用「写稿」(FR-71②)
+
+    U->>TP: 采纳选题
+    TP->>ST: adoptTopic(topicId)
+    ST-->>CO: 跳转 /compose/:id（DRAFT）
+
+    U->>CO: 点击「联网生成文章」
+    CO->>CE: POST /article {topic,platform,sources}
+    CE-->>CO: ArticleResponse{engine,sources,article.blocks/facts}
+    CO->>QG: evaluate(article, sources)
+    QG->>QG: 锚点覆盖≥90% / 合规零命中 / 字数1200~2000 / ≥3H2+来源
+    alt 四口径全过
+        QG-->>ST: qualityReport(passed=true) → quality_reports_v1
+        ST-->>U: 可继续人工复核
+    else 任一不达标
+        QG-->>ST: qualityReport(passed=false, failures[])
+        ST->>ST: article.status = DRAFT_QUALITY_FAIL
+        ST-->>U: QualityReportPanel 列出未达标项
+        opt 人工确认质量达标
+            U->>ST: confirmQualityOverride(id, note)
+            ST->>ST: 留痕 + 审计日志（FR-45）
+        end
+    end
+
+    U->>XS: 对选题点击「生成小红书笔记」
+    XS->>CE: POST /xhs {title,lines,facts,links}
+    CE-->>XS: NoteResponse{note.cards[scene,palette]}
+    XS->>ST: loadXhsWorkbench(topicId) 装载双栏工作台
+    Note over XS: 左栏文案(title/body/tags) 右栏卡片预览
+
+    loop 每张卡片
+        U->>XS: 编辑卡片(kind/title/lines/scene/palette/badge/排序)
+        XS->>ST: updateWorkbenchCard(cardId, patch)
+        ST->>ST: 文字层重渲染 + 安全区/对比度即时反馈
+        U->>XS: 选择配图来源
+        XS->>AM: resolve(scene, palette)
+        alt 命中 imagegen 素材
+            AM-->>XS: /generated/*.png (provider=imagegen-asset)
+        else 未命中
+            AM->>CE: POST /image {scene,palette,...}
+            CE-->>AM: design-svg 兜底 (fallback=true, warning)
+            AM-->>XS: SVG 图 + 降级徽标
+        end
+        XS->>ST: replaceCardAsset → specCheck(3:4,≥720×960,体积)
+        ST->>ST: assetHistory.push（可回退）
+    end
+
+    U->>XS: 点击「导出包」
+    XS->>EX: checkExportPackage(wb)
+    EX->>EX: 6类文件 + 比例/张数/字数/话题/合规/一致性/AI标识
+    alt 完整性自检通过
+        EX-->>U: 下载 01-cover.png…NN-card.png + 文案.txt + 话题.txt + AI声明.md + 风险提示.txt + manifest.json
+        Note over U,EX: 导出 ≠ 发布（无官方发布 API，V-08）
+        EX->>ST: 写审计日志
+    else 存在缺失
+        EX-->>U: 列出缺失项，导出按钮置灰
+    end

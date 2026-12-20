@@ -1,0 +1,31 @@
+PASS | A1 页面出现「今日爆款主题推荐 · 分方向」标题（h2） | h2=今日爆款主题推荐 · 分方向
+PASS | A2 菜单 [role=tablist] 内 5 个 [role=tab]，data-direction 与 label 依次为 5 个方向 | news:银行资讯3/3 / daily:银行人职场日常待生成 / cert:银行考证待生成 / growth:银行职场提升待生成 / campus:银行校招求职待生成
+PASS | A3 初始 active tab 为「银行资讯」（仅它 aria-selected=true） | news=true / daily=false / cert=false / growth=false / campus=false
+PASS | A4 进入页面只发 1 次 /api/engine/topics，body.direction=news、count=3、platform=all（StrictMode 双跑 effect 被 busy 守卫拦住） | calls=[{"direction": "news", "count": 3, "platform": "all", "focus": null}]
+PASS | A5 顶部大卡渲染 3 张卡片，卡片标题为 news 桩的第 1 批标题 | cards=3 text_has=[True, True, True]
+PASS | A6 localStorage daily_directions_v1 持久化 news 池：schemaVersion=1、date=today、engine=rule、3 条带 topicId+sourceUrl | date=2026-12-21 items=3 dirs=['news']
+PASS | A7 点击「银行考证」tab：aria-selected 切到 cert（其余 false）、data-direction=cert 的 tab 高亮态唯一 | news=false / daily=false / cert=true / growth=false / campus=false
+PASS | A8 点击后发出 1 次 direction=cert 请求（count=3） | [{"direction": "cert", "count": 3, "platform": "all", "focus": null}]
+PASS | A9 切换到「银行考证」后渲染 3 张 cert 卡片（标题为 cert 桩标题，不再显示 news 标题） | cards=3 newsLeft=0
+PASS | A10 切换方向后 news 池仍留在 localStorage（不丢），cert 池新增，两个 key 并存 | dirs={'news': 3, 'cert': 3}
+PASS | A11 依次点击 daily / growth / campus：每次都切 aria-selected、各发 1 次对应 direction 请求、各渲染 3 张该方向卡片 | daily:cards=3,calls=3 | growth:cards=3,calls=4 | campus:cards=3,calls=5
+PASS | A12 5 个方向请求依次落地（news,cert,daily,growth,campus），每方向恰好 1 次 | news,cert,daily,growth,campus
+PASS | A13 5 个方向池全部落盘：各 3 条、date 均为今日 | dirs={'news': (3, '2026-12-21'), 'cert': (3, '2026-12-21'), 'daily': (3, '2026-12-21'), 'growth': (3, '2026-12-21'), 'campus': (3, '2026-12-21')}
+PASS | A14 点击当前方向「换一批」：发出 1 次同 direction=cert 请求，count ≤ 3 | [{"direction": "cert", "count": 3, "platform": "all", "focus": "基金从业"}]
+PASS | A15 换一批后卡片标题更新为第 2 批（旧未采纳标题从卡片消失，仍为 3 张卡片） | cards=3 new=3
+PASS | A16 换一批后 cert 池落盘为第 2 批标题（3 条），其它方向池未被触碰 | cert=['证券从业专场考试', '中级经济师金融专', '银行业专业人员职']
+PASS | A17 换一批成功 toast 出现（含「已换一批「银行考证」」） | 
+PASS | A18 点击「生成全部方向（5×3）」时 5 方向均已有今日池 → 0 次新请求 | calls 6→6 dirs=['news', 'cert', 'daily', 'growth', 'campus', 'cert']
+PASS | A19 上述跳过给出明确提示（含「均已生成」） | 
+PASS | A20 5 个 tab 的计数 chip 均显示 3/3（池已满） | 银行资讯3/3 / 银行人职场日常3/3 / 银行考证3/3 / 银行职场提升3/3 / 银行校招求职3/3
+PASS | A21 点击方向卡片的「忽略」：toast 提示「已忽略该选题」且选题池表中「已忽略」行数 +1（列表/统计同步更新） | ignored 1→2 rows=24
+PASS | A22 3 张方向卡片上的「采纳并创作」按钮存在且可用（有来源 → 未被禁用） | {"n": 3, "disabled": [false, false, false], "titles": ["采纳后由大模型围绕选题直接撰写专业文章（自由行文，不限定结构/字数）", "采纳后由大模型围绕选题直接撰写专业文章（自由行文，不限定结构/字数）", "采纳后由大模型围绕选题直接撰写专业文章（自由行文，不限定结构/字数）"]}
+PASS | A23 全流程 0 条 pageerror / console.error | errors=0
+PASS | A24 刷新页面后复用当日池：0 次新请求，且首屏直接显示 news 的 3 张卡片（不闪现空态） | calls 6→6 cards=3
+PASS | A25 刷新后仍 0 条 pageerror / console.error | errors=0
+PASS | B1 某方向（银行职场提升）联网失败时：显示「今日暂无可用选题（联网降级）」空态，不冒充当日新选题 | hasDegradedText=True
+PASS | B2 降级方向落盘为 degraded 空池（items=0、degraded=true），news 池不受影响仍 3 条 | growth={'date': '2026-12-21', 'degraded': True, 'engine': 'rule', 'provider': 'offline', 'items': 0}
+PASS | B3 降级方向卡片数为 0（不把旧选题顶上来），tab chip 显示「待生成」 | cards=0
+PASS | B4 降级场景无非预期 pageerror（业务错误不崩页） | errors=0
+
+==== 浏览器 E2E（分方向智能选题）：合计 29 项，通过 29 项，失败 0 项 ====

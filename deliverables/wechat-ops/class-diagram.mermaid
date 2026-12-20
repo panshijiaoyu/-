@@ -1,0 +1,279 @@
+%% 双平台增量架构 · 类图（平台适配层 / 卡片渲染 / 拆解与一致性 / 规则与合规）
+%% 来源：08-增量架构设计-公众号小红书双平台.md §2.4 §3 §4 §6 §8
+classDiagram
+    direction TB
+
+    class MasterContent {
+        +string articleId
+        +int revisionNo
+        +Json contentJson
+        +FactItem[] factItems
+        +SrcAnchor[] srcAnchors
+        +StyleSemantics semantics
+        +string contentHash
+    }
+
+    class FactItem {
+        +string factId
+        +string claimText
+        +string subject
+        +string predicate
+        +string object
+        +string[] qualifiers
+        +string[] conditions
+        +NumberSpec[] numbers
+        +Causality causality
+        +string[] sourceIds
+        +string[] srcAnchorIds
+        +enum extractedBy
+    }
+
+    class StyleSemantics {
+        +enum styleCode
+        +Palette palette
+        +BrandVI brandVi
+        +TypographyScale typography
+        +CardVisualSpec cardSpec
+    }
+
+    class PlatformAdapter {
+        <<interface>>
+        +Platform platform
+        +adapt(master, cfg) PlatformArtifact
+        +validate(artifact, ctx) ValidationReport
+        +buildExportPackage(artifact, ctx) ExportPackage
+    }
+
+    class WechatAdapter {
+        +Platform platform = WECHAT
+        +adapt(master, cfg) WechatArtifact
+        +validate(artifact, ctx) ValidationReport
+        +buildExportPackage(artifact, ctx) ExportPackage
+    }
+
+    class XhsAdapter {
+        +Platform platform = XHS
+        +adapt(master, cfg) XhsArtifact
+        +validate(artifact, ctx) ValidationReport
+        +buildExportPackage(artifact, ctx) ExportPackage
+    }
+
+    class ThemeTokenCompiler {
+        +resolve(theme, brandVI, userStyle, overrides) ThemeTokens
+        +compile(tokens, mode) string
+        +renderArticleHTML(contentJson, tokens) string
+    }
+
+    class WechatConstraintChecker {
+        +check(html) Violation[]
+        +noFontFamily(html) boolean
+        +noImportant(html) boolean
+        +maxNestingDepth(html) number
+        +applyDarkModeExemption(html) string
+    }
+
+    class DecomposeEngine {
+        +decompose(master, ruleSnapshot) NotePackage
+        +extractMainConclusion(master) Conclusion
+        +splitPoints(master) CardSpec[]
+        +compressBody(master, maxChars) Body
+        +rewriteTitles(master, maxChars) TitleCandidate[]
+        +generateTopics(master, maxCount) Topic[]
+        +reattachFacts(output, master) FactDiff
+    }
+
+    class NotePackage {
+        +string packageId
+        +enum noteType
+        +string title
+        +string bodyText
+        +int bodyCharCount
+        +XhsCard[] cards
+        +XhsTopic[] topics
+        +string riskNoticeText
+        +enum aiDeclarationState
+        +string aspectRatio
+    }
+
+    class XhsCard {
+        +string cardId
+        +int seqNo
+        +enum cardType
+        +string cardTitle
+        +string bodyText
+        +string templateCode
+        +Json layerParams
+        +enum renderStatus
+        +string imageUrl
+        +int width
+        +int height
+        +int bytes
+        +string format
+        +string renderHash
+    }
+
+    class CardTemplate {
+        +string code
+        +enum cardType
+        +enum styleCode
+        +Json layoutParams
+        +string htmlTemplate
+        +int version
+    }
+
+    class CardRenderer {
+        +renderCard(card, ctx) RenderOutcome
+        +renderBatch(packageId, cardIds) BatchResult
+        +computeRenderHash(card, ctx) string
+    }
+
+    class AutoFit {
+        +fit(page, selector, input) FitResult
+        +checkSafeArea(page, safeArea) SafeAreaReport
+        +detectOrphanLastLine(page, selector) boolean
+    }
+
+    class PixelContrastChecker {
+        +check(page, blocks) ContrastReport
+        +sampleForegroundBackground(selector) ColorPair
+    }
+
+    class ImageCompressor {
+        +compress(png, rule) CompressResult
+    }
+
+    class FactConsistencyEngine {
+        +extract(master) FactItem[]
+        +compare(masterFacts, xhsArtifact) ConsistencyReport
+        +merge(ruleResults, llmResults) Verdict
+        +override(reportId, factIds, reason) AuditRecord
+    }
+
+    class RuleDetector {
+        <<interface>>
+        +detect(masterFact, xhsSentence) DetectorResult
+    }
+
+    class QualifierDetector {
+        +detect(masterFact, xhsSentence) DetectorResult
+    }
+    class ConditionDetector {
+        +detect(masterFact, xhsSentence) DetectorResult
+    }
+    class CausalityDetector {
+        +detect(masterFact, xhsSentence) DetectorResult
+    }
+    class NumberDetector {
+        +detect(masterFact, xhsSentence) DetectorResult
+    }
+    class SubjectDetector {
+        +detect(masterFact, xhsSentence) DetectorResult
+    }
+
+    class LlmFactJudge {
+        +judge(masterFact, xhsSentence) JudgeResult
+        +modelFamily string
+    }
+
+    class ConsistencyReport {
+        +string reportId
+        +enum verdict
+        +Item[] items
+        +string[] addedFactIds
+        +string[] lostFactIds
+        +string[] distortedFactIds
+        +string overrideBy
+        +string overrideReason
+        +datetime overrideAt
+    }
+
+    class PlatformRuleConfig {
+        +enum platform
+        +string ruleKey
+        +Json value
+        +enum sourceType
+        +string sourceRef
+        +enum verifyStatus
+        +date effectiveFrom
+        +int version
+    }
+
+    class RuleEngine {
+        +check(artifact, platform) RuleCheckResult[]
+        +evalRule(rule, artifact) RuleCheckResult
+        +snapshot() PlatformRuleSnapshot
+    }
+
+    class ComplianceEngine {
+        +check(text, platform) ComplianceResult
+        +checkImageText(cardTexts, platform) ComplianceResult
+        +ocrCheck(imageBuffer) string
+        +validateSuggestion(suggestion) boolean
+    }
+
+    class WordlistRepository {
+        +listByPlatform(platform) WordlistEntry[]
+        +version(platform) int
+        +update(entries, legalSignoffId) int
+    }
+
+    class AiLabelService {
+        +bindExplicit(platformVersionId) void
+        +writeImplicitMetadata(artifact) Json
+        +declareXhs(platformVersionId, declaration) void
+        +isExportable(platformVersionId) boolean
+    }
+
+    class ExportPackageBuilder {
+        +build(artifact, ruleSnapshot) ExportPackage
+        +buildManifest(artifact) Json
+        +buildChecklist(platform) ChecklistItem[]
+        +buildValidationReport(artifact) Json
+    }
+
+    class DedupEngine {
+        +check(masterArticleId) DedupResult
+        +titleSimilarity(a, b) number
+        +ngramSimilarity(a, b) number
+        +cardTextSimilarity(a, b) number
+        +coverVisualSimilarity(a, b) number
+    }
+
+    class ScheduleAdvisor {
+        +suggest(masterArticleId, platform) ScheduleSuggestion
+    }
+
+    MasterContent "1" o-- "many" FactItem : 事实集合
+    MasterContent "1" o-- "1" StyleSemantics : 语义
+    PlatformAdapter <|.. WechatAdapter
+    PlatformAdapter <|.. XhsAdapter
+    MasterContent --> PlatformAdapter : adapt()
+    WechatAdapter --> ThemeTokenCompiler : 复用内联管线
+    WechatAdapter --> WechatConstraintChecker : 导出后置检查
+    XhsAdapter --> DecomposeEngine : 七步拆解
+    DecomposeEngine --> NotePackage : 产出
+    NotePackage "1" o-- "many" XhsCard : 图集
+    CardTemplate "1" o-- "many" XhsCard : 模板
+    CardRenderer --> XhsCard : 渲染
+    CardRenderer --> CardTemplate : 载入
+    CardRenderer --> AutoFit : 字号自适应/安全区
+    CardRenderer --> PixelContrastChecker : 像素层对比度
+    CardRenderer --> ImageCompressor : 压缩输出
+    XhsAdapter --> FactConsistencyEngine : 只删不增校验
+    FactConsistencyEngine --> FactItem : 基准
+    FactConsistencyEngine --> RuleDetector : L2 规则优先
+    FactConsistencyEngine --> LlmFactJudge : L3 异构语义判别
+    FactConsistencyEngine --> ConsistencyReport : 产出
+    RuleDetector <|.. QualifierDetector
+    RuleDetector <|.. ConditionDetector
+    RuleDetector <|.. CausalityDetector
+    RuleDetector <|.. NumberDetector
+    RuleDetector <|.. SubjectDetector
+    PlatformRuleConfig "many" --> RuleEngine : 配置驱动
+    RuleEngine --> PlatformAdapter : 导出前机检
+    ComplianceEngine --> WordlistRepository : 分平台词库
+    ComplianceEngine --> PlatformAdapter : 硬阻断
+    AiLabelService --> PlatformAdapter : 标识状态
+    ExportPackageBuilder --> PlatformAdapter : 打包
+    DedupEngine --> MasterContent : 跨平台判重
+    ScheduleAdvisor --> MasterContent : 时序建议

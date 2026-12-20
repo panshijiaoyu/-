@@ -1,0 +1,52 @@
+{
+  "http_ok": true,
+  "wall_seconds": 15.7,
+  "ok": true,
+  "engine": "llm",
+  "model": "deepseek-v4-pro",
+  "provider": "bing",
+  "direction_returned": "news",
+  "tookMs": 15588,
+  "queries": [
+    "银行 最新消息 公告",
+    "银行业 新规 监管",
+    "央行 利率 调整 银行"
+  ],
+  "failures": [
+    "「银行 最新消息 公告」检索结果与检索词不相关（必应中国（免密钥）），未采用",
+    "「银行业 新规 监管」检索结果与检索词不相关（必应中国（免密钥）），未采用"
+  ],
+  "topicCount": 3,
+  "topics": [
+    {
+      "title": "央行授权中行澳门分行任葡语国家人民币清算行，跨境业务新机会",
+      "category": "银行资讯",
+      "direction": "news",
+      "score": 88,
+      "engine": "llm",
+      "sourceLabel": "联网检索 · cls.cn",
+      "sourceUrl": "https://www.cls.cn/subject/1350",
+      "reasons": 3
+    },
+    {
+      "title": "葡语国家人民币清算落地澳门，银行人跨境产品与服务更新要点",
+      "category": "银行资讯",
+      "direction": "news",
+      "score": 85,
+      "engine": "llm",
+      "sourceLabel": "联网检索 · cls.cn",
+      "sourceUrl": "https://www.cls.cn/subject/1350",
+      "reasons": 3
+    },
+    {
+      "title": "中行澳门分行获清算行资格，葡语国家贸易客户人民币结算更便利",
+      "category": "银行资讯",
+      "direction": "news",
+      "score": 82,
+      "engine": "llm",
+      "sourceLabel": "联网检索 · cls.cn",
+      "sourceUrl": "https://www.cls.cn/subject/1350",
+      "reasons": 3
+    }
+  ]
+}

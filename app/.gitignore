@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+.tmp-check
+.selfcheck.cjs
+.ssrcheck.cjs
+*.local
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

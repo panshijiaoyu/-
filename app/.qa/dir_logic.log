@@ -1,0 +1,339 @@
+
+> banker-finance-ops-platform@1.0.0 check:logic
+> esbuild scripts/selfcheck.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp-check/selfcheck.mjs && node .tmp-check/selfcheck.mjs
+
+PASS | 种子：6 套风格可用
+PASS | 种子：选题 >= 6 | 实际 6
+PASS | 种子：文章 >= 6 | 实际 7
+PASS | 种子：参考 >= 8 | 实际 8
+PASS | 种子：指标记录 > 0 | 实际 13
+PASS | 种子：合规词库 > 10 | 实际 29
+PASS | 种子：平台规则 8 条
+PASS | 种子：覆盖状态 DRAFT
+PASS | 种子：覆盖状态 FACT_CHECKED
+PASS | 种子：覆盖状态 HUMAN_REVIEWED
+PASS | 种子：覆盖状态 READY
+PASS | 种子：覆盖状态 SCHEDULED
+PASS | 种子：覆盖状态 PUBLISHED
+PASS | 种子：含小红书版文章
+PASS | 种子文章合规为 pass（DRAFT） | 基金从业 vs 证券从业：银行人先考哪本更合适 → pass/0
+PASS | 种子文章指纹已写入
+PASS | 种子文章合规为 pass（HUMAN_REVIEWED） | 校招进银行首年：先考哪本证，怎么排期 → pass/0
+PASS | 种子文章指纹已写入
+PASS | 种子文章合规为 pass（FACT_CHECKED） | 柜员转岗客户经理的证书清单 → pass/0
+PASS | 种子文章指纹已写入
+PASS | 种子文章合规为 pass（READY） | 银行人的月度学习计划：每天 40 分钟怎么排 → pass/0
+PASS | 种子文章指纹已写入
+PASS | 种子文章合规为 pass（SCHEDULED） | AFP 与 CFP：理财岗的投入产出怎么算 → pass/0
+PASS | 种子文章指纹已写入
+PASS | 种子文章合规为 pass（PUBLISHED） | 从柜面到总行：3 年晋升路径上的 5 个关键动作 → pass/0
+PASS | 种子文章指纹已写入
+PASS | 种子文章合规为 pass（PUBLISHED） | 银行面试高频问题：附回答框架 → pass/0
+PASS | 种子文章指纹已写入
+PASS | 种子 READY 文章满足可发布门禁（银行人的月度学习计划：每）
+PASS | 种子 SCHEDULED 文章满足可发布门禁（AFP 与 CFP：理财）
+PASS | 种子 PUBLISHED 文章满足可发布门禁（从柜面到总行：3 年晋升）
+PASS | 种子 PUBLISHED 文章满足可发布门禁（银行面试高频问题：附回答）
+PASS | DRAFT 文章事实未全核实（阻断提交） | 仍有 1 条论断未核实（未核实 1 / 存疑 0）
+PASS | HUMAN_REVIEWED 文章事实全部核实
+PASS | 未核实事实时 submitHumanReview 被拒
+PASS | 被拒后状态仍为 DRAFT
+PASS | HUMAN_REVIEWED → READY 成功
+PASS | READY 状态已生效
+PASS | 编辑正文后 READY 回退为 DRAFT
+PASS | 回退后 returnCount +1 | returnCount=1
+PASS | 命中高危词 → block | ["保本保息","稳赚不赔","零风险","保本"]
+PASS | 合规阻断后无法提交人工复核
+PASS | 被阻断文章状态为 DRAFT
+PASS | 生成只读分享 token 可反查文章
+PASS | 采纳选题创建草稿文章
+PASS | 采纳后选题状态变为 adopted
+PASS | 新采纳文章合规预检非 block | level=pass
+PASS | 删除记录后流水 -1
+PASS | 删除的记录进入回收站
+PASS | 回收站可恢复
+PASS | VIEWER 无法创建文章
+PASS | VIEWER 无法删除记录
+PASS | EDITOR 无法修改平台规则
+PASS | 小红书卡片含封面且 >= 2 张 | cards=3
+PASS | 卡片序号连续
+PASS | 小红书正文长度 > 0
+PASS | 切换 6 套风格后正文 blocks 零丢失
+PASS | 回归夹具：创建文章成功（回归A人工复核回退）
+PASS | 回归夹具：提交人工复核成功（回归A人工复核回退） | status=HUMAN_REVIEWED
+PASS | P0-01：HUMAN_REVIEWED 后编辑正文 → 回退 DRAFT | status=DRAFT
+PASS | P0-01：回退时 returnCount +1 | 0 → 1
+PASS | P0-01：回退后合规结论与指纹缓存被清空
+PASS | P0-01：回退后设为可发布被拒
+PASS | 回归夹具：创建文章成功（回归A2高危词注入）
+PASS | 回归夹具：提交人工复核成功（回归A2高危词注入） | status=HUMAN_REVIEWED
+PASS | P0-01：复核后写入高危词 → 回退 DRAFT | status=DRAFT
+PASS | P0-01：回退后 submitHumanReview 被实时合规拒绝
+PASS | P0-01：回退后 markReady 被拒
+PASS | 回归夹具：创建文章成功（回归B删空事实）
+PASS | 回归夹具：提交人工复核成功（回归B删空事实） | status=HUMAN_REVIEWED
+PASS | 回归夹具：设为可发布成功（回归B删空事实） | status=READY toast=已设为可发布（READY）
+PASS | P0-02：READY 后删除全部事实 → 回退 DRAFT | status=DRAFT facts=0
+PASS | P0-02：0 事实时 submitHumanReview 被拒
+PASS | P0-02：0 事实时 schedulePublish 被拒
+PASS | P0-02：0 事实时 markPublished 被拒
+PASS | P0-02：canBeReady 对 0 事实返回 false | 事实核查未通过：尚未添加事实论断，请先补充并绑定权威来源
+PASS | 回归夹具：创建文章成功（回归B2新增事实）
+PASS | 回归夹具：提交人工复核成功（回归B2新增事实） | status=HUMAN_REVIEWED
+PASS | 回归夹具：设为可发布成功（回归B2新增事实） | status=READY toast=已设为可发布（READY）
+PASS | P0-02：READY 后新增未核实事实 → 回退 DRAFT | status=DRAFT
+PASS | P0-02：存在未核实事实时 markPublished 被拒
+PASS | 回归夹具：创建文章成功（回归C已排期改事实）
+PASS | 回归夹具：提交人工复核成功（回归C已排期改事实） | status=HUMAN_REVIEWED
+PASS | 回归夹具：设为可发布成功（回归C已排期改事实） | status=READY toast=已设为可发布（READY）
+PASS | 回归C：排期成功
+PASS | P1-02：SCHEDULED 状态不可提交人工复核
+PASS | 回归C：排期记录已生成
+PASS | P1-01：SCHEDULED 后改事实 → 回退 DRAFT | status=DRAFT
+PASS | P1-01：改事实后原核实结论失效（自动降为 unverified） | status=unverified
+PASS | P0-01：回退后关联排期记录作废
+PASS | P1-02：事实未重新核实前 submitHumanReview 被拒
+PASS | 回归夹具：创建文章成功（回归C2已排期删事实）
+PASS | 回归夹具：提交人工复核成功（回归C2已排期删事实） | status=HUMAN_REVIEWED
+PASS | 回归夹具：设为可发布成功（回归C2已排期删事实） | status=READY toast=已设为可发布（READY）
+PASS | 回归C2：排期成功
+PASS | P0-02：SCHEDULED 后 removeFact → 回退 DRAFT | status=DRAFT
+PASS | P0-02：removeFact 回退后排期记录作废
+PASS | 回归夹具：创建文章成功（回归D新增高危词）
+PASS | 回归夹具：提交人工复核成功（回归D新增高危词） | status=HUMAN_REVIEWED
+PASS | 回归夹具：设为可发布成功（回归D新增高危词） | status=READY toast=已设为可发布（READY）
+PASS | 回归D：排期成功
+PASS | P1-03：词库新增前文章指纹存在
+PASS | P1-03：新增高危词成功
+PASS | P1-03：词库变更后存量文章合规结论与指纹被清空
+PASS | P1-03：新增高危词后 markPublished 实时复检被拒
+PASS | P1-03：合规预检命中新增高危词 → block | level=block
+PASS | P1-03：block 后 SCHEDULED 回退 DRAFT | status=DRAFT
+PASS | P1-03：block 回退后 returnCount +1 | returnCount=1
+PASS | P1-03：block 回退后排期记录作废
+PASS | P1-03：block 后 submitHumanReview 被拒
+PASS | P1-03：block 后 markReady 被拒
+PASS | P1-03：删除词条后存量文章缓存同样失效
+PASS | 回归夹具：创建文章成功（回归E关闭AI标识）
+PASS | 回归夹具：提交人工复核成功（回归E关闭AI标识） | status=HUMAN_REVIEWED
+PASS | 回归夹具：设为可发布成功（回归E关闭AI标识） | status=READY toast=已设为可发布（READY）
+PASS | P1-05：READY 后关闭 AI 标识 → 回退 DRAFT | status=DRAFT
+PASS | P1-05：AI 标识关闭时 canBeReady 返回 false | 需开启 AI 辅助生成标识
+PASS | 回归夹具：创建文章成功（这是一个特别特别长的小红书笔记标题超过二十个字）
+PASS | 回归夹具：提交人工复核成功（这是一个特别特别长的小红书笔记标题超过二十个字） | status=HUMAN_REVIEWED
+PASS | P1-06：checkPlatformLimits 检出小红书标题超限 | 标题 23/20 字
+PASS | P1-06：小红书超限时 canBeReady 返回 false | 小红书平台限制：标题 23/20 字
+PASS | P1-06：小红书超限时 markReady 被拒
+PASS | 回归夹具：创建文章成功（回归G白名单）
+PASS | P2-02：updateArticle 运行时忽略 status/returnCount
+PASS | P2-02：createArticle 忽略 status/returnCount
+PASS | 回归夹具：创建文章成功（回归H转为草稿）
+PASS | 回归夹具：提交人工复核成功（回归H转为草稿） | status=HUMAN_REVIEWED
+PASS | 回归夹具：设为可发布成功（回归H转为草稿） | status=READY toast=已设为可发布（READY）
+PASS | 回归H：排期成功
+PASS | P2-10：SCHEDULED 转为草稿 → DRAFT | status=DRAFT
+PASS | P2-10：转为草稿清空合规缓存与指纹
+PASS | P2-10：已进复核阶段转为草稿计一次退回 | returnCount=1
+PASS | P2-10：转为草稿作废排期记录
+PASS | 回归夹具：创建文章成功（回归I退回修改）
+PASS | 回归夹具：提交人工复核成功（回归I退回修改） | status=HUMAN_REVIEWED
+PASS | P2-05：HUMAN_REVIEWED 可退回修改 → REJECTED | status=REJECTED
+PASS | P2-05：REJECTED 不可再次退回（计数不再累加） | returnCount=1
+PASS | P2-05：REJECTED 可重新提交人工复核
+PASS | P2-04：加空格仍命中「保本保息」 | 保本保息,稳赚不赔,保本
+PASS | P2-04：逐字加分隔符仍命中「保本保息」 | 保本保息,保本
+PASS | P2-04：全角数字仍命中「100%」 | 100%
+PASS | P2-04：「最近/最后/最初」不误伤 | pass hits=
+PASS | P1-04：保存文案模板后 AI 标识开关保持原值
+PASS | P1-04：文案模板已生效
+PASS | P1-04：setAiLabel 布尔兜底（undefined → false）
+PASS | P2-03：工作台「采纳并创作 / 忽略」按钮随角色禁用（采纳按钮另受撰写中 busy 约束）
+PASS | P2-03：素材中心配图删除按钮随角色禁用
+PASS | P1-06：/publish 导出走 checkPlatformLimits（与 /compose 一致）
+PASS | P1-04：Settings 修改文案模板不再写入 e.target.checked
+PASS | 单一真源：store 的门禁全部来自 lib/guards
+PASS | P1-02：Compose 提交复核按钮使用 eligibleForReview 白名单
+PASS | T12：标题归一化忽略空白与标点
+PASS | T12：归一化后相同的标题相似度为 1
+PASS | T12：近重复标题被判为重复（7 天去重窗口）
+PASS | T12：无关标题不误判重复
+PASS | T12：7 天窗口只取窗口内标题（且不含「今天」，避免换一批被当日标题排空）
+PASS | T12：DRAFT_QUALITY_FAIL 不进入可提交复核白名单
+PASS | T13：合规样例文章四口径全部通过
+PASS | T13：质量报告含四口径检查项
+PASS | T13：质量报告绑定内容指纹
+PASS | T13：门禁适用范围=带生成元数据的公众号稿
+PASS | T13：字数不再设上下限（短稿不因字数不足被判未达标）
+PASS | T13：正文缺锚点 → 锚点覆盖不达标
+PASS | T13：正文缺锚点 → 质量未达标（仍由锚点口径阻断）
+PASS | T13：锚点指向未登记来源 → 不达标
+PASS | T13：不限定行文结构（缺小标题不再阻断） | 行文结构自由（小标题 0 个，不作要求）；真实来源 1 条
+PASS | T13：真实来源 ≥1 仍保留为口径（无真实来源 → 不达标）
+PASS | T13：命中高危词 → 质量不达标
+PASS | T13：质量未达标时 canBeReady 返回 false 并列原因 | 质量门禁未通过：事实锚点覆盖率：锚点覆盖 0/1=0%（阈值 ≥90%）
+PASS | T13：质量门禁并入 canBeReady（唯一出口，无旁路）
+PASS | T13：留痕绑定当前指纹时有效
+PASS | T13：正文改动后留痕自动失效
+PASS | T13：空原因留痕无效
+PASS | T13：有效留痕可豁免质量门禁并给出留痕说明
+PASS | T13：有效留痕写入质量报告
+PASS | T13：留痕失效后不再写入质量报告（杜绝绕过）
+PASS | 写稿提示词：不限定结构、不限制字数（移除旧模板结构硬要求）
+PASS | 写稿引擎：公众号写稿不再静默降级、不再返回规则模板稿
+PASS | 写稿解析：无空行 Markdown 解析出正确块类型（≥6 块） | blocks=heading,paragraph,list,quote,heading,paragraph,list,quote
+PASS | 写稿重试：首次非 JSON 只重试恰好一次并成功 | calls=2
+PASS | 写稿重试：两次都无法解析 → 抛错且共调用 2 次 | calls=2 模型输出始终不是合法 JSON（已重试 1 次）：大模型返回内容不是合法 JSON
+PASS | 写稿重试：短稿 / 单块不重试（不因字数、块数、结构差异重试） | calls=1
+PASS | 红线分级：广告法提示词仅 warning，不丢稿 | 文中含广告法提示词：第一，建议按合规预检提示调整
+PASS | 红线分级：硬红线命中整篇丢弃（硬 + 软同现时硬优先抛错） | 生成内容命中合规红线词：保本、保息、稳赚
+PASS | 红线分级：全角变体（１００％）同样识别为硬红线
+PASS | T14：新建卡片带编号与文字层（安全区/对比度来自配置）
+PASS | T14：替换配图成功并写入历史
+PASS | T14：改文案不重置图片（分字段互不覆盖）
+PASS | T14：换图片不重置文案
+PASS | T14：素材可一键回退到上一张
+PASS | T14：规格不达标（比例/分辨率）替换被阻断
+PASS | T14：复制卡片生效并重排编号
+PASS | T14：卡片总数不超过上限 18 张
+PASS | T14：拖拽排序生效并重排编号
+PASS | T14：最后一张卡片不可删除（图集不为空）
+PASS | T14：6 类文件齐全时导出自检通过
+PASS | T14：导出文件名自 01-cover.png 起并按序编号
+PASS | T14：卡片文件名按编号生成
+PASS | T14：缺配图 → 导出自检不通过并列出缺失项
+PASS | T14：未确认 AI 标识 → 导出被阻断
+PASS | T14：卡片超 18 张 → 导出被阻断
+PASS | T14：合规阻断 / 事实不一致 → 导出被阻断
+PASS | T15：清单为空时 resolve 优雅回退 design-svg（不抛错不白屏）
+PASS | T15：命中优先 AI 素材（/generated/*.png，provider=imagegen-asset）
+PASS | T15：未入库组合仍回退设计渲染器
+PASS | T15：禁用素材不参与命中
+PASS | T15：规格质检 3:4 且 ≥720×960
+PASS | T15：比例或分辨率不达标判定不合格
+PASS | T15：单图体积超阈值判定不合格（V-05 可配置）
+PASS | T15：prompt 无「无文字」约束的素材不入库
+PASS | T15：hasText 非 false 的素材不入库
+PASS | T15：矩阵维度与引擎常量一致（6×5=30）
+PASS | T11：6 个命名空间独立 key，与 wxops:v1 分离
+PASS | T11：wxops:v1 key 未被改动
+PASS | T11：命名空间读写往返
+PASS | T11：LLM 配置只存非敏感元数据（key 不入库）
+PASS | T11：.env.local 模板含三项关键变量
+PASS | T11：命名空间清单与常量一致
+PASS | T11：store 结构性变更同步清空质量报告缓存
+PASS | T11：质量门禁实时复算（不读 passed 缓存）
+PASS | T11：引擎未引入素材命中逻辑（命中只在 assetManifest.resolve）
+PASS | T13：Compose 挂载质量门禁面板
+PASS | T15：Materials 挂载 6×5 素材矩阵
+PASS | T14：XhsStudio 接入卡片编辑器
+PASS | T11：5 个命名空间不进入 wxops:v1 partialize（只作内存镜像）
+PASS | T12：无来源选题在 store 层亦被拦截（FR-71②）
+PASS | T14：本地上传需人工确认素材授权（Q-33）
+PASS | T12：小红书「一键出笔记」对无来源选题禁用
+PASS | T11：清空全部数据会清理 5 个命名空间（不触碰 wxops:v1）
+PASS | T13：工作台/质量留痕接线保持单一出口
+PASS | QA-R3-01：重置后当日池为空
+PASS | QA-R3-01 前置：主触发生成 3 条并落索引 | items=3 degraded=false
+PASS | QA-R3-01 前置：首次生成不轮换主题（focus 为空）
+PASS | QA-R3-01 前置：带来源选题可采纳
+PASS | QA-R3-01：换一批后新增 ≥1 条且当日池未降级 | items=3 degraded=false
+PASS | QA-R3-01：换一批保留已采纳项（不被覆盖） | 首发选题 A / 换批选题 D / 换批选题 E
+PASS | QA-R3-01：换一批的 exclude 不含今日已生成的标题（根因 ②） | ["银行人的月度学习计划：每天 40 分钟怎么排","AFP 与 CFP：理财岗的投入产出怎么算","银行面试自我介绍：3 分钟模板拆解"]
+PASS | QA-R3-01：换一批按候选轮换传 focus（不依赖引擎补位） | focus=基金从业
+PASS | QA-R3-01：换一批成功时的 toast 不含「联网不可用」
+PASS | QA-R3-01：连续两次换一批均不降级且 focus 轮换推进 | focus1=基金从业 focus2=银行校招
+PASS | QA-R3-01：无新结果时不置 degraded、原池 items 不被清空 | items=3 degraded=false
+PASS | QA-R3-01：无新结果的提示与「联网不可用」区分开 | 本次未找到新选题（7 天内或今日已推送过相近标题），已保留当前选题，请稍后再试
+PASS | QA-R3-01：仅联网异常才置 degraded 并写空池 | degraded=true items=0
+PASS | QA-R3-01：降级后进入重试冷却
+PASS | QA-R3-01：冷却窗口内 probeDateChange 不再触发重试
+PASS | QA-R3-01：冷却窗口内进页不再打网络 | calls=0
+PASS | QA-R3-03：无图集笔记装载后补齐到 ≥5 张卡片（FR-75 ②） | cards=5
+PASS | QA-R3-03：补齐后导出不再因张数被阻断 | 导出包缺少 5 项：01-cover.png（缺配图）、02-card.png（缺配图）、03-card.png（缺配图）、04-card.png（缺配图） 等
+PASS | QA-R3-03：口径统一文案为「至少需 N 张」（不是「建议」）
+PASS | QA-R3-02：已有工作台默认不被覆盖（不丢用户编辑） | cards=5
+PASS | QA-R3-02：「重新装载」按最新笔记卡片重建（2 张占位 → 6 张真实卡片） | cards=6
+PASS | QA-R3-02：loadXhsWorkbench(force) 等价于重新装载
+PASS | QA-R3-02：重新装载保留左栏文案（title/body/tags 不被覆盖）
+PASS | QA 观察项 3：联网选题无 sourceUrl 时 store 层拒绝建稿
+PASS | QA 观察项 3：拦截同时给出明确原因 | 该选题来源待补：无来源选题禁用写稿（FR-71 ②），请先换一批带来源的选题
+PASS | QA-R3-01：store 的选题历史只取「早于今天」的标题
+PASS | QA-R3-01：无新结果分支不写 degraded（与 catch 分支分离）
+PASS | QA-R3-02：XhsStudio 一键出笔记后重新装载工作台
+PASS | QA-R3-04：/xhs 挂载即幂等确保当日选题池，并给空态引导
+PASS | QA-R3-01 ⑤：降级空池不回退展示旧 3 条
+PASS | QA-R3-06 前置：重置后当日池为空
+PASS | QA-R3-06 前置：主触发生成当日 3 条并落索引 | calls=1 items=3 cursor=0
+PASS | QA-R3-06 前置：带来源选题可采纳（已采纳占 1 个池名额 → 本轮最多新增 2 条）
+PASS | QA-R3-06 ①：候选全为当日已出现标题 → 不写入任何重复选题 | topics 9 → 9
+PASS | QA-R3-06：去重后 0 条走空结果分支（原池不动、不置 degraded） | items=3 degraded=false
+PASS | QA-R3-06：空结果提示仍为「未找到新选题」（不误报联网不可用） | 本次未找到新选题（7 天内或今日已推送过相近标题），已保留当前选题，请稍后再试
+PASS | QA-R3-06 ②：候选不足时按轮换游标补位重试（1 主轮 + 2 补位 = 3 次检索） | calls=3
+PASS | QA-R3-06 ②：补位轮换换检索主题（focus 依游标递增轮换，platform 不变） | 基金从业 → 银行校招 → AFP
+PASS | QA-R3-06 ②：主轮不足（去掉重复后仅 1 条）→ 补位轮换再拉并补满名额 | calls=2 focus=基金从业 → 银行校招
+PASS | QA-R3-06 ②：补满后当日池 = 已采纳 1 + 新增 2（≤3 且新增全部进索引，无孤儿） | items=3 新增=2 cursor=1 degraded=false
+PASS | QA-R3-06 ②：名额补满时走常规成功文案（不误报「候选有限」） | 已换一批：新增 2 条，保留已采纳 1 条（当日池未降级）
+PASS | QA-R3-06 ②：候选有限时 1 主 + 2 补位后停止（不死循环） | calls=3
+PASS | QA-R3-06 ②：候选有限文案明确（本次新增 1 条新选题（候选有限，已保留当前选题））且不置 degraded | toast=本次新增 1 条新选题（候选有限，已保留当前选题） items=2 cursor=2 degraded=false
+PASS | QA-R3-06 ①：连续换一批后今日 pending 标题两两相似度 < 0.8（无重复） | titles=8 dupPairs=0 worst=0.75（杜撰选题 乙 ↔ 杜撰选题 丙）
+PASS | QA-R3-06 ①：当日池索引内无重复标题（每条 title 唯一且与 topics 一致） | 杜撰选题 甲 / AFP 继续教育学分怎么修
+PASS | QA-R3-06：store 换一批合并前按「当日已出现标题」去重并传名额
+PASS | QA-R3-06：dailyTopics 补位轮换用配置化轮数并复用同一去重函数
+PASS | QA-R3-06 ⑥：冷却到期后自愈（池恢复 3 条、degraded=false） | items=3 degraded=false calls=1
+PASS | QA-R3-06 ⑥：自愈复用当日既有实体（不新建同标题条目、不产生重复标题） | topics 12 → 12
+PASS | 采纳选题不再写入占位正文 / 角度占位段 / 「正文待补充」
+PASS | 采纳选题默认由大模型直接撰写（adoptTopic 内 await autoWriteArticle）
+PASS | 写稿失败回滚：adoptTopic 撤销草稿并恢复选题状态
+PASS | 采纳即由大模型撰写：返回文章正文为模型产物（≥2 段且标题取自模型） | blocks=2 title=大模型写的专业文章
+PASS | 采纳即由大模型撰写：正文不含占位句 / 角度占位段
+PASS | 采纳即由大模型撰写：成功后选题状态为 adopted
+PASS | 大模型撰写失败：adoptTopic 返回 null 并撤销草稿（文章数不变） | articles 9 → 9
+PASS | 大模型撰写失败：选题状态恢复 pending（不产生已采纳脏状态）
+PASS | 大模型撰写失败：给出明确报错（含「不会生成模板稿」） | AI 写稿失败：大模型写稿失败：模拟失败（不会生成模板稿）
+PASS | 近期性：日期解析（X 天前 / X 小时前 / 当年日期 / 旧年份） | ageD=2 ageH=0.20833333333333334 ageToday=0.018248391203703702 ageOld=1330.0182483912038
+PASS | 近期性：未标注 / 无法解析日期返回 null，不误判
+PASS | 近期性：过期旧文被舍弃，近期结果优先、未知日期排后但不判死刑 | recent,unknown
+PASS | 近期性：全部过期时返回空数组（不推荐旧文）
+PASS | 近期性：默认窗口为近 30 天
+PASS | 近期性：选题生成接入过滤 + 提示词时效要求 + 模型选旧源兜底丢弃
+PASS | 大模型推理预算兜底：finish_reason=length 且 content 为空时放宽预算重试一次（≤8192）
+PASS | 重置：正文清空为空白草稿、事实清空、状态回 DRAFT | blocks=1 facts=0 status=DRAFT
+PASS | 重置：合规 / 质量人工留痕 / 生成信息一并清空
+PASS | 重置：保留标题与平台，并写入流水 | 重置文章：大模型写的专业文章（已清空正文、事实与核查结果，回到空白草稿）
+PASS | 重置：只读角色被拒绝
+PASS | 内容创作页提供「重置」按钮（二次确认，确认后才执行）
+PASS | 清空列表：只读角色 clearAllArticles 返回 0、deleteArticle 被拒，文章数不变 | cleared=0 articles=11/11
+PASS | 删除单篇：文章移除、其它文章不受影响、写入回收站流水 | 删除文章：列表清空断言稿 A
+PASS | 删除单篇：该文章的待排期记录一并作废（已发布记录与其它文章记录保留） | records=4
+PASS | 清空全部：返回被清空篇数、文章列表清空、toast 提示篇数 | count=11 before=11 toast=已清空全部 11 篇文章
+PASS | 清空全部：写入回收站流水（篇数 + 最多 3 个标题摘要 + 已清空状态） | 清空全部文章：11 篇（列表清空断言稿 C、列表清空断言稿 B、大模型写的专业文章 等）
+PASS | 清空全部：所有待排期发布记录一并取消，已发布记录保留 | records=3
+PASS | 清空全部：质量报告缓存同步清理（不留悬挂 key） | keys=
+PASS | 清空全部：已无文章时幂等返回 0（不写流水、不报错）
+PASS | 内容创作列表页：清空 / 删除按钮位于卡片 Link 之外（不嵌套可点击元素） | link=6720 close=7332 clear=7638 delete=8117
+PASS | 内容创作列表页：清空 / 删除 / 清空全部均经 ConfirmDialog 二次确认，只读角色禁用
+PASS | Store：clearAllArticles 已声明并接入（界面调用 + 接口签名 + 待排期批量作废）
+PASS | 内容创作详情页：主体两栏网格使用 items-start（不拉伸右侧预览栏）
+PASS | 内容创作详情页：右侧预览 section 具备 sticky 跟随（xl 及以上）
+PASS | 复制到公众号：片段以 <section 开头 / </section> 结尾，且不含 doctype·html·head·h1（纯正文） | len=876
+PASS | 复制到公众号：与导出 HTML 共用同一份 section 样式串与正文（单一真源，max-width:677px）
+PASS | 复制到公众号：片段含正文文本与（启用时）AI 标识，且不重复标题
+PASS | 复制到公众号：纯文本兜底含段落与列表项（text/plain 用） | plain=32
+PASS | 复制到公众号：copyWechatForMp 走 ClipboardItem(text/html) → execCommand(copy) → writeText 三级兜底
+PASS | 复制到公众号：SSR / 无 document 环境返回 false 且不抛错 | ssr=false
+PASS | 内容创作详情页：工具栏有「复制到公众号」按钮，接 copyWechatForMp 并有成功/失败提示
+PASS | 分方向（静态）：前端 5 个方向 key/label/顺序与规格一致，helper 可用 | news:银行资讯 daily:银行人职场日常 cert:银行考证 growth:银行职场提升 campus:银行校招求职
+PASS | 分方向（静态）：引擎 TOPIC_DIRECTIONS 与前端 key/label 一致，含 generateDirectionTopics / direction 分支 / 未知方向 400
+PASS | 分方向（静态）：客户端 direction 透传 + 类型 DirectionTopicPool + 存储命名空间 daily_directions_v1
+PASS | 分方向（静态）：选题页用 tab 菜单切换（tablist/tab/aria-selected/data-direction），已移除模板池轮换，store 三个 action 已接线
+PASS | 分方向：生成「银行资讯」3 条（body.direction=news、direction/category/source 字段正确、cert 池不被动到） | calls=1 dir=news items=3
+PASS | 分方向：当日池落盘 daily_directions_v1，ref 字段（sourceUrl / 可信度 / 平台 / 未采纳）齐全 | stored=3 provider=bing
+PASS | 分方向：同日再次进入「银行资讯」复用当日池（不重复打网络） | calls=0
+PASS | 分方向：切换「银行考证」独立生成 3 条，不影响「银行资讯」池（今日分方向共 6 条） | cert=3 news=3
+PASS | 分方向：换一批「银行考证」只替换未采纳位（已采纳 1 条保留 + 新增 2 条，池仍 3 条、count=2） | count=2 items=3 topics 12→14
+PASS | 分方向：「生成全部方向」依次生成 5 个方向各 3 条（共 15 条、各池 3 条、busy 释放） | calls=5 dirs=news,daily,cert,growth,campus topics +15
+PASS | 分方向：5 个方向均已生成后再次「生成全部方向」跳过（0 次联网请求 + 明确提示） | calls=0 toast=今日 5 个方向的选题均已生成（可点「换一批」刷新当前方向）
+PASS | 分方向：联网异常不抛错，仅将该方向置降级空池，已生成的「银行资讯」池不被污染 | degraded=true news=3 toast=联网不可用，未生成新选题（内容引擎未启动或不可达）
+PASS | 分方向：未知方向被拒绝（不发起联网请求、不写入池、给出明确提示） | calls=0 toast=生成「not-a-direction」选题失败：未知的选题方向：not-a-direction
+==== 合计 333 项，通过 333 项，失败 0 项 ====
+LOGIC_EXIT=0

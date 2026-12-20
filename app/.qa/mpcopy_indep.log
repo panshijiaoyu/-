@@ -1,0 +1,73 @@
+PASS | C1 所有夹具：clip 以 <section style=" 开头、以 </section> 结尾，且恰有 1 个 <section> / </section> | len=full:2161,noAi:1989,empty:449,blankText:545,multi:1809,special:1321,xhs:2161
+PASS | C2 所有夹具：clip 不含 <!doctype / <html / <head / <body / <h1（无文档骨架、无标题）
+PASS | C3 所有夹具：clip 的 section 打开标签含 max-width:677px 与内联 font-family / line-height / padding
+PASS | C4 所有夹具：clip 无 class= / <style / <script（纯内联样式，公众号不会丢弃）
+PASS | C5 所有夹具：clip 的标签开闭配平（section/div/p/ul/li/h2/blockquote/span） | full:balanced noAi:balanced empty:balanced blankText:balanced multi:balanced special:balanced xhs:balanced
+PASS | C6 所有夹具：clip 不含 undefined / null / NaN 文本泄漏，也不产生自闭合 <section .../>
+PASS | C7 full 夹具：clip 含正文段落文本、列表要点、引用、callout、图注（正文完整渲染）
+PASS | C8 full 夹具：clip 含 AI 标识文本与虚线分隔（aiLabel=true）
+PASS | C9 noAi 夹具：aiLabel=false 时 clip 不含 AI 标识文本，也不含 AI 标识专用的虚线分隔 div | noAi=1989 full=2161
+PASS | C10 所有夹具：clip 不含文章标题（标题由公众号后台标题栏单独填写，不重复） | title=QA 夹具标题-独立构造
+PASS | C11 multi 夹具：clip 含 3 个 <h2> 小标题且无 <h1（多级标题安全降级为 h2） | h2=3
+PASS | C12 special 夹具：HTML 特殊字符被转义（&lt;script&gt; / &amp; / &quot; / &#39;），不产生可执行标签
+PASS | C13 主题 token 生效：clip 内联样式含主题 A 的 primary / body-size / bg / radius
+PASS | C14 主题 token 生效：clip 引用块按 quoteStyle=card 渲染（圆角）、分隔线按 dividerStyle=dashed
+PASS | C15 styleOverrides 覆盖主题 token：clip 用 #ABCDEF / 17px，且不再出现主题 A 的 #123456 / 15px
+PASS | C16 theme=undefined：clip 回落到默认 token（max-width:677px、默认 #1F3A5F 仍生效），不抛错
+PASS | C17 空正文夹具：clip 仍结构合法（单一 section、配平、无 undefined），aiLabel=false 时正文区为空串 | len=449
+PASS | C18 仅空白文本夹具：clip 结构合法、不产生 undefined，且仍带 AI 标识
+PASS | R1 所有夹具：完整导出 HTML 仍有 <!doctype / <html / <head / <body / </html> 文档骨架
+PASS | R2 所有夹具：完整导出 HTML 仍含 <h1 标题（与标题文本），且标题只出现在 h1 内
+PASS | R3 单一真源：clip 的 section 打开标签是完整 HTML 的子串（同一份样式串）
+PASS | R4 单一真源：clip 的正文 inner（去首尾换行）是完整 HTML 的子串（同一份正文渲染）
+PASS | R5 唯一差异：完整 HTML 的 section 内 = <h1> + 标题装饰线 + clip 的正文 inner（正文一字不差）
+PASS | R6 题目装饰线不进入 clip：theme deco=gradient 时 full 含渐变装饰线 div，clip 不含
+PASS | B0 基线快照确为改动前形态：不含 copyWechatForMp / wechatBodyInner / buildWechatClipboardHtml，且含未拆分的 buildWechatHtml
+PASS | B1 84 样本（7 主题 × 6 夹具 × 2 AI 标识）：改动后 buildWechatHtml 与改动前基线逐字节一致 | samples=84 identical=84
+PASS | B2 84 样本聚合 sha256：改后 == 改前 | samples=84
+PASS | P1 full 夹具：段落文本入列、列表项以 "• " 为前缀、块之间以空行（\n\n）分隔
+PASS | P2 full 夹具：纯文本不含任何 HTML 标签（< 不出现） | len=106
+PASS | P3 full 夹具：divider 被跳过（不产出分隔行）、image 取 caption、空白列表项被跳过（不产出空的 "• " 行）
+PASS | P4 full 夹具：标题块（heading）文本按原样入列；只有列表项带 "• " 前缀
+PASS | P5 empty 夹具：空正文返回空字符串（不抛错、不产出占位文本）
+PASS | P6 blankText 夹具：纯空白段落被 trim 后跳过（返回空串）
+PASS | P7 special 夹具：纯文本保留原始字符（不转义 & < > 引号）
+PASS | P8 multi 夹具：多级标题按顺序入列，列表 3 项均带 "• "
+PASS | D1 环境前提：Node 下 document 未定义（SSR / 非浏览器场景）
+PASS | D2 copyWechatForMp(article, theme, label) 在无 document 环境返回 false 且不抛错 | ret=false err=none
+PASS | D3 copyWechatForMp：空正文 / 无主题 / 无 AI 标识 / 特殊字符 / 小红书平台 各边界均返回 false 且不抛错 | rets=false,false,false,false
+PASS | D4 copyWechatForMp 源码存在且为 async（返回 Promise<boolean>）
+PASS | S1 Compose：引入 ClipboardCopy（lucide）与 copyWechatForMp（exportHtml）
+PASS | S2 Compose 工具栏顺序：分隔线 → 「复制到公众号」→ 「导出」→ 「重置」 | sep=18758 copy=19257 export=19381 reset=19684
+PASS | S3 Compose 按钮：onClick=handleCopyMp、图标 ClipboardCopy（size 14）、文案含「复制到公众号」
+PASS | S4 Compose 按钮：title 或 aria-label 说明用途（含「粘贴」与「标题请在后台标题栏填写」） | title=复制到公众号：把排版后的正文（内联样式）写入剪贴板，到公众号编辑器正文处直接粘贴即可（标题请在后台标题栏填写）…
+PASS | S5 Compose 按钮 disabled：覆盖「只读(!writable) + busy + 正文全空」三条件（缺一即不合格）
+PASS | S6 Compose 按钮 disabled：正文全空判定的两个维度都在（text 与 items 均需为空才算空）
+PASS | S7 handleCopyMp：await copyWechatForMp(article, theme, aiLabelText)（与导出同一份入参）
+PASS | S8 handleCopyMp：成功 toast 文案与 PRD 一致（含「含排版样式」「直接粘贴」「标题请单独填写」）
+PASS | S9 handleCopyMp：失败 toast 文案含「复制失败」「不支持写入剪贴板」「导出」「剪切板权限(err)」降级引导
+PASS | S10 handleCopyMp：fn 内无 platform 分支（复制内容始终为公众号内联样式，不因平台不同而变）
+PASS | S11 复制按钮不触发任何确认弹窗状态（不碰 setResetOpen / setPendingRow / setClearAllOpen）
+PASS | S12 与「重置」互不干扰：重置仍走 setResetOpen + ConfirmDialog，且重置按钮不在复制按钮块内
+PASS | S13 差异记录（非缺陷）：复制不走 checkPlatformLimits 门禁，导出走（超限时导出被阻断、复制仍可用）
+PASS | E1 exportHtml：buildWechatClipboardHtml 复用 wechatSectionStyle + wechatBodyInner（单一真源，非复制粘贴）
+PASS | E2 exportHtml：styleWechatSection 样式串只在 wechatSectionStyle 出现一次定义（未内联重复） | occurrences=1
+PASS | E3 exportHtml：三层兜底顺序正确 —— clipboard.write(ClipboardItem text/html) → execCommand 兜底 → writeText
+PASS | E4 exportHtml：ClipboardItem 同时写 text/html 与 text/plain（纯文本兜底同批写入）
+PASS | E5 exportHtml：每层失败均被 try/catch 吞掉并继续下一层（三段独立 try/catch，函数末尾 return false） | try=3 catch=3 tail=r) } return false }
+PASS | E6 exportHtml：copyWechatForMp 入口先守 SSR（typeof document / navigator 检查后才做构建）
+PASS | E7 exportHtml：execCommand 兜底使用隐藏 contentEditable 容器，并在 finally 中移除（不留 DOM 残留）
+PASS | E8 selfcheck：第 13 段含 7 条「复制到公众号」断言（源码抽查，不复用其结论） | hits=16
+PASS | U1 SSR（ADMIN + 有正文）：工具栏渲染出「复制到公众号」按钮，且不带 disabled | tag=<button type="button" class="btn-ghost btn-sm" title="复制到公众号：把排版后的正文（内联样式）写入剪贴板，到公众号编辑器正文处直接粘贴即可（标题请在后台标题栏填写）"…
+PASS | U2 SSR：按钮带 title 用途说明（含「粘贴」与「标题请在后台标题栏填写」）
+PASS | U3 SSR 渲染顺序：分隔线 → 复制到公众号 → 导出 → 重置（复制在导出之前） | sep=3036 copy=3655 export=4086 reset=4497
+PASS | U4 SSR（只读角色 VIEWER）：按钮仍渲染但被 disabled（disabled 条件含 !writable） | tag=<button type="button" class="btn-ghost btn-sm" disabled="" title="复制到公众号：把排版后的正文（内联样式）写入剪贴板，到公众号编辑器正文处直接粘贴即可（标…
+PASS | U5 SSR（blocks=[] 正文全空）：按钮被 disabled
+PASS | U6 SSR（仅空白文本段落）：按钮被 disabled（正文全空判定含 trim）
+PASS | U7 SSR（仅列表 items 非空、text 为空）：按钮可用（disabled 判定覆盖 items 维度） | tag=<button type="button" class="btn-ghost btn-sm" title="复制到公众号：把排版后的正文（内联样式）写入剪贴板，到公众号编辑器正文处直接粘贴即可（标题请在后台标题栏填写）"…
+PASS | U8 SSR（busy 非空）：按钮被 disabled（disabled 条件含 busy）
+PASS | U9 SSR（platform=xhs）：按钮同样渲染且可用（盲点核查：功能不因平台隐藏，复制内容仍为公众号内联样式）
+PASS | U10 SSR（仅有图片块 + 图注，text/items 均空）：按钮为 disabled —— 现状记录，见报告观察项 QA-MP-01
+PASS | U11 SSR：全部渲染过程无 React 错误（已过滤 useLayoutEffect 的 SSR 提示） | errors=0
+PASS | X1 期望产物已导出（供浏览器 E2E 比对）：.tmp-check/mpcopy_expected.json | id=ar_fund_vs_sec styleId=business-classic theme=business-classic aiLabel=true
+==== QA 独立复验（复制到公众号）：合计 72 项，通过 72 项，失败 0 项 ====

@@ -1,0 +1,159 @@
+%% 双平台增量架构 · 关键调用时序
+%% 来源：08-增量架构设计-公众号小红书双平台.md §2.5 §3.4 §4.2 §9.2
+%% 覆盖：平台版本创建/拆解/卡片渲染/事实一致性/合规/导出/发布/数据回填
+
+sequenceDiagram
+    autonumber
+    actor U as 运营者
+    participant FE as 前端 SPA
+    participant API as 云函数接入层<br/>(rbac.check + accountId派生)
+    participant PV as PlatformVersionService
+    participant DE as DecomposeEngine
+    participant FC as FactConsistencyEngine
+    participant CE as ComplianceEngine
+    participant RE as RuleEngine<br/>(配置中心驱动)
+    participant CR as CardRenderer<br/>(无头Chromium)
+    participant OSS as 私有对象存储
+    participant DB as 云数据库
+    participant AU as 审计(append-only)
+
+    Note over U,AU: ① 母版 READY 后创建平台版本（母版状态机不变）
+    U->>FE: 选择平台 XHS，请求生成小红书版
+    FE->>API: platformVersion.create(masterArticleId, XHS, expectedMasterRevision)
+    API->>API: rbac.check(EDITOR+) / accountId 从 JWT 派生
+    API->>PV: create()
+    PV->>DB: INSERT platform_versions(platform=XHS, status=PV_DRAFT)
+    PV-->>FE: {platformVersionId, status}
+
+    Note over U,AU: ② 七步拆解 S1~S7（只删不增）
+    FE->>API: xhs.decompose(platformVersionId, expectedStatus, version)
+    API->>DE: decompose(master, ruleSnapshot)
+    DE->>DE: S1 提炼 1主结论+3~5要点(必须带 srcAnchorIds/factIds)
+    DE->>DE: S2 切分(卡片≤18 / 标题≤20 / 正文≤80)
+    DE->>DE: S4 正文压缩(≤1000) / S5 标题≥5候选(≤20) / 话题≤10
+    DE->>DE: S6 事实回挂(addedFactIds = out - master)
+    alt addedFactIds 非空 或 缺 srcAnchor
+        DE-->>API: BLOCK(ADDED_FACT / NO_ANCHOR)
+        API->>PV: status=PV_ADAPT_FAILED, return_count+1
+        API->>AU: audit(action=xhs.decompose.blocked)
+        API-->>FE: 422 + 明细（禁止新增事实）
+    else 通过
+        DE->>DB: INSERT xhs_note_packages / xhs_cards / xhs_topics
+        DE-->>API: {notePackageId, factDiff}
+        API->>PV: status=PV_ADAPTED
+        API-->>FE: ok
+    end
+
+    Note over U,AU: ③ 合规预检（含卡片文字，渲染前校验优先）
+    FE->>API: compliance.check(platformVersionId, platform=XHS)
+    API->>CE: check(title+body+topics, XHS)
+    API->>CE: checkImageText(cardTexts, XHS)
+    CE->>CE: L1 分平台词库 / L2 导流形态+同质化 / L3 异构LLM语义 / L4 裁决
+    CE->>CE: 建议文本自检（防止建议引入新违规）
+    alt 高风险命中
+        CE-->>API: BLOCK
+        API->>PV: status=PV_COMPLIANCE_FAILED, return_count+1
+        API-->>FE: 422 + 规则依据(V-xx) + 修改建议
+    else 通过
+        API->>DB: INSERT compliance_checks(platform=XHS, wordlist_version, image_text_checked=true)
+        API->>PV: status=PV_FACT_CHECKING
+    end
+
+    Note over U,AU: ④ 事实一致性（FR-55，四层）
+    FE->>API: factConsistency.check(platformVersionId, expectedStatus, version)
+    API->>FC: compare(masterFacts, xhsArtifact)
+    FC->>FC: L1 集合比对(added/lost)
+    FC->>FC: L2 规则检测器(限定词/条件/因果/数值/主体)
+    FC->>FC: L3 异构LLM判别(与拆解模型不同源)
+    FC->>FC: L4 合并裁决(规则优先；冲突转PENDING)
+    FC->>DB: INSERT fact_consistency_reports
+    alt DISTORTED / ADDED
+        FC-->>API: BLOCK
+        API->>PV: status=PV_FACT_FAILED, return_count+1
+        API-->>FE: 422 + 逐条溯源(可点击到母版 evidence)
+    else LOST 需逐条确认
+        FC-->>API: WARN(lostFactIds)
+        U->>FE: 逐条确认"丢失可接受"
+        FE->>API: factConsistency.confirmLost(factIds[])
+        API->>DB: UPDATE lost_confirmed_ids
+    else CONSISTENT
+        API->>PV: status=PV_PENDING_REVIEW
+    end
+    opt 人工 override（ADDED / NUMBER_CHANGED 不可 override）
+        U->>FE: 确认无漂移 + 理由(≥20字)
+        FE->>API: factConsistency.override(reportId, factIds[], reason)
+        API->>AU: audit(override, 计入 H-01 抽检样本)
+        API-->>FE: ok
+    end
+
+    Note over U,AU: ⑤ 人工复核 + AI 标识
+    U->>FE: review.submit(approved=true)
+    FE->>API: review.submit(platformVersionId, expectedStatus, version)
+    API->>DB: INSERT review_records(revision_no)
+    API->>PV: status=PV_READY
+    U->>FE: 确认「笔记内容声明」
+    FE->>API: aiLabel.declare(platformVersionId, AI_ASSISTED)
+    API->>DB: UPDATE ai_labels(xhs_declaration_state=CONFIRMED)
+    API->>AU: audit
+
+    Note over U,AU: ⑥ 卡片渲染（服务端无头 Chromium，唯一渲染路径）
+    FE->>API: xhs.card.renderBatch(platformVersionId)
+    API->>CR: renderBatch(packageId)
+    CR->>CR: render_hash 幂等检查(命中缓存直接复用)
+    CR->>CR: 页面池取 page(并发≤4) + 载入 card.html/card.css(字体内嵌)
+    CR->>CR: autoFit 二分求字号（放不下→阻断，不截断）
+    CR->>CR: 安全区越界检测（越界→阻断）
+    CR->>CR: screenshot(1080x1440, deviceScaleFactor=1)
+    CR->>CR: 像素级对比度采样复核(<4.5→阻断)
+    CR->>CR: sharp 压缩(阈值来自配置中心；不降分辨率)
+    alt 阻断/失败
+        CR-->>API: BLOCKED_* / FAILED
+        API->>DB: UPDATE xhs_cards.render_status + 原因
+        API->>AU: 告警
+        Note over API: 含失败卡片 → 笔记包禁止导出
+    else 成功
+        CR->>OSS: put xhs/{pkgId}/{seq}.jpg (UUID命名)
+        CR->>DB: UPDATE xhs_cards(DONE, url, w,h,bytes,format,render_hash)
+        API->>PV: status=PV_CARD_RENDERED
+        API-->>FE: {jobId, done, failed[], blocked[]}
+    end
+
+    Note over U,AU: ⑦ 导出前服务端双校验 + 导出包
+    U->>FE: 勾选发布前必做清单，请求导出
+    FE->>API: export.package.build(platformVersionId, checklistAck[])
+    API->>PV: 校验状态/指纹/复核/合规/一致性/卡片体系/AI声明/无失败卡片
+    API->>RE: check(artifact, XHS)
+    RE->>RE: 逐条评估配置中心规则(超限 BLOCK，不截断)
+    RE-->>API: RuleCheckResult[]
+    alt 任一 BLOCK
+        API-->>FE: 422 + blocking[{ruleKey,actual,limit,sourceRef,verifyStatus}]
+    else 全部通过
+        API->>OSS: 打包(01_cover.jpg…18_*.jpg + note.md + topics.txt<br/>+ risk-notice.txt + ai-declaration-guide.md<br/>+ manifest.json + validation-report.json + CHECKLIST.md + README.md)
+        API->>DB: INSERT export_packages(manifest, checklist, sha256, rule_snapshot_version)
+        API->>AU: audit(export.package.build)
+        API-->>FE: {packageId, url, sha256}
+    end
+
+    Note over U,AU: ⑧ 时序与人工发布（无自动发布接口）
+    FE->>API: schedule.suggest(masterArticleId)
+    API-->>FE: {order:WECHAT_FIRST, minIntervalHours:24, reason:V-21}
+    FE->>API: dedup.crossPlatform.check(masterArticleId)
+    API-->>FE: {similarity, items[], 差异化建议}
+    U->>U: 人工在公众号后台发布 → publish.record(platform=WECHAT)
+    Note over U: 等待 ≥24h（可配）
+    U->>U: 人工在小红书 APP 发布 + 勾选「笔记内容声明」
+    U->>FE: publish.record(platform=XHS, platformVersionId)
+    FE->>API: publish.record(...)
+    API->>DB: INSERT publish_records(platform=XHS)
+    API->>AU: audit
+
+    Note over U,AU: ⑨ 双平台数据回填（分表，禁止相加）
+    U->>FE: 上传 CSV / 表单录入
+    FE->>API: metrics.import(platform=XHS, rows[])
+    API->>API: 按 metric_definitions 校验字段集与 availability
+    API->>DB: INSERT metrics_xhs(platform='XHS' CHECK)
+    Note over DB: 未接入字段 availability=PENDING_INTEGRATION → value 必须 NULL（防假 0）
+    U->>FE: 查看看板
+    FE->>API: dashboard.stats(groupBy=[platform, ...])
+    API->>DB: SELECT ... GROUP BY platform（禁止跨表聚合）
+    API-->>FE: {wechat:{...}, xhs:{...}, 合计:null + 不可比说明}

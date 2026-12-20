@@ -1,0 +1,2269 @@
+
+> banker-finance-ops-platform@1.0.0 check:render
+> esbuild scripts/ssrcheck.tsx --bundle --platform=node --format=cjs --jsx=automatic --loader:.css=empty --log-level=warning --outfile=.tmp-check/ssrcheck.cjs && node .tmp-check/ssrcheck.cjs
+
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Dashboard (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123816:61)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | / | html=29214
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Topics (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:124309:61)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /topics | html=31863
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at div
+    at div
+    at section
+    at div
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at div
+    at div
+    at section
+    at div
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at div
+    at div
+    at section
+    at div
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at div
+    at div
+    at section
+    at div
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at div
+    at div
+    at section
+    at div
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at div
+    at div
+    at section
+    at div
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at div
+    at div
+    at section
+    at div
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /compose | html=23339
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Compose (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:126262:57)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /compose/ar_fund_vs_sec | html=48596
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /materials | html=47630
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at XhsStudio (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:127743:65)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at XhsStudio (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:127743:65)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /xhs | html=38185
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /reference | html=26606
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Publish (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:129572:61)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /publish | html=15404
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DataCenter (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:129824:19)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /data | html=17344
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /records | html=30893
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /settings | html=51690
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /share/s2026banker | html=2557
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at div
+    at div
+    at Share (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:131107:61)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | /share/invalid-token | html=922
+
+==== 渲染检查 13 个路由，失败 0 个 ====
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Dashboard (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123816:61)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51603:11)
+    at NavLinkWithRef (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:51667:27)
+    at div
+    at div
+    at nav
+    at aside
+    at Sidebar (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:117764:60)
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Publish (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:129572:61)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Outlet2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50077:32)
+    at main
+    at div
+    at div
+    at Layout (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:123623:29)
+    at RenderedRoute (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:49600:11)
+    at Routes2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50141:11)
+    at App
+    at Router (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50084:21)
+    at MemoryRouter2 (F:\WorkBuddy\2026-12-20-00-39-33\app\.tmp-check\ssrcheck.cjs:50006:11)
+PASS | ADMIN：工作台「采纳并创作」按钮可用
+PASS | ADMIN：发布管理「立即标记已发布」按钮可用
+PASS | 发布管理含导出入口
+PASS | 工作台含今日推荐选题操作

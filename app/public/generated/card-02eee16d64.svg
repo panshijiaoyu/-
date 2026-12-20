@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+  <defs>
+    <linearGradient id="g1537687796bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF4E9"/><stop offset="1" stop-color="#F1E1CB"/>
+    </linearGradient>
+    <linearGradient id="g1537687796panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF9F0"/><stop offset="1" stop-color="#F3E3CE"/>
+    </linearGradient>
+    <radialGradient id="g1537687796glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E7A18F" stop-opacity="0.5"/><stop offset="1" stop-color="#E7A18F" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="g1537687796dots" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.4" fill="#2B1B14" opacity="0.14"/>
+    </pattern>
+    <linearGradient id="g1537687796fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF4E9" stop-opacity="0"/><stop offset="1" stop-color="#FBF4E9" stop-opacity="0.9"/>
+    </linearGradient>
+    <clipPath id="g1537687796clip"><rect x="96" y="168" width="888" height="568" rx="48"/></clipPath>
+  </defs>
+
+  <rect width="1080" height="1440" fill="url(#g1537687796bg)"/>
+  <rect width="1080" height="1440" fill="url(#g1537687796dots)"/>
+  <circle cx="930" cy="90" r="360" fill="url(#g1537687796glow)"/>
+  <circle cx="60" cy="1380" r="300" fill="url(#g1537687796glow)" opacity="0.55"/>
+
+  <!-- 顶部栏 -->
+  <rect x="96" y="92" width="18" height="18" rx="5" fill="#C0392B"/>
+  <text x="132" y="110" font-size="28" fill="#2B1B14" opacity="0.82" letter-spacing="4" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">银行人考证成长 · 知识卡片</text>
+  <rect x="884" y="80" width="100" height="46" rx="23" fill="#C0392B" opacity="0.95"/>
+  <text x="934" y="112" font-size="26" font-weight="700" fill="#FBF4E9" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">03</text>
+
+  <!-- 场景插画面板 -->
+  <rect x="96" y="168" width="888" height="568" rx="48" fill="url(#g1537687796panel)" stroke="#C0392B" stroke-opacity="0.35" stroke-width="3"/>
+  <g clip-path="url(#g1537687796clip)">
+    <g transform="translate(110 182)">
+    <circle cx="716" cy="120" r="82" fill="#C0392B" opacity="0.3"/>
+    <rect x="60" y="430" width="150" height="130" rx="8" fill="#E4CFB4" opacity="0.45"/>
+    <rect x="190" y="360" width="150" height="200" rx="8" fill="#E4CFB4" opacity="0.55"/>
+    <rect x="320" y="290" width="150" height="270" rx="8" fill="#E4CFB4" opacity="0.65"/>
+    <rect x="450" y="220" width="150" height="340" rx="8" fill="#E4CFB4" opacity="0.75"/>
+    <rect x="580" y="150" width="190" height="410" rx="8" fill="#E4CFB4" opacity="0.85"/>
+    <path d="M600 150 L600 56" stroke="#C0392B" stroke-width="10" stroke-linecap="round"/>
+    <path d="M600 64 L690 92 L600 118 Z" fill="#C0392B"/>
+    <circle cx="404" cy="238" r="26" fill="#2B1B14"/>
+    <rect x="384" y="268" width="40" height="62" rx="16" fill="#C0392B"/>
+    <path d="M392 330 l-8 44 M416 330 l10 42" stroke="#2B1B14" stroke-width="12" stroke-linecap="round"/>
+    <path d="M92 380 C 200 320, 300 270, 392 236" fill="none" stroke="#C0392B" stroke-width="8" stroke-dasharray="4 22" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  </g>
+
+  <!-- 标题与正文 -->
+  <text x="96" y="863" font-size="92" font-weight="900" fill="#2B1B14" font-family="'Noto Serif SC','Songti SC','SimSun',serif" letter-spacing="2">最新动态</text>
+  <rect x="96" y="950.4" width="132" height="12" rx="6" fill="#C0392B"/>
+  <circle cx="106" cy="1014.4000000000001" r="6" fill="#C0392B"/><text x="130" y="1028.4" font-size="42" fill="#2B1B14" opacity="0.88" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">yinhangzhaopin.com提到：银行…</text>
+
+  <!-- 底部 -->
+  <line x1="96" y1="1326" x2="984" y2="1326" stroke="#2B1B14" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="96" y="1378" font-size="26" fill="#2B1B14" opacity="0.62" letter-spacing="2" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">银行人考证成长</text>
+  <text x="984" y="1378" font-size="26" fill="#2B1B14" opacity="0.62" letter-spacing="2" text-anchor="end" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">收藏 · 转给需要的同事</text>
+</svg>

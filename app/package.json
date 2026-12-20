@@ -1,0 +1,34 @@
+{
+  "name": "banker-finance-ops-platform",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "银行人金融考证与职业成长 · 公众号+小红书双平台内容运营平台（一期 MVP）",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "start": "node server/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:logic": "esbuild scripts/selfcheck.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.tmp-check/selfcheck.mjs && node .tmp-check/selfcheck.mjs",
+    "check:render": "esbuild scripts/ssrcheck.tsx --bundle --platform=node --format=cjs --jsx=automatic --loader:.css=empty --log-level=warning --outfile=.tmp-check/ssrcheck.cjs && node .tmp-check/ssrcheck.cjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.454.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2",
+    "recharts": "^2.13.3",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}

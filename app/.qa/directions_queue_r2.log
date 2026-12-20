@@ -1,0 +1,21 @@
+PASS | [single] 进入页面即发起 1 次 news 生成（真实联网在飞中），aria-selected=news | reqs=['news'] sel=['news']
+PASS | [single] 生成中切「银行考证」：加载文案为「已排队：…」，不再谎称正在检索该方向 | ['已排队：「银行考证」将在当前「银行资讯」生成完成后自动生成…']
+PASS | [single] 入队期间不额外发请求（仍只有 1 次 news），busy 期间不误触发生成 | reqs=['news']
+PASS | [single] news 真实联网完成（31.7s）：news chip=银行资讯3/3、news 池 3 条、degraded=False | newsPool=3 degraded=False reqs=['news', 'cert']
+PASS | [single] 队列方向「cert」在 news 完成后自动开始并完成（无需手动点击）：AutoText='正在联网检索「银行考证」今日 3 条选题…'、最终 chip=银行考证3/3、卡片 3 张 | cards=3 pool=3 degraded=False t=51.0s
+PASS | [single] 请求序列恰为 news,cert（总 2 次，无重复请求风暴） | [{"t": 0.34, "direction": "news", "count": 3}, {"t": 31.32, "direction": "cert", "count": 3}]
+PASS | [single] 最终 news 与 cert 两池各 3 条、均非降级，当前（cert）页渲染 3 张卡片 | news=3 cert=3 cards=3
+PASS | [single] 全部结束后：请求数稳定（2 次，无队列重复触发）、「生成全部方向」按钮恢复可点（busy 已归零） | reqs=['news', 'cert'] btn={"disabled": false, "text": "生成全部方向（5×3）"} news=银行资讯3/3 target=银行考证3/3
+PASS | [single] 全程 0 条 pageerror / console.error | errors=0
+PASS | [rapid] 进入页面即发起 1 次 news 生成（真实联网在飞中），aria-selected=news | reqs=['news'] sel=['news']
+PASS | [rapid] 生成中连切 cert → growth：active=growth，文案为「已排队：「银行职场提升」将在当前「银行资讯」生成完成后自动生成…」（后切覆盖先切） | ['已排队：「银行职场提升」将在当前「银行资讯」生成完成后自动生成…']
+PASS | [rapid] 连切期间仍只有 1 次 news 请求（无请求风暴） | reqs=['news']
+PASS | [rapid] news 真实联网完成（33.6s）：news chip=银行资讯3/3、news 池 3 条、degraded=False | newsPool=3 degraded=False reqs=['news', 'growth']
+PASS | [rapid] 队列方向「growth」在 news 完成后自动开始并完成（无需手动点击）：AutoText='正在联网检索「银行职场提升」今日 3 条选题…'、最终 chip=银行职场提升3/3、卡片 3 张 | cards=3 pool=3 degraded=False t=60.1s
+PASS | [rapid] 请求序列恰为 news,growth（总 2 次，无重复请求风暴） | [{"t": 0.32, "direction": "news", "count": 3}, {"t": 32.77, "direction": "growth", "count": 3}]
+PASS | [rapid] cert 未被误触发生成：cert 仍「待生成」、localStorage 无 cert 池、请求里没有 cert；growth 池 3 条、3 张卡片 | certChip=银行考证待生成 pools=['news', 'growth'] growth=3 cards=3
+PASS | [rapid] 全部结束后：请求数稳定（2 次，无队列重复触发）、「生成全部方向」按钮恢复可点（busy 已归零） | reqs=['news', 'growth'] btn={"disabled": false, "text": "生成全部方向（5×3）"} news=银行资讯3/3 target=银行职场提升3/3
+PASS | [rapid] 额外等待 3s 后 cert 仍未被动生成（无后台补跑） | reqs=['news', 'growth']
+PASS | [rapid] 全程 0 条 pageerror / console.error | errors=0
+
+==== QA-DIR-01 浏览器复验（排队自愈）：合计 19 项，通过 19 项，失败 0 项 ====

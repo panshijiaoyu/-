@@ -1,0 +1,103 @@
+sequenceDiagram
+    autonumber
+    actor U as 运营者
+    participant FE as 前端 SPA
+    participant SCH as 定时/云函数编排
+    participant LLM as LLM/Embedding
+    participant VEC as 权威源向量库
+    participant CF as 业务云函数
+    participant DB as 云数据库
+    participant OSS as 对象存储
+
+    %% ========== 初始化：登录 ==========
+    U->>FE: 登录(邮箱/手机验证码)
+    FE->>CF: auth.login(account, code)
+    CF->>DB: 校验/创建用户, 签发 JWT
+    CF-->>FE: {token, user{role}}
+    FE-->>U: 进入工作台
+
+    %% ========== 每日定时选题 ==========
+    SCH->>SCH: Cron 每日00:00 触发 topic.dailyGenerate
+    SCH->>CF: 采集热点/领域动态
+    CF->>LLM: 生成≥8候选主题+理由
+    LLM-->>CF: candidates[]
+    CF->>CF: 爆款潜力评分, 取Top3
+    CF->>DB: 写入 TOPIC_POOL/TOPIC
+    U->>FE: 打开智能选题页
+    FE->>CF: topic.list(date)
+    CF-->>FE: topics[8+], recommended[3]
+
+    %% ========== 文案生成 + 事实核查 ==========
+    U->>FE: 采纳主题
+    FE->>CF: topic.adopt(topicId) -> 创建草稿
+    U->>FE: 生成文案(风格 EXAM)
+    FE->>CF: article.generate(topicId, style)
+    CF->>VEC: 混合检索权威源 Top-K
+    VEC-->>CF: 证据片段[srcId,url]
+    CF->>LLM: System硬规则+RAG证据+风格+Schema
+    LLM-->>CF: contentMd[带src锚点], facts[]
+    CF->>DB: 保存文章(状态 GENERATED)
+    CF-->>FE: article, facts, sources
+
+    FE->>CF: factcheck.run(articleId)
+    CF->>LLM: 抽取原子事实 claim[]
+    LLM-->>CF: claims[]
+    loop 每条事实
+        CF->>VEC: 检索 srcId 原文片段
+        VEC-->>CF: evidence
+        CF->>LLM: NLI/相似度判定
+        LLM-->>CF: VERIFIED/PENDING/SUSPECT
+    end
+    CF->>DB: 保存 FACT_CHECK_RECORD/FACT_ITEM
+    CF-->>FE: verdict, checklist, blocked
+
+    alt 存在 SUSPECT / verdict=BLOCK
+        FE-->>U: 高亮存疑事实, 阻断发布
+        U->>FE: 修改后重新生成
+    else 核查通过
+        FE->>CF: compliance.check(articleId)
+        CF-->>FE: riskLevel, hits
+        FE->>CF: originality.check(articleId)
+        CF-->>FE: score, duplicates
+        FE->>CF: title.generate(articleId, 5)
+        CF-->>FE: titles[5]
+
+        %% ========== 人工复核关卡 ==========
+        FE->>CF: review.submit(approve) [EDITOR/ADMIN]
+        CF->>DB: 状态 -> READY (加AI标注)
+        CF-->>FE: newStatus
+
+        %% ========== 配图生成 ==========
+        U->>FE: 生成配图(商务/科技)
+        FE->>CF: image.generate(articleId, style)
+        CF->>LLM: 文生图(Prompt模板+品牌VI)
+        LLM-->>CF: 封面2.35:1 + 内文图[]
+        CF->>OSS: 上传图片
+        OSS-->>CF: urls[]
+        CF->>DB: 保存 IMAGE_ASSET
+        CF-->>FE: images[]
+
+        %% ========== 排版 + 发布 ==========
+        U->>FE: 套用商务排版模板+预览
+        U->>FE: 发布排期
+        FE->>CF: publish.schedule(articleId, at)
+        CF->>DB: 写入 PUBLISH_RECORD(QUEUED)
+        SCH->>CF: 到点 publish.execute
+        CF->>DB: 状态 -> PUBLISHED, 回收数据到看板
+
+        %% ========== 分享链接 ==========
+        U->>FE: 生成分享链接(只读+TTL+密码)
+        FE->>CF: share.create(articleId, opts)
+        CF->>DB: 写入 SHARE_LINK(token, perm, expiresAt)
+        CF-->>FE: url=/share/<token>
+        FE-->>U: 展示可分享链接(多端访问)
+    end
+
+    %% ========== 记录清理 ==========
+    U->>FE: 多条件筛选记录+删除
+    FE->>U: 二次确认弹窗
+    U->>FE: 确认
+    FE->>CF: record.delete(ids, entityType)
+    CF->>DB: 写回收站快照+标记deleted_at
+    CF-->>FE: {moved, purgeAfter}
+    SCH->>CF: 定时 record.cleanup 到期硬删除

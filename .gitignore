@@ -1,0 +1,25 @@
+# 依赖与构建产物
+node_modules/
+app/node_modules/
+app/dist/
+app/dist-ssr/
+app/.tmp-check/
+app/.selfcheck.cjs
+app/.ssrcheck.cjs
+
+# 本地密钥与临时文件（切勿提交）
+*.local
+.env
+app/.env.local
+app/.tmp-*
+app/.raw-generated/
+
+# 内部工作区状态
+.workbuddy/
+
+# 系统与杂项
+.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

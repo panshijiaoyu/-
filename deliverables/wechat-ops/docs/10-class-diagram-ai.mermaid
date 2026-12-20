@@ -1,0 +1,173 @@
+classDiagram
+    direction LR
+
+    class DailyTopicPool {
+        +number schemaVersion
+        +string date
+        +string generatedAt
+        +GenEngine engine
+        +string provider
+        +boolean degraded
+        +DailyTopicRef[] items
+    }
+    class DailyTopicRef {
+        +string topicId
+        +string title
+        +string sourceUrl
+        +SourceTrust sourceTrust
+        +PlatformFit platformFit
+        +boolean adopted
+    }
+    class QualityReport {
+        +string articleId
+        +number schemaVersion
+        +string checkedAt
+        +GenEngine engine
+        +boolean passed
+        +QualityCheckItem[] checks
+        +string[] failures
+        +HumanOverride humanOverride
+    }
+    class QualityCheckItem {
+        +string key
+        +boolean ok
+        +string detail
+        +number measured
+        +number threshold
+    }
+    class XhsWorkbench {
+        +number schemaVersion
+        +string topicId
+        +string title
+        +string body
+        +string[] tags
+        +WorkbenchCard[] cards
+        +string complianceStatus
+        +string factStatus
+        +boolean aiLabelConfirmed
+    }
+    class WorkbenchCard {
+        +string id
+        +CardKind kind
+        +string badge
+        +RenderText renderText
+        +TextLayer textLayer
+        +string assetId
+        +AssetSource assetSource
+        +AssetHistoryItem[] assetHistory
+        +boolean specOk
+    }
+    class TextLayer {
+        +string fontFamily
+        +number fontSize
+        +string color
+        +SafeArea safeArea
+        +number contrastRatio
+    }
+    class AssetManifest {
+        +number schemaVersion
+        +string generatedAt
+        +AssetManifestEntry[] entries
+    }
+    class AssetManifestEntry {
+        +string id
+        +string url
+        +SceneKey scene
+        +PaletteKey palette
+        +CardKind kind
+        +string orientation
+        +number width
+        +number height
+        +AssetSource source
+        +boolean hasText
+        +string prompt
+        +boolean enabled
+        +number version
+    }
+    class LlmConfig {
+        +number schemaVersion
+        +string baseUrl
+        +string model
+        +string maskedHint
+    }
+    class ExportCheckResult {
+        +boolean ok
+        +string[] missing
+        +string[] reasons
+        +string[] files
+    }
+
+    class DailyTopicsService {
+        +ensureToday() DailyTopicPool
+        +refresh() DailyTopicPool
+        +probeDate() boolean
+        +getRecentTitles(days) string[]
+        +normalizeTitle(t) string
+        +similarity(a,b) number
+    }
+    class QualityGate {
+        +evaluate(article, sources) QualityReport
+        +checkAnchorCoverage() QualityCheckItem
+        +checkCompliance() QualityCheckItem
+        +checkWordCount() QualityCheckItem
+        +checkStructure() QualityCheckItem
+    }
+    class XhsWorkbenchService {
+        +load(topicId) XhsWorkbench
+        +save(wb) void
+        +updateCard(id, patch) WorkbenchCard
+        +reorderCards(ids) void
+        +replaceAsset(id, assetId) void
+        +rollbackAsset(id) void
+    }
+    class AssetManifestService {
+        +loadManifest() AssetManifest
+        +query(scene, palette) AssetManifestEntry[]
+        +resolve(scene, palette) ResolvedAsset
+        +mergeEnabledOverrides() void
+        +specCheck(entry) boolean
+    }
+    class LlmConfigService {
+        +read() LlmConfig
+        +persistMeta(status) void
+        +envTemplate() string
+        +selfCheck() Provenance
+    }
+    class GuardsFacade {
+        +canBeReady(article, words, rules) ReadyGateResult
+        +runQualityGate(article, sources, rules) QualityReport
+        +factsReady(article) FactsResult
+    }
+    class ContentEngineClient {
+        +status() EngineStatus
+        +search(q, count) SearchResponse
+        +topics(input) TopicsResponse
+        +article(input) ArticleResponse
+        +xhs(input) NoteResponse
+        +image(input) ImageResponse
+    }
+    class StorageAdapter {
+        +getItem(key) string
+        +setItem(key, value) void
+        +getNamespaced(key, fallback) T
+        +setNamespaced(key, value) void
+    }
+
+    DailyTopicPool "1" *-- "3" DailyTopicRef
+    QualityReport "1" *-- "4" QualityCheckItem
+    XhsWorkbench "1" *-- "5..18" WorkbenchCard
+    WorkbenchCard "1" *-- "1" TextLayer
+    WorkbenchCard "1" --> "0..1" AssetManifestEntry : assetId
+    AssetManifest "1" *-- "n" AssetManifestEntry
+    DailyTopicsService ..> DailyTopicPool : produces
+    QualityGate ..> QualityReport : produces
+    XhsWorkbenchService ..> XhsWorkbench : manages
+    AssetManifestService ..> AssetManifest : reads
+    LlmConfigService ..> LlmConfig : manages
+    GuardsFacade ..> QualityGate : delegates
+    DailyTopicsService --> ContentEngineClient : topics()
+    DailyTopicsService --> StorageAdapter : persists
+    QualityGate --> GuardsFacade : extends
+    XhsWorkbenchService --> AssetManifestService : resolve()
+    XhsWorkbenchService --> StorageAdapter : persists
+    AssetManifestService --> ContentEngineClient : image() fallback

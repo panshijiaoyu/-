@@ -1,0 +1,106 @@
+
+===== 1. 方向契约（前后端 key/label） =====
+PASS | 契约：TOPIC_DIRECTIONS 恰为 5 项，key 顺序 news,daily,cert,growth,campus | news,daily,cert,growth,campus
+PASS | 契约：5 个 label 与用户原话方向一致（银行资讯/银行人职场日常/银行考证/银行职场提升/银行校招求职） | 银行资讯|银行人职场日常|银行考证|银行职场提升|银行校招求职
+PASS | 契约：key 与 label 均唯一，desc 均非空 | news:14 daily:17 cert:21 growth:13 campus:13
+PASS | 契约：DEFAULT_DIRECTION_KEY=news，DIRECTION_KEYS 与 TOPIC_DIRECTIONS 同序等长 | news,daily,cert,growth,campus
+PASS | 契约：isDirectionKey 对 5 个 key 为真，对未知/空/大小写变体为假 | news:true daily:true cert:true growth:true campus:true
+PASS | 契约：directionLabel 命中 5 个 key；未知 key 原样返回；空值返回空串 | campus=银行校招求职 bogus=__nope__
+PASS | 契约：server/engine.mjs 源码 TOPIC_DIRECTIONS 块解析出的 key/label 与前端逐项一致（顺序亦一致） | news:银行资讯|daily:银行人职场日常|cert:银行考证|growth:银行职场提升|campus:银行校招求职
+PASS | 契约：引擎 growth（3 条）/campus（2 条）检索式与规格一致 | growth/campus queries
+PASS | 契约：引擎运行时 __test__.TOPIC_DIRECTIONS 与前端 key/label 逐项一致（5 项、同序） | news:银行资讯 daily:银行人职场日常 cert:银行考证 growth:银行职场提升 campus:银行校招求职
+PASS | 契约：引擎运行时每个方向都自带 queries() 且返回 ≥2 条检索式（growth=3 / campus=2） | news:3 daily:3 cert:3 growth:3 campus:2
+PASS | 契约：__test__.generateDirectionTopics 已导出且为函数；未知方向 400 分支存在 | function
+
+===== 2. 存储（daily_directions_v1）与防御性读取 =====
+PASS | 存储：NAMESPACES.dailyDirections === daily_directions_v1，且已登记进 namespaceKeyList（6 个 key） | daily_topics_v1,daily_directions_v1,quality_reports_v1,xhs_workbench_v1,asset_manifest_v1,llm_config_v1
+PASS | 存储：namespaceDefaults().dailyDirections 为空对象 {} | {}
+PASS | 存储：resetAllData 后内存镜像 directionPools 为 {}、落盘 daily_directions_v1 重建为空对象 | store={}
+PASS | 存储：老用户没有 daily_directions_v1 key 时读取安全（空对象 / null / hasToday=false，不抛错） | {}
+PASS | 存储：daily_directions_v1 内容损坏（非 JSON）时回退空对象，不抛错 | {}
+PASS | 存储：信封 data 为数组（非对象）时 readDirectionPools 视为空（不把数组当池集合） | {}
+PASS | 存储：池内脏数据被归一化（丢空 topicId、枚举回落、date 字符串化、direction 回落 key、schemaVersion=1） | {"schemaVersion":1,"date":"123","direction":"news","generatedAt":"","engine":"rule","provider":"p","degraded":false,"items":[{"topicId":"qa-t1","title":"好条目","sourceTrust":"unknown","platformFit":"BOTH","adopted":true}],"focusCursor":0}
+
+===== 3. 单方向生成、方向隔离、同日复用 =====
+PASS | 生成：ensureDirectionTopicsOnEnter("news") 恰发 1 次请求，body 为 direction=news / count=3 / platform=all / date=today | {"platform":"all","date":"2026-12-21","count":3,"exclude":["银行人的月度学习计划：每天 40 分钟怎么排","AFP 与 CFP：理财岗的投入产出怎么算","银行面试自我介绍：3 分钟模板拆解"],"direction":"news"}
+PASS | 生成：news 池落盘（3 条、date=today、engine=rule、provider=bing、degraded=false、generatedAt 为 ISO） | items=3 date=2026-12-21 provider=bing
+PASS | 生成：3 条实体进入 state.topics（direction=news、category=银行资讯、sourceUrl 齐、status=pending、engine=rule） | 银行资讯,银行资讯,银行资讯
+PASS | 隔离：只生成 news 时 cert/daily/growth/campus 池均不存在，也没有其它方向的实体 | news
+PASS | 单一真源：池索引不含实体正文，实体只在 state.topics；wxops:v1 落盘串里不出现 directionPools / daily_directions | raw=27948B
+PASS | 提示：生成成功 toast 为 success 且含「已生成「银行资讯」3 条选题」，流水写入一条同样说明 | toast=已生成「银行资讯」3 条选题（每条带可核验来源） log=生成「银行资讯」今日 3 条选题（规则合成；检索：bing）
+PASS | 复用：同日再次 enter news 发 0 次请求，池 topicId 序列不变、实体数不变、toast 保持静默（不打扰） | calls=0 toast=null
+PASS | 隔离：生成 daily 后 news 池 topicId 序列一字不变，daily 池 3 条独立 | daily=3 news=3
+PASS | 5 方向：依次生成后 5 个池各 3 条、date 均为 today、今日方向实体共 15 条、body.direction 依次 cert/growth/campus | dirs=cert,growth,campus entities=15
+PASS | 5 方向：15 条实体 id 全唯一，池索引与实体双向一一对应（无孤儿索引 / 无重复入池） | unique=15
+PASS | 隔离：分方向生成不写旧命名空间 dailyTopics / dailyPool（旧链路数据面无脏写） | null
+
+===== 4. 换一批（保留已采纳 / 3 条全采纳拒绝） =====
+PASS | 换一批：body.direction=cert 且 count=2（已采纳 1 条占位），只发 1 次请求 | {"d":"cert","c":2}
+PASS | 换一批：池仍 3 条 = 已采纳 1 条（topicId 首位不变）+ 新增 2 条（标题为第二批） | pool=银行从业资格上半 / 银行业专业人员职 / 证券从业专场考试
+PASS | 换一批：已采纳实体状态仍为 adopted 且未丢；新增 2 条为 pending、date=today、direction=cert | topics 9→11 keepStatus=adopted
+PASS | 换一批：focus 游标推进（pool.focusCursor=1、body.focus 为轮换主题） | cursor=1 focus=基金从业
+PASS | 换一批：toast 与流水都明示保留已采纳 1 条 | toast=已换一批「银行考证」：新增 2 条，保留已采纳 1 条
+PASS | 换一批：3 条全采纳时拒绝换批（0 次请求、池不变、toast 含「均已采纳」、不新增实体） | calls=0 toast=该方向今日 3 条选题均已采纳，暂无可替换的未采纳位
+
+===== 5. 生成全部方向 =====
+PASS | 生成全部：全空时恰 5 次请求，direction 依次 news,daily,cert,growth,campus，各 count=3 | calls=5 dirs=news,daily,cert,growth,campus
+PASS | 生成全部：5 池各 3 条 + 实体净增 15 + busy 归零 | pools=5 topics +15
+PASS | 生成全部：终态 toast 为 success 且含「已生成 5 个方向共 15 条今日选题」 | 已生成 5 个方向共 15 条今日选题
+PASS | 生成全部：已有今日池的 news 被跳过（只请求 daily/cert/growth/campus 共 4 次），news 池 topicId 不变 | calls=daily,cert,growth,campus
+PASS | 生成全部：跳过已有池后 busy 仍归零
+PASS | 生成全部：growth 联网异常时继续其余 4 个方向（请求 5 次、4 池各 3 条、growth 为 degraded 空池） | growth degraded=true others=3/3/3/3
+PASS | 生成全部：部分失败时 busy 仍在 finally 中释放，toast 为 warn 且点名「银行职场提升」 | 已生成 4 个方向；部分方向失败：银行职场提升：联网不可用，未生成新选题（内容引擎未启动或不可达）
+PASS | 生成全部：5 方向齐全后再次点击 = 0 次请求 + toast 含「均已生成」 | calls=0 toast=今日 5 个方向的选题均已生成（可点「换一批」刷新当前方向）
+PASS | busy 守卫：busy 非空时「生成全部方向」直接返回（0 次请求、busy 不被改写、给出「已有生成任务进行中」提示） | busy=article toast=已有生成任务进行中，请稍候
+PASS | busy 守卫：busy 非空时 ensureDirectionTopicsOnEnter 静默返回（0 次请求、toast 不被覆盖、busy 不被改写） | busy=article toast=null
+
+===== 6. 去重 / 降级 / 跨天 =====
+PASS | 异常：已有有效池时联网异常保留旧池（topicId 不变、degraded 保持 false、toast 含「联网不可用」） | toast=联网不可用，未生成新选题（内容引擎未启动或不可达）
+PASS | 异常：无池时联网异常写入 degraded 空池（items=0、degraded=true、provider=offline、不伪造选题）+ busy 释放 | {"deg":true,"items":0,"provider":"offline"}
+PASS | 异常：降级提示为 warn 且含「联网不可用，未生成新选题」 | 联网不可用，未生成新选题（内容引擎未启动或不可达）
+PASS | 降级自愈：degraded 池在 ensureDirection(force=false) 下不被复用（会重新联网，返回 generated=true 且新池非降级） | calls=1 generated=true items=3
+PASS | 去重：候选全部与今日已存在标题重复且无旧池 → 0 条入池、不写 degraded、不写池索引、给出「未找到新选题」提示 | toast=本次未找到新选题（7 天内或今日已推送过相近标题），请稍后再试 pools=
+PASS | 去重：与昨日（7 天窗口内）标题重复的候选被 filterFreshTopics 丢弃，只入池 2 条 | items=2 titles=历史去重样本文甲：托 / 历史去重样本文乙：反
+PASS | 去重：同批次返回 3 条中 2 条重复 → 池内只落 2 条（批次内去重生效） | items=2
+PASS | 去重：换一批时候选与今日池标题全重复 → 保留旧池（topicId 不变、不降级）、只提示不换批 | toast=本次未找到新选题（7 天内或今日已推送过相近标题），请稍后再试
+PASS | 跨天：昨日池 hasTodayDirectionPool=false（UI 侧 poolOf 亦按 date===today 过滤） | date=2026-12-20
+PASS | 跨天：进入页面会为过期方向重新联网生成今日 3 条（旧索引被替换） | calls=1 items=3
+
+===== 7. ensureDirection 直接边界 =====
+PASS | 边界：未知方向直接调 ensureDirection 抛出，message 含「未知的选题方向：__bogus__」 | 未知的选题方向：__bogus__
+PASS | 边界：无池时 force=true 仍按 count=3 生成（不退化成 0 条） | count=3 items=3
+PASS | 边界：writeDirectionPool 只写自己的 direction key（其它方向 news 索引一字不变，仅新增 daily key） | keys=news → daily,news
+PASS | 一致性：内存镜像 directionPools.cert 与落盘 readDirectionPool("cert") 的 topicId 序列一致，pool.direction=cert | tp_w2gm9y1kv58mlm7,tp_w2gm9y1kwc5jf59,tp
+
+===== 8. 旧链路未被破坏 =====
+PASS | 旧链路：ensureDailyTopicsOnEnter 仍跑通（dailyPool 3 条、daily_topics_v1 落盘），请求体不含 direction 字段 | calls=1 directionKey=false
+PASS | 旧链路：走旧 3 条混合池时不写 directionPools / daily_directions_v1（两条链路数据面隔离） | {}
+PASS | 旧链路：refreshDailyBatch 仍可换一批（dailyPool 3 条更新、不写方向池） | calls=1 items=3
+PASS | 旧链路：XhsStudio 仍接线 ensureDailyTopicsOnEnter / refreshDailyBatch / dailyPool（未改） | XhsStudio 接线
+PASS | 旧链路：lib/dailyTopics 仍导出 ensureToday / refreshBatch / readPool（函数） | exports ok
+PASS | 旧链路：pickTodayTopics 仍可用（今日 pending≥3 取 3 条今日；不足 3 条用旧日期 pending 补齐） | 1,2,3 / 1,4,6
+
+===== 8.5 记录项（观察，非阻断） =====
+PASS | 记录（观察）：deleteTopic 删掉池内实体后，池索引仍留 3 条（含 1 条悬空引用）→ 界面 chip 仍 3/3 但只渲染 2 张卡片 | items=3 dangling=1
+PASS | 记录（观察）：上述悬空引用可被「换一批」自愈（换批后 3 条索引全部命中实体，无悬空） | calls=1 items=3 dangling=0
+PASS | 记录（观察）：引擎方向分支签名不含 count（固定 n=3），/topics direction 请求的 count 被忽略，由客户端 slice(0,maxNew) 兜底 | hasCount=false
+
+===== 9. 选题页 SSR 渲染 =====
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter2 (file:///F:/WorkBuddy/2026-12-20-00-39-33/app/.tmp-check/qa_indep_directions.mjs:50019:21)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Topics (file:///F:/WorkBuddy/2026-12-20-00-39-33/app/.tmp-check/qa_indep_directions.mjs:79718:60)
+    at RenderedRoute (file:///F:/WorkBuddy/2026-12-20-00-39-33/app/.tmp-check/qa_indep_directions.mjs:49613:11)
+    at Routes2 (file:///F:/WorkBuddy/2026-12-20-00-39-33/app/.tmp-check/qa_indep_directions.mjs:50154:11)
+    at Router (file:///F:/WorkBuddy/2026-12-20-00-39-33/app/.tmp-check/qa_indep_directions.mjs:50097:21)
+    at MemoryRouter2 (file:///F:/WorkBuddy/2026-12-20-00-39-33/app/.tmp-check/qa_indep_directions.mjs:50019:21)
+PASS | SSR：/topics 渲染不抛异常并产出 HTML | len=17440
+PASS | SSR：包含标题「今日爆款主题推荐 · 分方向」与「选题池」/「选题采纳率」
+PASS | SSR：tablist 内恰 5 个 role="tab"，data-direction 依次 news/daily/cert/growth/campus | tabs=5
+PASS | SSR：5 个方向 label 全部出现在 tab 文本里 | true,true,true,true,true
+PASS | SSR：初始 active tab 为「银行资讯」（aria-selected=true 恰 1 处，且落在 data-direction="news" 的 tab 上，其余 4 个为 false） | true=1 false=4
+PASS | SSR：无池时 5 个 chip 均显示「待生成」，空态提示「银行资讯」方向今日尚未生成 | 待生成=5
+PASS | SSR：旧入口文案已移除（无「模板池轮换」「联网生成今日 3 条」），新按钮「换一批」「生成全部方向（5×3）」存在 | buttons
+PASS | SSR：卡片区以外的统计条与选题池表格仍在（选题总数 / 待采纳 / 已忽略）
+
+==== 独立用例合计 76 项，通过 76 项，失败 0 项 ====

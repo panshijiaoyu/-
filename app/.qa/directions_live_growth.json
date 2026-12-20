@@ -1,0 +1,49 @@
+{
+  "http_ok": true,
+  "wall_seconds": 26.6,
+  "ok": true,
+  "engine": "llm",
+  "model": "deepseek-v4-pro",
+  "provider": "bing",
+  "direction_returned": "growth",
+  "tookMs": 26538,
+  "queries": [
+    "银行 晋升机制",
+    "银行 晋升路径",
+    "银行 晋升通道"
+  ],
+  "failures": [],
+  "topicCount": 3,
+  "topics": [
+    {
+      "title": "个人网银功能更新，银行人如何借力提升厅堂分流效率？",
+      "category": "银行职场提升",
+      "direction": "growth",
+      "score": 88,
+      "engine": "llm",
+      "sourceLabel": "联网检索 · 中国银行",
+      "sourceUrl": "https://www.boc.cn/ebanking/bocnet_pb/",
+      "reasons": 3
+    },
+    {
+      "title": "农行银利多区域发行，理财经理如何更新存款产品话术？",
+      "category": "银行职场提升",
+      "direction": "growth",
+      "score": 86,
+      "engine": "llm",
+      "sourceLabel": "联网检索 · 中国农业银行",
+      "sourceUrl": "https://www.abchina.com/cn/default.htm",
+      "reasons": 3
+    },
+    {
+      "title": "从网银结售汇功能看跨境业务，银行人转岗国际部要补什么？",
+      "category": "银行职场提升",
+      "direction": "growth",
+      "score": 84,
+      "engine": "llm",
+      "sourceLabel": "联网检索 · 中国银行",
+      "sourceUrl": "https://www.boc.cn/ebanking/bocnet_pb/",
+      "reasons": 3
+    }
+  ]
+}
