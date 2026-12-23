@@ -124,6 +124,24 @@ function saveImageConfig(body) {
 }
 
 /**
+ * 允许修改模型配置的来源：本机（localhost / 127.0.0.1 / [::1]）或与当前 Host 同源的页面（含云端部署域名），
+ * 拒绝外站 Origin；无 Origin（curl 等非浏览器调用）放行。
+ */
+function isTrustedConfigOrigin(req) {
+  const origin = String(req.headers.origin ?? '')
+  if (!origin) return true
+  if (/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(origin)) return true
+  const host = String(req.headers.host ?? '')
+  if (!host) return false
+  try {
+    const u = new URL(origin)
+    return (u.protocol === 'http:' || u.protocol === 'https:') && u.host === host
+  } catch {
+    return false
+  }
+}
+
+/**
  * 切换大模型：校验 → 写入 app/.env.local → 热更新 process.env（免重启）。
  * - apiKey 留空：仅当接口地址未变且已有 key 时沿用（例如只换同厂商的模型名）；
  * - 更换接口地址必须填新 key；
@@ -2787,19 +2805,13 @@ export async function handleEngineRequest(req, res) {
     if (req.method === 'POST') {
       const body = await readBody(req)
       if (pathname === '/api/engine/llm') {
-        // 仅允许本机页面（同源 dev / preview / serve）修改大模型配置，拒绝外站 Origin
-        const origin = String(req.headers.origin ?? '')
-        if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(origin)) {
-          throw new EngineError('仅允许本机页面修改大模型配置', 403)
-        }
+        // 仅允许本机或同源页面（dev / preview / 云端部署域名）修改大模型配置，拒绝外站 Origin
+        if (!isTrustedConfigOrigin(req)) throw new EngineError('仅允许本机或同源页面修改大模型配置', 403)
         sendJson(res, 200, saveLlmConfig(body))
         return true
       }
       if (pathname === '/api/engine/image-model') {
-        const origin = String(req.headers.origin ?? '')
-        if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(origin)) {
-          throw new EngineError('仅允许本机页面修改图像模型配置', 403)
-        }
+        if (!isTrustedConfigOrigin(req)) throw new EngineError('仅允许本机或同源页面修改图像模型配置', 403)
         sendJson(res, 200, saveImageConfig(body))
         return true
       }
@@ -2882,6 +2894,7 @@ export function enginePlugin() {
 export const __test__ = {
   saveLlmConfig,
   saveImageConfig,
+  isTrustedConfigOrigin,
   removeEnvLocal,
   upsertEnvLocal,
   pickBestItem,

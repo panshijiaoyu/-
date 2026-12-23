@@ -1,0 +1,24 @@
+# Render Blueprint：把本仓库一键部署为 Docker Web Service（单端口：静态页 + /api/engine/*）
+# 用法：Render 控制台 → New → Blueprint → 选择本仓库（main 分支）→ Apply
+# 文档：https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: banker-content-ops
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/engine/health
+    autoDeploy: true
+    envVars:
+      # 大模型（OpenAI 兼容）：只需在 Render 面板补填 LLM_API_KEY；换服务商时一并改 Base URL / Model
+      - key: LLM_BASE_URL
+        value: https://api.deepseek.com/v1
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: deepseek-v4-pro
+      # 可选（不配则联网检索走免密钥必应、配图走内置设计渲染器 SVG）：
+      # 在 Render 服务 → Environment 中手动添加 IMAGE_BASE_URL / IMAGE_API_KEY / IMAGE_MODEL / IMAGE_SIZE
+      # TAVILY_API_KEY / BOCHA_API_KEY / SEARCH_PROVIDER

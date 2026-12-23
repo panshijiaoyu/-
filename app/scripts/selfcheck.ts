@@ -2635,7 +2635,7 @@ assert(
 assert(
   '切换大模型（校验与安全）：换接口地址必填新 Key、拒绝非本机 Origin、保留 .env.local 其余行',
   engineSrc18.includes('更换服务商 / 接口地址需要填写新的 API Key') &&
-    engineSrc18.includes('仅允许本机页面修改大模型配置') &&
+    engineSrc18.includes('仅允许本机或同源页面修改大模型配置') &&
     engineSrc18.includes('按 key 原地替换、保留其余注释与配置行') &&
     engineSrc18.includes('const idx = lines.findIndex((line) => re.test(line))') &&
     engineSrc18.includes('else lines.push(next)'),
@@ -2687,7 +2687,7 @@ assert(
     engineSrc19.includes('process.env.IMAGE_SIZE = size') &&
     engineSrc19.includes("removeEnvLocal(['IMAGE_BASE_URL', 'IMAGE_API_KEY', 'IMAGE_MODEL', 'IMAGE_SIZE'])") &&
     engineSrc19.includes('delete process.env.IMAGE_API_KEY') &&
-    engineSrc19.includes("throw new EngineError('仅允许本机页面修改图像模型配置', 403)") &&
+    engineSrc19.includes("throw new EngineError('仅允许本机或同源页面修改图像模型配置', 403)") &&
     engineSrc19.includes("throw new EngineError('更换服务商 / 接口地址需要填写新的 API Key')"),
 )
 assert(
@@ -2728,6 +2728,72 @@ assert(
     !imagePanelSrc19.includes('localStorage.setItem') &&
     !imagePanelSrc19.includes('setNamespaced') &&
     readSrc('src/pages/Settings.tsx').includes('<ImageModelPanel />'),
+)
+
+/* ---------- 20. 云端部署就绪（Docker / Render Blueprint）+ 同源配置保存 ---------- */
+
+const dockerfileSrc20 = readSrc('../Dockerfile')
+const dockerignoreSrc20 = readSrc('../.dockerignore')
+const renderYamlSrc20 = readSrc('../render.yaml')
+const readmeSrc20 = readSrc('../README.md')
+const engineSrc20 = readSrc('server/engine.mjs')
+assert(
+  '云端部署（Docker 镜像）：多阶段构建 dist + 仅拷贝运行所需；运行阶段零依赖 node server/serve.mjs，带健康检查',
+  dockerfileSrc20.includes('FROM node:22-bookworm-slim AS builder') &&
+    dockerfileSrc20.includes('RUN npm ci --no-audit --no-fund') &&
+    dockerfileSrc20.includes('RUN npm run build') &&
+    dockerfileSrc20.includes('COPY --from=builder /repo/app/dist ./dist') &&
+    dockerfileSrc20.includes('COPY --from=builder /repo/app/public/generated ./public/generated') &&
+    dockerfileSrc20.includes('COPY --from=builder /repo/app/server ./server') &&
+    dockerfileSrc20.includes('ENV PORT=3000') &&
+    dockerfileSrc20.includes('HEALTHCHECK') &&
+    dockerfileSrc20.includes('/api/engine/health') &&
+    dockerfileSrc20.includes('CMD ["node", "server/serve.mjs"]') &&
+    dockerfileSrc20.includes('COPY app/package.json app/package-lock.json ./'),
+)
+assert(
+  '云端部署（安全与产物）：.dockerignore 排除 .env* / *.local / node_modules / dist / .git；serve.mjs 监听 PORT 与 0.0.0.0 并带健康检查',
+  dockerignoreSrc20.includes('**/.env*') &&
+    dockerignoreSrc20.includes('**/*.local') &&
+    dockerignoreSrc20.includes('**/node_modules') &&
+    dockerignoreSrc20.includes('**/dist') &&
+    dockerignoreSrc20.includes('.git') &&
+    !dockerignoreSrc20.includes('app/package-lock.json') &&
+    readSrc('server/serve.mjs').includes('process.env.PORT') &&
+    readSrc('server/serve.mjs').includes("HOST = '0.0.0.0'") &&
+    readSrc('server/serve.mjs').includes('/api/engine/health'),
+)
+assert(
+  '云端部署（Render Blueprint）：Docker 运行、健康检查 /api/engine/health、免费实例、LLM 三环境变量（Key 为 sync:false 不落库）',
+  renderYamlSrc20.includes('runtime: docker') &&
+    renderYamlSrc20.includes('plan: free') &&
+    renderYamlSrc20.includes('dockerfilePath: ./Dockerfile') &&
+    renderYamlSrc20.includes('healthCheckPath: /api/engine/health') &&
+    renderYamlSrc20.includes('key: LLM_BASE_URL') &&
+    renderYamlSrc20.includes('key: LLM_API_KEY') &&
+    renderYamlSrc20.includes('key: LLM_MODEL') &&
+    renderYamlSrc20.includes('sync: false') &&
+    !renderYamlSrc20.includes('sk-') &&
+    renderYamlSrc20.includes('autoDeploy: true'),
+)
+assert(
+  '云端部署（文档）：README 含云端部署章节、三种方式、环境变量、数据本地与公网无鉴权风险说明',
+  readmeSrc20.includes('## 部署到云端') &&
+    readmeSrc20.includes('Dockerfile') &&
+    readmeSrc20.includes('render.yaml') &&
+    readmeSrc20.includes('render.com/deploy?repo=') &&
+    readmeSrc20.includes('LLM_API_KEY') &&
+    readmeSrc20.includes('localStorage') &&
+    readmeSrc20.includes('公网接口无鉴权'),
+)
+assert(
+  '同源配置保存：大模型 / 图像模型配置接口允许本机或同源页面（云端域名）修改，拒绝外站 Origin',
+  engineSrc20.includes('function isTrustedConfigOrigin(req)') &&
+    engineSrc20.includes("const host = String(req.headers.host ?? '')") &&
+    engineSrc20.includes('u.host === host') &&
+    engineSrc20.includes("if (!isTrustedConfigOrigin(req)) throw new EngineError('仅允许本机或同源页面修改大模型配置', 403)") &&
+    engineSrc20.includes("if (!isTrustedConfigOrigin(req)) throw new EngineError('仅允许本机或同源页面修改图像模型配置', 403)") &&
+    !engineSrc20.includes('仅允许本机页面修改'),
 )
 
 const failed = results.filter((r) => r.startsWith('FAIL'))
