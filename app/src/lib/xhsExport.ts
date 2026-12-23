@@ -1,6 +1,7 @@
 import type { Article, XhsCardPlan } from '../types'
 import { CARD_KIND_LABEL, cardsPlainText, paletteMeta, sceneMeta, XHS_KICKER } from './xhsDesign'
 import { xhsBodyText } from './xhs'
+import { buildOverviewModel, computeOverviewMetrics, type OverviewModel } from './xhsOverview'
 
 /* ------------------------------------------------------------------ *
  * 小红书图集导出：1080×1440 PNG（浏览器 Canvas 重绘设计层）
@@ -1089,6 +1090,350 @@ export async function renderCardCanvas(card: XhsCardPlan, index: number, total: 
 }
 
 /** 下载单张卡片 PNG（1080×1440） */
+/* ------------------------------------------------------------------ *
+ * 小红书「总图」信息全览（3:4 · 1080×1440）
+ * 自动汇总全部知识模块：封面大标题 + 深红副标题 + 浅色胶囊 + 各模块白色圆角卡片
+ * （标签块 + 标题 + 全部要点）+ 收尾金句白卡 + 页脚；与 XhsOverviewView 同口径。
+ * ------------------------------------------------------------------ */
+function drawOverviewCard(
+  ctx: CanvasRenderingContext2D,
+  model: OverviewModel,
+  pal: ReturnType<typeof paletteMeta>,
+  img: HTMLImageElement | null,
+): void {
+  const U = PNG_W / 100
+  const m = computeOverviewMetrics(model)
+  const accent = pal.accent
+  const accentInk = pal.accentInk ?? pal.accent
+  const soft = pal.accentSoft
+  const ink = pal.ink
+  const hasImageBox = Boolean(img)
+  const px = (v: number) => Math.max(1, Math.round(v * U))
+
+  // 底层：暖米白低饱和纸面 + 一处暖色柔光晕
+  const bg = ctx.createLinearGradient(0, 0, PNG_W * 0.55, PNG_H)
+  bg.addColorStop(0, pal.paperFrom)
+  bg.addColorStop(1, pal.paperTo)
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, PNG_W, PNG_H)
+  const glow = ctx.createRadialGradient(PNG_W * 0.96, 40, 10, PNG_W * 0.96, 40, 480)
+  glow.addColorStop(0, pal.glow)
+  glow.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.save()
+  ctx.globalAlpha = 0.5
+  ctx.fillStyle = glow
+  ctx.fillRect(0, 0, PNG_W, 620)
+  ctx.restore()
+
+  const PADX = Math.round(5.4 * U)
+  const TOP = Math.round(4.8 * U)
+  const BOTTOM = Math.round(4.2 * U)
+  const contentW = PNG_W - PADX * 2
+  const footerBaseline = PNG_H - BOTTOM - 2
+  const footerTextPx = px(1.9)
+  const footerLineY = footerBaseline - footerTextPx - px(1.15)
+  const closingBottom = footerLineY - px(1.15)
+  ctx.textBaseline = 'alphabetic'
+  ctx.textAlign = 'left'
+
+  // ---------- 头部：大标题 + 深红副标题 + 浅色胶囊 + 右上角配图 ----------
+  const imgW = px(27)
+  const imgH = px(23)
+  const imgGap = px(2.4)
+  const leftW = hasImageBox ? contentW - imgW - imgGap : contentW
+  const headerTop = TOP
+  const titlePx = px(m.titleCqw)
+  const titleLineH = Math.round(titlePx * 1.16)
+  const titleMask = highlightMask(model.title, [])
+  ctx.font = `900 ${titlePx}px ${SANS}`
+  const titleLines = wrapWithMask(ctx, model.title, leftW - 19).slice(0, 3)
+  const barH = Math.max(22, titleLines.length * titleLineH - 12)
+  ctx.fillStyle = accent
+  roundRect(ctx, PADX, headerTop + 6, 8, barH, 4)
+  ctx.fill()
+  ctx.fillStyle = ink
+  let ly = headerTop
+  titleLines.forEach((tl) => {
+    drawRichLine(ctx, tl, titleMask, PADX + 19, ly + Math.round(titleLineH * 0.8), titlePx, accentInk, '', 0)
+    ly += titleLineH
+  })
+  if (model.subtitle) {
+    const subPx = px(m.subCqw)
+    const subLineH = Math.round(subPx * 1.42)
+    ctx.font = `800 ${subPx}px ${SANS}`
+    const subMask = highlightMask(model.subtitle, [])
+    const subLines = wrapWithMask(ctx, model.subtitle, leftW)
+    ly += px(1.05)
+    subLines.forEach((sl) => {
+      ctx.fillStyle = accentInk
+      drawRichLine(ctx, sl, subMask, PADX, ly + Math.round(subPx * 1.05), subPx, accentInk, '', 0)
+      ly += subLineH
+    })
+  }
+  if (model.meta) {
+    const metaPx = px(m.metaCqw)
+    const pillH = Math.round(metaPx * 2)
+    const padPillX = px(1.7 * m.scale)
+    const dotPx = px(0.8)
+    ctx.font = `700 ${metaPx}px ${SANS}`
+    const tw = ctx.measureText(model.meta).width
+    const pillW = Math.min(leftW, padPillX * 2 + dotPx + 9 + tw)
+    ly += px(1.05)
+    ctx.fillStyle = soft
+    roundRect(ctx, PADX, ly, pillW, pillH, pillH / 2)
+    ctx.fill()
+    ctx.fillStyle = accent
+    ctx.beginPath()
+    ctx.arc(PADX + padPillX + dotPx / 2, ly + pillH / 2, dotPx / 2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = accentInk
+    ctx.fillText(model.meta, PADX + padPillX + dotPx + 9, ly + pillH / 2 + Math.round(metaPx * 0.36), leftW - padPillX * 2 - dotPx - 9)
+    ly += pillH
+  }
+  if (hasImageBox && img) drawImageInBox(ctx, img, PNG_W - PADX - imgW, headerTop, imgW, imgH, px(2.4), soft)
+  const headerBottom = Math.max(ly, headerTop + (hasImageBox ? imgH : 0))
+
+  // ---------- 全部模块：白色圆角卡片 ----------
+  const cardGap = px(m.cardGapCqw)
+  const cardPadY = px(m.cardPadYCqw)
+  const cardPadX = px(m.cardPadXCqw)
+  const innerX = PADX + cardPadX
+  const innerW = contentW - cardPadX * 2
+  const chipPx = Math.max(18, px(Math.max(1.75, m.chipCqw)))
+  const badgePx = Math.max(16, px(Math.max(1.55, m.chipCqw * 0.92)))
+  const modTitlePx = px(m.modTitleCqw)
+  const bodyPx = px(m.bodyCqw)
+  const bodyLineH = Math.round(bodyPx * m.lineHeight)
+  const rowGap = Math.max(4, px(m.rowGapCqw))
+  const gapInner = Math.max(4, px(Math.max(0.45, 0.78 * m.scale)))
+  const badgeGap = 10
+  const dotPx = Math.max(5, px(Math.max(0.55, badgePx / U * 0.36)))
+  const closeCardPadX = Math.max(px(1.8), cardPadX)
+  const closePadY = px(m.closingPadYCqw)
+  const closePx = px(m.closingIconCqw)
+  const closeTitlePx = px(m.closingTitleCqw)
+  const closeL1Px = px(m.closingLine1Cqw)
+  const closeL2Px = px(m.closingLine2Cqw)
+  const closeGap = 17
+
+  // 预计算收尾卡高度（放到底部）
+  let closingH = 0
+  const closeTextX = PADX + closeCardPadX + closePx + closeGap
+  const closeTextW = PNG_W - PADX - closeCardPadX - closeTextX
+  let closeTitleLines: Array<{ text: string; start: number }> = []
+  let closeLine1: Array<{ text: string; start: number }> = []
+  let closeLine2: Array<{ text: string; start: number }> = []
+  const closeTitleLineH = Math.round(closeTitlePx * 1.22)
+  const closeL1LineH = Math.round(closeL1Px * 1.32)
+  const closeL2LineH = Math.round(closeL2Px * 1.32)
+  if (model.closing) {
+    ctx.font = `900 ${closeTitlePx}px ${SANS}`
+    closeTitleLines = wrapWithMask(ctx, model.closing.title, closeTextW).slice(0, 3)
+    if (model.closing.lines[0]) {
+      ctx.font = `900 ${closeL1Px}px ${SANS}`
+      closeLine1 = wrapWithMask(ctx, model.closing.lines[0], closeTextW)
+    }
+    if (model.closing.lines[1]) {
+      ctx.font = `700 ${closeL2Px}px ${SANS}`
+      closeLine2 = wrapWithMask(ctx, model.closing.lines[1], closeTextW)
+    }
+    const textH =
+      closeTitleLines.length * closeTitleLineH +
+      (closeLine1.length ? px(0.55) + closeLine1.length * closeL1LineH : 0) +
+      (closeLine2.length ? px(0.32) + closeLine2.length * closeL2LineH : 0)
+    closingH = Math.max(closePx, textH) + closePadY * 2
+  }
+  const closingY = model.closing ? closingBottom - closingH : closingBottom
+
+  let cy = headerBottom + px(1.9)
+  model.modules.forEach((mod) => {
+    // 行数据与换行测量
+    const rows = mod.lines.map((raw) => {
+      const pair = mod.numbered ? null : splitLeadLabel(raw)
+      const bodyText = pair ? pair.text : raw
+      let badgeW: number
+      if (mod.numbered) {
+        badgeW = Math.round(badgePx * 1.28)
+      } else if (pair) {
+        ctx.font = `800 ${badgePx}px ${SANS}`
+        badgeW = Math.round(ctx.measureText(pair.label).width + 2 * px(0.8 * m.scale))
+      } else {
+        badgeW = dotPx
+      }
+      ctx.font = `500 ${bodyPx}px ${SANS}`
+      const wrapped = wrapWithMask(ctx, bodyText, innerW - badgeW - badgeGap)
+      const mask = highlightMask(bodyText, mod.highlights)
+      return { pair, bodyText, badgeW, wrapped, mask, height: Math.max(Math.round(badgePx * 1.3), wrapped.length * bodyLineH) }
+    })
+    const linesH = rows.reduce((n, r) => n + r.height, 0) + Math.max(0, rows.length - 1) * rowGap
+    const headRowH = Math.max(Math.round(chipPx * 1.78), Math.round(modTitlePx * 1.24))
+    const cardH = cardPadY * 2 + headRowH + (rows.length ? gapInner + linesH : 0)
+    drawWhiteCard(ctx, PADX, cy, contentW, cardH, px(2.7))
+
+    // 卡片标题行：浅色标签块 + 红色竖条 + 黑色粗体标题
+    const chipH = Math.round(chipPx * 1.78)
+    const chipPadX = px(1.05 * m.scale)
+    const chipIcon = Math.round(chipPx * 1.02)
+    ctx.font = `800 ${chipPx}px ${SANS}`
+    const labelW = ctx.measureText(mod.label).width
+    const chipW = chipPadX * 2 + chipIcon + 6 + labelW
+    const headMidY = cy + cardPadY + headRowH / 2
+    ctx.fillStyle = soft
+    roundRect(ctx, innerX, headMidY - chipH / 2, chipW, chipH, px(0.85))
+    ctx.fill()
+    drawLineIcon(ctx, mod.icon, innerX + chipPadX, headMidY - chipIcon / 2, chipIcon, accentInk)
+    ctx.fillStyle = accentInk
+    ctx.textAlign = 'left'
+    ctx.fillText(mod.label, innerX + chipPadX + chipIcon + 6, headMidY + Math.round(chipPx * 0.35))
+    const barX = innerX + chipW + 10
+    ctx.fillStyle = accent
+    roundRect(ctx, barX, headMidY - headRowH * 0.36, 5, headRowH * 0.72, 3)
+    ctx.fill()
+    const titleX = barX + 5 + 10
+    ctx.font = `900 ${modTitlePx}px ${SANS}`
+    ctx.fillStyle = ink
+    const titleAvail = innerX + innerW - titleX
+    const titleText = mod.title
+    if (ctx.measureText(titleText).width <= titleAvail) {
+      ctx.fillText(titleText, titleX, headMidY + Math.round(modTitlePx * 0.36))
+    } else {
+      let clipped = ''
+      for (const ch of Array.from(titleText)) {
+        if (ctx.measureText(`${clipped}${ch}…`).width > titleAvail) break
+        clipped += ch
+      }
+      ctx.fillText(`${clipped}…`, titleX, headMidY + Math.round(modTitlePx * 0.36))
+    }
+
+    // 要点行
+    let ry = cy + cardPadY + headRowH + gapInner
+    rows.forEach((r, ri) => {
+      const rowTop = ry
+      if (mod.numbered) {
+        const d = Math.round(badgePx * 1.28)
+        const ccy = rowTop + Math.round(bodyLineH / 2)
+        ctx.fillStyle = soft
+        ctx.beginPath()
+        ctx.arc(innerX + d / 2, ccy, d / 2, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = accentInk
+        ctx.font = `800 ${badgePx}px ${SANS}`
+        ctx.textAlign = 'center'
+        ctx.fillText(String(ri + 1), innerX + d / 2, ccy + Math.round(badgePx * 0.36))
+        ctx.textAlign = 'left'
+      } else if (r.pair) {
+        const ph = Math.round(badgePx * 1.62)
+        const pw = r.badgeW
+        const pyTop = rowTop + Math.round((bodyLineH - ph) / 2)
+        ctx.fillStyle = soft
+        roundRect(ctx, innerX, pyTop, pw, ph, px(0.65))
+        ctx.fill()
+        ctx.fillStyle = accentInk
+        ctx.font = `800 ${badgePx}px ${SANS}`
+        ctx.textAlign = 'center'
+        ctx.fillText(r.pair.label, innerX + pw / 2, pyTop + ph / 2 + Math.round(badgePx * 0.36))
+        ctx.textAlign = 'left'
+      } else {
+        ctx.fillStyle = accent
+        ctx.beginPath()
+        ctx.arc(innerX + dotPx / 2, rowTop + Math.round(bodyLineH * 0.52), dotPx / 2, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.font = `500 ${bodyPx}px ${SANS}`
+      ctx.fillStyle = K_TEXT
+      r.wrapped.forEach((wl, wi) => {
+        drawRichLine(ctx, wl, r.mask, innerX + r.badgeW + badgeGap, rowTop + wi * bodyLineH + Math.round(bodyLineH * 0.72), bodyPx, accentInk, '', 0)
+      })
+      ry += r.height + rowGap
+    })
+    cy += cardH + cardGap
+  })
+
+  // ---------- 收尾金句卡 ----------
+  if (model.closing) {
+    drawWhiteCard(ctx, PADX, closingY, contentW, closingH, px(2.7))
+    const boxY = closingY + (closingH - closePx) / 2
+    ctx.fillStyle = soft
+    roundRect(ctx, PADX + closeCardPadX, boxY, closePx, closePx, px(1.8))
+    ctx.fill()
+    const iconSize = Math.round(closePx * 0.5)
+    drawLineIcon(ctx, model.closing.icon, PADX + closeCardPadX + (closePx - iconSize) / 2, boxY + (closePx - iconSize) / 2, iconSize, accentInk)
+    const textH =
+      closeTitleLines.length * closeTitleLineH +
+      (closeLine1.length ? px(0.55) + closeLine1.length * closeL1LineH : 0) +
+      (closeLine2.length ? px(0.32) + closeLine2.length * closeL2LineH : 0)
+    let ty = closingY + (closingH - textH) / 2
+    ctx.fillStyle = ink
+    ctx.font = `900 ${closeTitlePx}px ${SANS}`
+    closeTitleLines.forEach((tl, i) => {
+      drawRichLine(ctx, tl, highlightMask(model.closing!.title, []), closeTextX, ty + i * closeTitleLineH + Math.round(closeTitleLineH * 0.8), closeTitlePx, accentInk, '', 0)
+    })
+    ty += closeTitleLines.length * closeTitleLineH
+    if (closeLine1.length) {
+      ty += px(0.55)
+      ctx.fillStyle = accentInk
+      ctx.font = `900 ${closeL1Px}px ${SANS}`
+      const mk = highlightMask(model.closing.lines[0] ?? '', [])
+      closeLine1.forEach((l, i) => {
+        drawRichLine(ctx, l, mk, closeTextX, ty + i * closeL1LineH + Math.round(closeL1LineH * 0.78), closeL1Px, accentInk, '', 0)
+      })
+      ty += closeLine1.length * closeL1LineH
+    }
+    if (closeLine2.length) {
+      ty += px(0.32)
+      ctx.fillStyle = accentInk
+      ctx.font = `700 ${closeL2Px}px ${SANS}`
+      const mk = highlightMask(model.closing.lines[1] ?? '', [])
+      closeLine2.forEach((l, i) => {
+        drawRichLine(ctx, l, mk, closeTextX, ty + i * closeL2LineH + Math.round(closeL2LineH * 0.78), closeL2Px, accentInk, '', 0)
+      })
+    }
+  }
+
+  // ---------- 页脚 ----------
+  ctx.strokeStyle = K_HAIR
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(PADX, footerLineY)
+  ctx.lineTo(PNG_W - PADX, footerLineY)
+  ctx.stroke()
+  ctx.font = `500 ${footerTextPx}px ${SANS}`
+  ctx.fillStyle = K_SUB
+  ctx.textAlign = 'left'
+  ctx.fillText('银行人考证成长', PADX, footerBaseline)
+  ctx.textAlign = 'right'
+  ctx.fillText(`共 ${model.modules.length} 个知识模块 · 一页看懂全部信息`, PNG_W - PADX, footerBaseline)
+  ctx.textAlign = 'left'
+}
+
+/** 导出「总图（信息全览）」为 1080×1440 Canvas */
+export async function renderOverviewCanvas(model: OverviewModel): Promise<HTMLCanvasElement> {
+  const canvas = document.createElement('canvas')
+  canvas.width = PNG_W
+  canvas.height = PNG_H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('当前浏览器不支持 Canvas')
+  const pal = paletteMeta(model.palette)
+  const img = model.imageUrl ? await loadImage(model.imageUrl) : null
+  drawOverviewCard(ctx, model, pal, img)
+  return canvas
+}
+
+/** 下载「总图」PNG */
+export async function downloadOverviewPng(model: OverviewModel, fileName = '小红书总图_信息全览.png'): Promise<void> {
+  const canvas = await renderOverviewCanvas(model)
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  if (!blob) throw new Error('导出 PNG 失败（画布为空）')
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = fileName
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  window.setTimeout(() => URL.revokeObjectURL(url), 3000)
+}
+
 export async function downloadCardPng(card: XhsCardPlan, index: number, total: number, fileName?: string): Promise<void> {
   const canvas = await renderCardCanvas(card, index, total)
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
@@ -1118,6 +1463,14 @@ export function buildXhsPackText(article: Article, cards: XhsCardPlan[]): string
   lines.push('')
   lines.push(`【图集脚本】共 ${cards.length} 张（3:4，1080×1440）`)
   lines.push(cardsPlainText(cards))
+  const ov = buildOverviewModel(cards, article.title)
+  if (ov) {
+    lines.push('')
+    lines.push(`【总图】3:4 信息全览（1080×1440，自动汇总全部知识模块）：${ov.title}`)
+    if (ov.subtitle) lines.push(ov.subtitle)
+    ov.modules.forEach((m, i) => lines.push(`${i + 1}. [${m.label}] ${m.title}：${m.lines.join(' / ')}`))
+    if (ov.closing) lines.push(`${ov.closing.title}${ov.closing.lines.length ? `：${ov.closing.lines.join(' ')}` : ''}`)
+  }
   if (article.facts.length) {
     lines.push('')
     lines.push('【事实来源】')

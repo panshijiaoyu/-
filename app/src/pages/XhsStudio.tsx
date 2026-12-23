@@ -22,6 +22,7 @@ import {
 import { canWrite, useAppStore } from '../store/useAppStore'
 import type { Article, Topic, XhsCardKind, XhsCardLayout, XhsCardPlan, XhsModuleIcon, XhsModuleKey, XhsPaletteKey, XhsSceneKey } from '../types'
 import XhsCardView from '../components/XhsCardView'
+import XhsOverviewView from '../components/XhsOverviewView'
 import EmptyState from '../components/EmptyState'
 import StatusBadge from '../components/StatusBadge'
 import { contentEngine, type EngineStatus } from '../lib/engine'
@@ -36,7 +37,8 @@ import {
   XHS_SCENES,
 } from '../lib/xhsDesign'
 import { XHS_MODULE_ICONS, XHS_MODULE_KEYS, XHS_MODULES } from '../lib/xhsKnowledge'
-import { downloadCardPng, downloadXhsPack } from '../lib/xhsExport'
+import { downloadCardPng, downloadOverviewPng, downloadXhsPack } from '../lib/xhsExport'
+import { buildOverviewModel } from '../lib/xhsOverview'
 import { today } from '../lib/formatDate'
 
 const TITLE_LIMIT_ANCHOR = 20
@@ -121,6 +123,8 @@ export default function XhsStudio() {
   }, [selected?.id])
 
   const cards = selected?.xhs?.cards ?? []
+  /** 总图：每次图集变化自动从全部卡片汇总（不需要额外模型调用） */
+  const overview = useMemo(() => buildOverviewModel(cards, selected?.title ?? ''), [cards, selected?.title])
   const editingCard = cards.find((c) => c.id === editingCardId) ?? null
   const editingIndex = editingCard ? cards.findIndex((c) => c.id === editingCard.id) : -1
   const layout: XhsCardLayout = selected?.xhs?.layout ?? 'knowledge'
@@ -302,6 +306,19 @@ export default function XhsStudio() {
     notify('已导出发布文案包 TXT（含图集脚本与事实来源）', 'success')
   }
 
+  const handleDownloadOverview = async () => {
+    if (!selected || !overview) return
+    try {
+      setExporting('overview')
+      await downloadOverviewPng(overview, `${selected.title.slice(0, 20) || '小红书'}_总图.png`)
+      notify('已导出总图 PNG（1080×1440，信息全览）', 'success')
+    } catch (err) {
+      notify(`导出总图失败：${(err as Error).message}`, 'error')
+    } finally {
+      setExporting(null)
+    }
+  }
+
   const handleDownloadOne = async (card: XhsCardPlan, index: number) => {
     try {
       setExporting(card.id)
@@ -318,6 +335,16 @@ export default function XhsStudio() {
     if (!selected || cards.length === 0) return
     setExporting('all')
     let ok = 0
+    let overviewOk = false
+    if (overview) {
+      try {
+        await downloadOverviewPng(overview, `${selected.title.slice(0, 20) || '小红书'}_总图.png`)
+        overviewOk = true
+      } catch {
+        /* 总图失败不阻断逐张导出 */
+      }
+      await new Promise((r) => window.setTimeout(r, 320))
+    }
     for (let i = 0; i < cards.length; i += 1) {
       try {
         // eslint-disable-next-line no-await-in-loop
@@ -330,7 +357,7 @@ export default function XhsStudio() {
       await new Promise((r) => window.setTimeout(r, 320))
     }
     setExporting(null)
-    notify(`已导出 ${ok} / ${cards.length} 张 PNG（1080×1440）；如浏览器拦截多文件下载，请允许后重试`, ok === cards.length ? 'success' : 'warn')
+    notify(`已导出${overviewOk ? '总图 + ' : ''}${ok} / ${cards.length} 张 PNG（1080×1440）；如浏览器拦截多文件下载，请允许后重试`, ok === cards.length && (!overview || overviewOk) ? 'success' : 'warn')
   }
 
   const titleOver = limitCheck ? limitCheck.counts.title > limits.title : false
@@ -721,6 +748,40 @@ export default function XhsStudio() {
                   />
                 ) : (
                   <>
+                    {/* 总图（信息全览）：自动汇总全部模块，与卡片同时生成 */}
+                    {overview ? (
+                      <div className="mb-4 rounded-2xl border border-[#EFE3D2] bg-[#FCF8F1] p-3.5">
+                        <div className="flex flex-wrap items-start gap-4">
+                          <div className="w-[212px] flex-none">
+                            <XhsOverviewView model={overview} />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="section-title">总图 · 信息全览（自动汇总）</span>
+                              <span className="chip bg-[#F3EFE6] text-[11px] text-[#6B6255]">3:4 · 1080×1440</span>
+                              <span className="chip bg-[#FDECEC] text-[11px] text-[#C0392B]">含 {overview.modules.length} 个知识模块 · 全部要点</span>
+                            </div>
+                            <p className="mt-1.5 text-[12px] leading-relaxed text-[#6B7280]">
+                              无需单独生成：图集每次改动都会同步汇总成一张总图（封面大标题 + 深红副标题 + 全部模块白色圆角卡片 + 全部要点 + 收尾金句），字号随内容量自动缩放，一页看全；适合做首图 / 收藏图或单独发「一图流」。
+                            </p>
+                            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={exporting !== null}
+                                onClick={handleDownloadOverview}
+                                className="btn-primary btn-sm"
+                                style={{ background: '#C0392B' }}
+                              >
+                                {exporting === 'overview' ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+                                下载总图 PNG
+                              </button>
+                              <span className="text-[11.5px] text-[#9AA3AF]">「下载全部配图 PNG」会自动包含总图，无需重复点击</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
+
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-4">
                       {cards.map((card, i) => {
                         const generating = busy === `img:${selected.id}:${card.id}` || card.imageStatus === 'generating'
@@ -1113,7 +1174,7 @@ export default function XhsStudio() {
                     <span className="section-title">导出发布</span>
                   </div>
                   <p className="mb-3 text-[12px] leading-relaxed text-[#6B7280]">
-                    小红书无自动发布接口：导出「文案包 TXT + 1080×1440 PNG 图集」，到创作中心按图集顺序手动发布。导出前请确认无高危词、事实已核实。
+                    小红书无自动发布接口：导出「文案包 TXT + 1080×1440 PNG 图集（含信息全览总图）」，到创作中心按图集顺序手动发布。导出前请确认无高危词、事实已核实。
                   </p>
                   <div className="mt-auto space-y-2">
                     <button type="button" disabled={Boolean(busy)} onClick={handleDownloadTxt} className="btn-ghost w-full">
@@ -1127,7 +1188,7 @@ export default function XhsStudio() {
                       style={{ background: '#C0392B' }}
                     >
                       {exporting === 'all' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-                      {exporting === 'all' ? '正在导出 PNG…' : `下载全部配图 PNG（${cards.length} 张）`}
+                      {exporting === 'all' ? '正在导出 PNG…' : `下载全部配图 PNG（总图 + ${cards.length} 张）`}
                     </button>
                     <div className="text-center text-[11px] text-[#9AA3AF]">1080×1440 · 3:4 · PNG 可直接上传小红书</div>
                   </div>

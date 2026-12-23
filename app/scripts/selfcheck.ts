@@ -28,6 +28,7 @@ import {
   XHS_MODULE_KEYS,
   XHS_MODULES,
 } from '../src/lib/xhsKnowledge'
+import { buildOverviewModel, computeOverviewMetrics, overviewPlainText } from '../src/lib/xhsOverview'
 import { fingerprintArticle } from '../src/lib/hash'
 import type { Article, AssetManifestEntry, Block, WorkbenchCard, XhsCardPlan, XhsWorkbench } from '../src/types'
 import { evaluate, checkAnchorCoverage, checkStructure, checkWordCount, isQualityGated, isOverrideValid } from '../src/lib/quality'
@@ -2534,6 +2535,80 @@ assert(
     pageSrc16.includes('topicQueueRef') &&
     !pageSrc16.includes('{busy ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}'),
 )
+
+// 第 17 节：小红书「总图」（信息全览 3:4 · 1080×1440）
+const K_OVERVIEW_CARDS_17 = planCardsFromBlocks('银行从业｜3 个要点一次讲清', '银行从业\n一次过', K_BLOCKS_16, 'knowledge')
+const ovModel17 = buildOverviewModel(K_OVERVIEW_CARDS_17, '银行从业')
+const ovMetrics17 = ovModel17 ? computeOverviewMetrics(ovModel17) : null
+const K_STRESS_BLOCKS_17: Block[] = [
+  ...K_BLOCKS_16,
+  { id: 's9', type: 'heading', text: '⑤ 在职备考时间安排' },
+  { id: 's10', type: 'list', items: ['早班前 20 分钟背法规高频考点', '午休刷 10 道真题并标记错题', '晚上整理错题本并回顾当天内容'] },
+]
+const ovStressCards17 = planCardsFromBlocks('银行从业｜3 个要点一次讲清', '银行从业\n一次过', K_STRESS_BLOCKS_17, 'knowledge')
+const ovStressModel17 = buildOverviewModel(ovStressCards17, '银行从业')
+const ovStressMetrics17 = ovStressModel17 ? computeOverviewMetrics(ovStressModel17) : null
+assert(
+  '总图（数据汇总）：自动汇总封面标题 / 深红副标题 / 浅色胶囊 + 全部模块 + 每条要点 + 收尾金句，信息不丢',
+  Boolean(
+    ovModel17 &&
+      ovModel17.title === '银行从业 · 一次过' &&
+      !ovModel17.title.includes('\n') &&
+      ovModel17.subtitle.length > 0 &&
+      ovModel17.meta.includes(`共 ${ovModel17.modules.length} 个知识模块`) &&
+      ovModel17.modules.length >= 3 &&
+      ovModel17.modules.every((m) => m.title && m.lines.length >= 1 && m.lines.length <= 4) &&
+      ovModel17.modules.reduce((n, m) => n + m.lines.length, 0) ===
+        K_OVERVIEW_CARDS_17.filter((c) => c.kind === 'content').reduce((n, c) => n + c.lines.filter((l) => l.trim()).length, 0) &&
+      overviewPlainText(ovModel17).includes('【总图】') &&
+      overviewPlainText(ovModel17).includes(ovModel17.modules[0].lines[0]) &&
+      ovModel17.palette === 'crimson-cream',
+  ),
+)
+assert(
+  '总图（自适应一页全览）：3:4 字号随内容量自动缩放，5 模块压力场景会整体收小以装下全部要点',
+  Boolean(
+    ovMetrics17 &&
+      ovStressMetrics17 &&
+      ovMetrics17.scale <= 1 &&
+      ovMetrics17.scale >= 0.8 &&
+      ovMetrics17.bodyCqw >= 2 &&
+      ovMetrics17.closingTitleCqw > 0 &&
+      ovStressMetrics17.scale < ovMetrics17.scale &&
+      ovStressMetrics17.bodyCqw >= 1.4,
+  ),
+  `scale=${ovMetrics17?.scale}/${ovStressMetrics17?.scale} body=${ovMetrics17?.bodyCqw}/${ovStressMetrics17?.bodyCqw}`,
+)
+assert(
+  '总图（页面接入）：/xhs 图集管理内嵌总图预览（自动随卡片更新），可单独下载 PNG，且「下载全部配图 PNG」自动包含总图',
+  pageSrc16.includes('XhsOverviewView') &&
+    pageSrc16.includes('buildOverviewModel') &&
+    pageSrc16.includes('总图 · 信息全览') &&
+    pageSrc16.includes('下载总图 PNG') &&
+    pageSrc16.includes('handleDownloadOverview') &&
+    pageSrc16.includes('downloadOverviewPng') &&
+    pageSrc16.includes('总图 + ${cards.length} 张') &&
+    pageSrc16.includes('overviewOk'),
+)
+const overviewViewSrc17 = readSrc('src/components/XhsOverviewView.tsx')
+assert(
+  '总图（渲染层与导出层）：React 总图组件与 Canvas 总图导出同口径（暖米白纸面、白色圆角模块卡、浅色标签块、深红重点词、收尾金句、1080×1440）',
+  overviewViewSrc17.includes('computeOverviewMetrics') &&
+    overviewViewSrc17.includes('全部模块') &&
+    overviewViewSrc17.includes('一页看懂全部信息') &&
+    overviewViewSrc17.includes('buildOverviewModel') === false &&
+    exportSrc16.includes('drawOverviewCard') &&
+    exportSrc16.includes('renderOverviewCanvas') &&
+    exportSrc16.includes('downloadOverviewPng') &&
+    exportSrc16.includes('一页看懂全部信息') &&
+    exportSrc16.includes('computeOverviewMetrics') &&
+    exportSrc16.includes('buildOverviewModel') &&
+    readSrc('src/lib/xhsOverview.ts').includes('overviewPlainText') &&
+    buildXhsPackTextGuard17(),
+)
+function buildXhsPackTextGuard17(): boolean {
+  return exportSrc16.includes('【总图】3:4 信息全览') && exportSrc16.includes('buildOverviewModel(cards, article.title)')
+}
 
 const failed = results.filter((r) => r.startsWith('FAIL'))
 console.log(results.join('\n'))

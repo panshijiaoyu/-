@@ -15,7 +15,7 @@ const SERIF = "'Noto Serif SC','Songti SC','SimSun',serif"
 const NOTEBOOK_PAPER = 'linear-gradient(170deg,#FDF9F0 0%,#F7EEDD 100%)'
 
 /** 知识卡 · 简约线性扁平图标（24×24 线性描边，currentColor 继承） */
-function LineIcon({ name, width, color }: { name: XhsModuleIcon; width: number; color?: string }) {
+export function LineIcon({ name, width, color }: { name: XhsModuleIcon; width: number; color?: string }) {
   const dim = `${width}cqw`
   const common = {
     viewBox: '0 0 24 24',
@@ -92,7 +92,7 @@ function escapeRegExp(s: string): string {
 }
 
 /** 把文本中命中的重点词包成高亮节点（浅色标签底 + 强调色加粗） */
-function renderHighlighted(
+export function renderHighlighted(
   text: string,
   highlights: string[] | undefined,
   tone: { color: string; bg: string },
@@ -126,7 +126,7 @@ function renderHighlighted(
 }
 
 /** 把「报名时间：3月18日…」这类行拆成浅色标签 + 正文（与 Canvas 导出口径一致） */
-function splitLeadLabel(line: string): { label: string; text: string } | null {
+export function splitLeadLabel(line: string): { label: string; text: string } | null {
   const m = /^([^：:]{1,5})[：:]\s*(.+)$/.exec(String(line ?? '').trim())
   if (!m) return null
   const label = m[1].trim()
