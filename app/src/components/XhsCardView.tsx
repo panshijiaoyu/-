@@ -125,6 +125,15 @@ function renderHighlighted(
   )
 }
 
+/** 把「报名时间：3月18日…」这类行拆成浅色标签 + 正文（与 Canvas 导出口径一致） */
+function splitLeadLabel(line: string): { label: string; text: string } | null {
+  const m = /^([^：:]{1,5})[：:]\s*(.+)$/.exec(String(line ?? '').trim())
+  if (!m) return null
+  const label = m[1].trim()
+  const text = m[2].trim()
+  return label && text ? { label, text } : null
+}
+
 /**
  * 单张 3:4 小红书图集卡片（纯 CSS 设计层，尺寸全部用容器查询单位 cqw，随容器宽度等比缩放）。
  *
@@ -159,25 +168,94 @@ export default function XhsCardView({ card, index, total, className = '' }: Prop
   const shell: CSSProperties = { containerType: 'inline-size', aspectRatio: '3 / 4' } as CSSProperties
   const pagePad = '6.6cqw 7cqw 5.6cqw'
 
-  /* ---------------- 知识卡（knowledge）变量 ---------------- */
+  /* ---------------- 知识卡（knowledge）变量：暖米白杂志式知识笔记风 ---------------- */
   const kTitleLen = card.title.replace(/\s+/g, '').length
-  const kFactor = kTitleLen > 16 ? 0.62 : kTitleLen > 12 ? 0.74 : kTitleLen > 9 ? 0.84 : kTitleLen > 6 ? 0.93 : 1
-  const kBase = cover ? (hasImage ? 8.8 : 10.2) : hasImage ? 7.4 : 8.6
-  const kTitleSize = Math.max(5.2, kBase * kFactor)
-  const kLines = card.lines.filter((l) => l.trim()).slice(0, cover ? 2 : hasImage ? 3 : 4)
-  const kModuleKey = card.module ?? (cover ? 'cover' : 'points')
+  const kFactor = kTitleLen > 16 ? 0.6 : kTitleLen > 12 ? 0.72 : kTitleLen > 9 ? 0.84 : kTitleLen > 6 ? 0.94 : 1
+  const kCoverCard = card.kind === 'cover'
+  const kClosingCard = card.kind === 'scene'
+  const kBase = kCoverCard ? (hasImage ? 8.4 : 10.2) : kClosingCard ? 6.6 : hasImage ? 5.9 : 8.2
+  const kTitleSize = Math.max(4.2, kBase * kFactor)
+  const kLines = card.lines.filter((l) => l.trim()).slice(0, kCoverCard ? 2 : 4)
+  const kModuleKey = card.module ?? (kCoverCard ? 'cover' : 'points')
   const kModuleMeta = XHS_MODULES[kModuleKey] ?? XHS_MODULES.points
   const kIcon: XhsModuleIcon = card.moduleIcon ?? kModuleMeta.icon
   const kModuleLabel = card.moduleLabel ?? kModuleMeta.label
-  const kNumbered = card.numbered ?? kModuleMeta.numbered
+  const kNumbered = Boolean(card.numbered ?? kModuleMeta.numbered) && !kCoverCard && !kClosingCard
   const kHighlights = card.highlights ?? []
-  const kInk = '#1D2129'
-  const kText = '#2C313A'
-  const kSub = 'rgba(29,33,41,0.56)'
-  const kHair = 'rgba(29,33,41,0.07)'
+  const kInk = pal.ink
+  const kText = 'rgba(43,32,24,0.88)'
+  const kSub = 'rgba(43,32,24,0.56)'
+  const kHair = 'rgba(92,64,36,0.12)'
   const kAccent = pal.accent
   const kAccentInk = pal.accentInk ?? pal.accent
   const kSoft = pal.accentSoft
+  const kCardShadow = '0 1.2cqw 3.6cqw rgba(92,64,36,0.10)'
+  const kHl = { color: kAccentInk, bg: 'transparent' }
+  const kCoverSub = kCoverCard ? kLines[0] ?? '' : ''
+  const kCoverMeta = kCoverCard ? kLines[1] ?? '' : ''
+
+  const kChip = (label: string, icon: XhsModuleIcon) => (
+    <div
+      style={{
+        display: 'inline-flex',
+        alignSelf: 'flex-start',
+        alignItems: 'center',
+        gap: '1cqw',
+        padding: '0.75cqw 2.1cqw',
+        borderRadius: '1.2cqw',
+        background: kSoft,
+        color: kAccentInk,
+        fontSize: '2.45cqw',
+        fontWeight: 800,
+        letterSpacing: '0.04em',
+        lineHeight: 1.3,
+        flex: 'none',
+      }}
+    >
+      <LineIcon name={icon} width={2.9} color={kAccentInk} />
+      <span style={{ whiteSpace: 'nowrap' }}>{label}</span>
+    </div>
+  )
+
+  const kTitle = (size: number) => (
+    <h3
+      style={{
+        margin: 0,
+        fontFamily: SANS,
+        fontWeight: 900,
+        fontSize: `${size}cqw`,
+        lineHeight: 1.16,
+        color: kInk,
+        letterSpacing: '-0.01em',
+        whiteSpace: 'pre-line',
+        wordBreak: 'break-word',
+      }}
+    >
+      {renderHighlighted(card.title, kHighlights, kHl, false)}
+    </h3>
+  )
+
+  const kImgBox = (widthCqw: number, heightCqw: number) => (
+    <div
+      style={{
+        flex: 'none',
+        width: `${widthCqw}cqw`,
+        height: `${heightCqw}cqw`,
+        borderRadius: '2.6cqw',
+        overflow: 'hidden',
+        border: `1px solid ${kHair}`,
+        boxShadow: kCardShadow,
+        background: kSoft,
+      }}
+    >
+      <img
+        src={card.imageUrl}
+        alt=""
+        draggable={false}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 34%', display: 'block' }}
+      />
+    </div>
+  )
 
   const topBar = (compact = false) => (
     <div
@@ -294,80 +372,162 @@ export default function XhsCardView({ card, index, total, className = '' }: Prop
     ...extra,
   })
 
-  /* ---------------- 知识卡主体（米白底 · 白色圆角卡片分区 · 模块化排版） ---------------- */
-  const knowledgeBody = (
-    <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', height: '100%', padding: '6cqw 6.2cqw 5cqw', color: kInk }}>
-      {/* 顶栏：栏目标识 + 页码浅色标签块 */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2cqw', flex: 'none' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '1.4cqw', fontSize: '2.35cqw', fontWeight: 700, letterSpacing: '0.08em', color: kSub, whiteSpace: 'nowrap' }}>
-          <span style={{ width: '1.8cqw', height: '1.8cqw', borderRadius: '0.6cqw', background: kAccent, flex: 'none' }} />
-          {XHS_KICKER}
-        </span>
-        <span style={{ flex: 'none', padding: '0.65cqw 2.1cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.2cqw', fontWeight: 800, letterSpacing: '0.04em' }}>
-          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-        </span>
+  /* ---------------- 知识卡主体（暖米白纸面 · 白色圆角卡片分区 · 黑色大标题 + 重点词高亮 · 模块化排版） ---------------- */
+  const knowledgeTopBar = (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2cqw', flex: 'none' }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '1.4cqw', fontSize: '2.3cqw', fontWeight: 700, letterSpacing: '0.08em', color: kSub, whiteSpace: 'nowrap' }}>
+        <span style={{ width: '1.8cqw', height: '1.8cqw', borderRadius: '0.6cqw', background: kAccent, flex: 'none' }} />
+        {XHS_KICKER}
+      </span>
+      <span style={{ flex: 'none', padding: '0.7cqw 2.1cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.2cqw', fontWeight: 800, letterSpacing: '0.04em' }}>
+        {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+      </span>
+    </div>
+  )
+
+  const knowledgeFooter = (
+    <div style={{ flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '2.2cqw', letterSpacing: '0.06em', color: kSub, paddingTop: '2cqw', marginTop: '1.8cqw', borderTop: `1px solid ${kHair}` }}>
+      <span>银行人考证成长</span>
+      <span>{kCoverCard ? '滑动查看 →' : '收藏 · 转给需要的同事'}</span>
+    </div>
+  )
+
+  const knowledgeTip = card.tip ? (
+    <div style={{ flex: 'none', marginTop: '2cqw', display: 'flex', alignItems: 'flex-start', gap: '1.5cqw', background: kSoft, border: `1px solid ${kAccent}22`, borderRadius: '2.2cqw', padding: '1.8cqw 2.3cqw' }}>
+      <span style={{ marginTop: '0.1cqw', display: 'inline-flex' }}>
+        <LineIcon name="tip" width={3.1} color={kAccentInk} />
+      </span>
+      <div style={{ fontSize: '2.55cqw', lineHeight: 1.5, color: kText }}>
+        <span style={{ fontWeight: 800, color: kAccentInk, marginRight: '1cqw' }}>小贴士</span>
+        <span>{card.tip}</span>
       </div>
+    </div>
+  ) : null
 
-      {/* 有配图：顶部圆角图框（纸面仍是米白底，不被图片铺满） */}
-      {hasImage ? (
-        <div style={{ marginTop: '2.4cqw', flex: 'none', height: cover ? '26cqw' : '23cqw', borderRadius: '3cqw', overflow: 'hidden', border: `1px solid ${kHair}`, background: kSoft }}>
-          <img src={card.imageUrl} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 34%', display: 'block' }} />
-        </div>
-      ) : null}
+  const knowledgeBody = (
+    <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', height: '100%', padding: '5.2cqw 5.6cqw 4.4cqw', color: kInk }}>
+      {knowledgeTopBar}
 
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingTop: hasImage ? '2.2cqw' : '1.4cqw' }}>
-        {/* 浅色标签块（精华模块） */}
-        <div style={{ display: 'inline-flex', alignSelf: 'flex-start', alignItems: 'center', gap: '1.1cqw', padding: '0.75cqw 2.1cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.4cqw', fontWeight: 800, letterSpacing: '0.03em' }}>
-          <LineIcon name={kIcon} width={3.1} color={kAccentInk} />
-          <span>{kModuleLabel}</span>
-        </div>
-
-        {/* 黑色大标题 + 重点词高亮 */}
-        <h3 style={{ margin: '1.9cqw 0 0', fontFamily: SANS, fontWeight: 900, fontSize: `${kTitleSize}cqw`, lineHeight: 1.24, color: kInk, letterSpacing: '-0.005em', whiteSpace: 'pre-line', wordBreak: 'break-word' }}>
-          {renderHighlighted(card.title, kHighlights, { color: kAccentInk, bg: kSoft })}
-        </h3>
-
-        {/* 白色圆角卡片分区：模块要点 */}
-        {kLines.length ? (
-          <div style={{ marginTop: '2.4cqw', background: '#FFFFFF', borderRadius: '3cqw', padding: '2.5cqw 2.8cqw', border: `1px solid ${kHair}`, boxShadow: '0 1cqw 3cqw rgba(29,33,41,0.05)', display: 'flex', flexDirection: 'column', gap: kLines.length > 3 ? '1.7cqw' : '2.05cqw' }}>
-            {kLines.map((line, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '1.9cqw' }}>
-                {kNumbered ? (
-                  <span style={{ flex: 'none', marginTop: '0.1cqw', width: '4cqw', height: '4cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.35cqw', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
-                    {i + 1}
-                  </span>
-                ) : (
-                  <span style={{ flex: 'none', marginTop: '0.5cqw', width: '3cqw', height: '3cqw', borderRadius: '0.9cqw', background: kSoft, color: kAccentInk, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <LineIcon name="check" width={2} color={kAccentInk} />
-                  </span>
-                )}
-                <span style={{ fontSize: '3.1cqw', lineHeight: 1.5, fontWeight: 500, color: kText, letterSpacing: '0.005em' }}>
-                  {renderHighlighted(line, kHighlights, { color: kAccentInk, bg: kSoft })}
-                </span>
+      {kCoverCard ? (
+        <>
+          {/* 封面：黑色大标题 + 右侧配图 + 深红副标题 + 浅色胶囊标签 + 白色导读卡 */}
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '2.8cqw', marginTop: '3.2cqw', flex: 'none' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              {kChip(kModuleLabel, kIcon)}
+              <div style={{ display: 'flex', alignItems: 'stretch', gap: '1.6cqw', marginTop: '1.9cqw' }}>
+                <span style={{ flex: 'none', width: '0.85cqw', borderRadius: '99cqw', background: kAccent, marginTop: '0.7cqw', marginBottom: '0.9cqw' }} />
+                {kTitle(kTitleSize)}
               </div>
-            ))}
+            </div>
+            {hasImage ? kImgBox(29, 26) : null}
           </div>
-        ) : null}
-
-        {/* 浅色小贴士框 */}
-        {card.tip ? (
-          <div style={{ marginTop: '2.1cqw', display: 'flex', alignItems: 'flex-start', gap: '1.5cqw', background: kSoft, border: `1px solid ${kAccent}26`, borderRadius: '2.4cqw', padding: '1.85cqw 2.4cqw' }}>
-            <span style={{ marginTop: '0.15cqw', display: 'inline-flex' }}>
-              <LineIcon name="tip" width={3.3} color={kAccentInk} />
-            </span>
-            <div style={{ fontSize: '2.5cqw', lineHeight: 1.46, color: kText }}>
-              <span style={{ fontWeight: 800, color: kAccentInk, marginRight: '1cqw' }}>小贴士</span>
-              <span>{card.tip}</span>
+          {kCoverSub ? (
+            <div style={{ flex: 'none', marginTop: '2.1cqw', fontFamily: SANS, fontWeight: 800, fontSize: '3.85cqw', lineHeight: 1.42, color: kAccentInk, letterSpacing: '0.005em' }}>
+              {renderHighlighted(kCoverSub, kHighlights, kHl, false)}
+            </div>
+          ) : null}
+          {kCoverMeta ? (
+            <div style={{ flex: 'none', alignSelf: 'flex-start', marginTop: '1.9cqw', display: 'inline-flex', alignItems: 'center', gap: '1.2cqw', padding: '0.95cqw 2.4cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.55cqw', fontWeight: 700, letterSpacing: '0.02em' }}>
+              <span style={{ width: '1.1cqw', height: '1.1cqw', borderRadius: '99cqw', background: kAccent, flex: 'none' }} />
+              <span>{kCoverMeta}</span>
+            </div>
+          ) : null}
+          <div style={{ flex: 1, minHeight: 0, marginTop: '2.8cqw', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ background: '#FFFFFF', borderRadius: '3.4cqw', border: `1px solid ${kHair}`, boxShadow: kCardShadow, padding: '4.4cqw 3.6cqw' }}>
+              {card.tip ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2.2cqw' }}>
+                  <div style={{ display: 'inline-flex', alignSelf: 'flex-start', alignItems: 'center', gap: '1cqw', padding: '0.7cqw 2cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.5cqw', fontWeight: 800, letterSpacing: '0.04em' }}>
+                    <LineIcon name="tip" width={3} color={kAccentInk} />
+                    小贴士
+                  </div>
+                  <div style={{ fontFamily: SANS, fontSize: '3.9cqw', lineHeight: 1.58, fontWeight: 700, color: kInk }}>{card.tip}</div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.6cqw' }}>
+                  <span style={{ fontSize: '2.6cqw', fontWeight: 800, letterSpacing: '0.1em', color: kSub }}>本期知识导览</span>
+                  <span style={{ fontSize: '3.6cqw', fontWeight: 900, color: kAccentInk }}>划到下一页，查看完整知识模块 →</span>
+                </div>
+              )}
             </div>
           </div>
-        ) : null}
-      </div>
+        </>
+      ) : kClosingCard ? (
+        <>
+          {/* 收尾金句卡：白色圆角卡片 + 左侧图标块 + 黑色大标题与深红金句（整体垂直居中） */}
+          <div style={{ flex: 1, minHeight: 0, marginTop: '2.6cqw', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ background: '#FFFFFF', borderRadius: '3.4cqw', border: `1px solid ${kHair}`, boxShadow: kCardShadow, padding: '4.8cqw 3.8cqw', display: 'flex', alignItems: 'center', gap: '3cqw' }}>
+              <div style={{ flex: 'none', width: '17cqw', height: '17cqw', borderRadius: '3cqw', background: kSoft, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {hasImage ? (
+                  <img src={card.imageUrl} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                ) : (
+                  <LineIcon name={kIcon} width={8.4} color={kAccentInk} />
+                )}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: '2.45cqw', fontWeight: 800, letterSpacing: '0.12em', color: kAccentInk, marginBottom: '1.4cqw' }}>{kModuleLabel}</div>
+                {kTitle(kTitleSize)}
+                {kLines.map((line, i) => (
+                  <div key={i} style={{ marginTop: i === 0 ? '1.6cqw' : '1.1cqw', fontFamily: SANS, fontSize: i === 0 ? '4.4cqw' : '3.5cqw', lineHeight: 1.4, fontWeight: i === 0 ? 900 : 700, color: kAccentInk }}>
+                    {renderHighlighted(line, kHighlights, kHl, false)}
+                  </div>
+                ))}
+              </div>
+            </div>
+            {knowledgeTip}
+          </div>
+        </>
+      ) : (
+        <>
+          {/* 模块卡：浅色标签块 + 黑色大标题（可带右侧配图） + 白色圆角卡片分区 + 浅色小贴士框 */}
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '2.6cqw', marginTop: '2.9cqw', flex: 'none' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              {kChip(kModuleLabel, kIcon)}
+              <div style={{ display: 'flex', alignItems: 'stretch', gap: '1.5cqw', marginTop: '1.7cqw' }}>
+                <span style={{ flex: 'none', width: '0.85cqw', borderRadius: '99cqw', background: kAccent, marginTop: '0.65cqw', marginBottom: '0.85cqw' }} />
+                {kTitle(kTitleSize)}
+              </div>
+            </div>
+            {hasImage ? kImgBox(26, 22) : null}
+          </div>
 
-      {/* 页脚：细线 + 收藏引导 */}
-      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '2.2cqw', letterSpacing: '0.06em', color: kSub, paddingTop: '2cqw', marginTop: '1.6cqw', borderTop: `1px solid ${kHair}` }}>
-        <span>银行人考证成长</span>
-        <span>{cover ? '滑动查看 →' : '收藏 · 转给需要的同事'}</span>
-      </div>
+          {/* 白色圆角卡片分区：要点行（浅色标签/编号/勾选 + 深红重点词高亮），卡片按内容自适应并在余下空间垂直居中 */}
+          <div style={{ flex: 1, minHeight: 0, marginTop: '2.6cqw', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            {kLines.length ? (
+              <div style={{ background: '#FFFFFF', borderRadius: '3.4cqw', padding: '3.1cqw 3.1cqw', border: `1px solid ${kHair}`, boxShadow: kCardShadow, display: 'flex', flexDirection: 'column', gap: kLines.length > 3 ? '2.2cqw' : '2.7cqw' }}>
+                {kLines.map((line, i) => {
+                  const pair = kNumbered ? null : splitLeadLabel(line)
+                  const body = pair ? pair.text : line
+                  const bodySize = kLines.length > 3 || Array.from(body).length > 20 ? 3.12 : 3.32
+                  return (
+                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '1.8cqw' }}>
+                      {kNumbered ? (
+                        <span style={{ flex: 'none', marginTop: '0.35cqw', width: '4.4cqw', height: '4.4cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.5cqw', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
+                          {i + 1}
+                        </span>
+                      ) : pair ? (
+                        <span style={{ flex: 'none', marginTop: '0.35cqw', display: 'inline-flex', alignItems: 'center', padding: '0.5cqw 1.5cqw', borderRadius: '1cqw', background: kSoft, color: kAccentInk, fontSize: '2.55cqw', fontWeight: 800, lineHeight: 1.35, whiteSpace: 'nowrap' }}>
+                          {pair.label}
+                        </span>
+                      ) : (
+                        <span style={{ flex: 'none', marginTop: '0.45cqw', width: '3.4cqw', height: '3.4cqw', borderRadius: '1cqw', background: kSoft, color: kAccentInk, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <LineIcon name="check" width={2.2} color={kAccentInk} />
+                        </span>
+                      )}
+                      <span style={{ flex: 1, minWidth: 0, fontSize: `${bodySize}cqw`, lineHeight: 1.6, fontWeight: 500, color: kText, letterSpacing: '0.005em', wordBreak: 'break-word' }}>
+                        {renderHighlighted(body, kHighlights, kHl, false)}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : null}
+          </div>
+
+          {knowledgeTip}
+        </>
+      )}
+
+      {knowledgeFooter}
     </div>
   )
 

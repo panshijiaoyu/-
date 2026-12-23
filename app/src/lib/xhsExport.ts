@@ -71,13 +71,12 @@ function drawCoverImage(ctx: CanvasRenderingContext2D, img: HTMLImageElement): v
 
 /* ------------------------------------------------------------------ *
  * 知识卡（layout='knowledge'）Canvas 重绘：
- * 米白低饱和纸面 + 浅色标签块 + 黑色大标题 + 重点词高亮 + 白色圆角卡片分区
- * + 浅色小贴士框 + 简约线性扁平图标 + 模块化排版（与 XhsCardView 视觉口径一致）
+ * 暖米白低饱和纸面 + 浅色标签块 + 黑色大标题 + 重点词高亮（深红加粗）+ 白色圆角卡片分区
+ * + 浅色小贴士框 + 简约线性扁平图标 + 杂志式模块化排版（与 XhsCardView 视觉口径一致）
  * ------------------------------------------------------------------ */
-const K_INK = '#1D2129'
-const K_TEXT = '#2C313A'
-const K_SUB = 'rgba(29,33,41,0.56)'
-const K_HAIR = 'rgba(29,33,41,0.07)'
+const K_TEXT = 'rgba(43,32,24,0.88)'
+const K_SUB = 'rgba(43,32,24,0.56)'
+const K_HAIR = 'rgba(92,64,36,0.12)'
 
 function withAlpha(hex: string, alpha: number): string {
   const h = String(hex ?? '').replace('#', '')
@@ -257,9 +256,11 @@ function drawRichLine(
     const seg = text.slice(i, j)
     const w = ctx.measureText(seg).width
     if (on) {
-      ctx.fillStyle = hlBg
-      roundRect(ctx, cx - 2, y - size * 0.9, w + 6, size * 1.14, hlRadius)
-      ctx.fill()
+      if (hlBg) {
+        ctx.fillStyle = hlBg
+        roundRect(ctx, cx - 2, y - size * 0.9, w + 6, size * 1.14, hlRadius)
+        ctx.fill()
+      }
       ctx.fillStyle = hlColor
       ctx.fillText(seg, cx, y)
       ctx.fillStyle = base
@@ -273,6 +274,63 @@ function drawRichLine(
   ctx.fillStyle = base
 }
 
+function splitLeadLabel(line: string): { label: string; text: string } | null {
+  const m = /^([^：:]{1,5})[：:]\s*(.+)$/.exec(String(line ?? '').trim())
+  if (!m) return null
+  const label = m[1].trim()
+  const text = m[2].trim()
+  return label && text ? { label, text } : null
+}
+
+function drawWhiteCard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.save()
+  ctx.shadowColor = 'rgba(92,64,36,0.13)'
+  ctx.shadowBlur = 30
+  ctx.shadowOffsetY = 11
+  ctx.fillStyle = '#FFFFFF'
+  roundRect(ctx, x, y, w, h, r)
+  ctx.fill()
+  ctx.restore()
+  ctx.strokeStyle = K_HAIR
+  ctx.lineWidth = 1.5
+  roundRect(ctx, x, y, w, h, r)
+  ctx.stroke()
+}
+
+function drawImageInBox(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  bg: string,
+): void {
+  ctx.save()
+  ctx.fillStyle = bg
+  roundRect(ctx, x, y, w, h, r)
+  ctx.fill()
+  ctx.save()
+  roundRect(ctx, x, y, w, h, r)
+  ctx.clip()
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+  const iw = img.naturalWidth * scale
+  const ih = img.naturalHeight * scale
+  ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) * 0.34, iw, ih)
+  ctx.restore()
+  ctx.restore()
+  ctx.strokeStyle = K_HAIR
+  ctx.lineWidth = 1.5
+  roundRect(ctx, x, y, w, h, r)
+  ctx.stroke()
+}
+
+/**
+ * 知识卡（layout='knowledge'）Canvas 重绘，与 XhsCardView 同口径：
+ * 暖米白纸面 + 深红/暖黑大标题 + 浅色标签块 + 白色圆角卡片分区 + 重点词高亮（深红加粗）
+ * + 浅色小贴士框 + 简约线性图标 + 封面导读卡 / 模块卡 / 收尾金句卡
+ */
 function drawKnowledgeCard(
   ctx: CanvasRenderingContext2D,
   card: XhsCardPlan,
@@ -281,123 +339,127 @@ function drawKnowledgeCard(
   pal: ReturnType<typeof paletteMeta>,
   img: HTMLImageElement | null,
 ): void {
+  const U = PNG_W / 100
   const cover = card.kind === 'cover'
-  const hasImage = Boolean(img)
+  const closing = card.kind === 'scene'
+  const hasImageBox = Boolean(img)
   const accent = pal.accent
   const accentInk = pal.accentInk ?? pal.accent
   const soft = pal.accentSoft
+  const ink = pal.ink
 
-  // ---------- 底层：米白低饱和纸面（无复杂装饰） ----------
+  // ---------- 底层：暖米白低饱和纸面（仅极淡渐变 + 一处柔光晕） ----------
   const bg = ctx.createLinearGradient(0, 0, PNG_W * 0.55, PNG_H)
   bg.addColorStop(0, pal.paperFrom)
   bg.addColorStop(1, pal.paperTo)
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, PNG_W, PNG_H)
-  const glow = ctx.createRadialGradient(PNG_W * 0.96, 40, 10, PNG_W * 0.96, 40, 460)
+  const glow = ctx.createRadialGradient(PNG_W * 0.96, 40, 10, PNG_W * 0.96, 40, 480)
   glow.addColorStop(0, pal.glow)
   glow.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.save()
   ctx.globalAlpha = 0.5
   ctx.fillStyle = glow
-  ctx.fillRect(0, 0, PNG_W, 560)
+  ctx.fillRect(0, 0, PNG_W, 620)
   ctx.restore()
 
-  const PAD = 67
-  const contentW = PNG_W - PAD * 2
+  const PADX = Math.round(5.6 * U)
+  const TOP = Math.round(5.2 * U)
+  const contentW = PNG_W - PADX * 2
+  const footerLineY = PNG_H - Math.round(8.1 * U)
+  const footerBaseline = PNG_H - Math.round(4.3 * U)
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
 
   // ---------- 顶栏：栏目标识 + 页码浅色标签块 ----------
   ctx.fillStyle = accent
-  roundRect(ctx, PAD, 88, 19, 19, 6)
+  roundRect(ctx, PADX, TOP + 2, 19, 19, 6)
   ctx.fill()
   ctx.fillStyle = K_SUB
-  ctx.font = `700 25px ${SANS}`
-  ctx.fillText(XHS_KICKER, PAD + 32, 106)
+  ctx.font = `700 24px ${SANS}`
+  ctx.fillText(XHS_KICKER, PADX + 30, TOP + 19)
   const pageText = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
   ctx.font = `800 23px ${SANS}`
-  const pillW = ctx.measureText(pageText).width + 46
+  const pillW = ctx.measureText(pageText).width + 44
+  const pillY = TOP - 4
   ctx.fillStyle = soft
-  roundRect(ctx, PNG_W - PAD - pillW, 78, pillW, 44, 22)
+  roundRect(ctx, PNG_W - PADX - pillW, pillY, pillW, 42, 21)
   ctx.fill()
   ctx.fillStyle = accentInk
   ctx.textAlign = 'center'
-  ctx.fillText(pageText, PNG_W - PAD - pillW / 2, 106)
+  ctx.fillText(pageText, PNG_W - PADX - pillW / 2, pillY + 25)
   ctx.textAlign = 'left'
+  const topBottom = TOP + 46
 
-  let y = 134
-  // ---------- 配图（如有）：顶部圆角图框 ----------
-  if (hasImage && img) {
-    const panelH = cover ? 280 : 248
-    ctx.save()
-    roundRect(ctx, PAD, y, contentW, panelH, 32)
-    ctx.clip()
-    ctx.fillStyle = soft
-    ctx.fillRect(PAD, y, contentW, panelH)
-    const scale = Math.max(contentW / img.naturalWidth, panelH / img.naturalHeight)
-    const iw = img.naturalWidth * scale
-    const ih = img.naturalHeight * scale
-    ctx.drawImage(img, PAD + (contentW - iw) / 2, y + (panelH - ih) * 0.34, iw, ih)
-    ctx.restore()
-    ctx.strokeStyle = K_HAIR
-    ctx.lineWidth = 1.5
-    roundRect(ctx, PAD, y, contentW, panelH, 32)
-    ctx.stroke()
-    y += panelH + 26
-  }
-
-  const moduleLabel = card.moduleLabel ?? (cover ? '本期干货' : '核心要点')
-  const moduleIcon = card.moduleIcon ?? (cover ? 'spark' : 'list')
-  const numbered = card.numbered === true
+  const moduleLabel = card.moduleLabel ?? (cover ? '本期干货' : closing ? '一页总结' : '核心要点')
+  const moduleIcon = card.moduleIcon ?? (cover ? 'spark' : closing ? 'book' : 'list')
+  const numbered = card.numbered === true && !cover && !closing
   const highlights = (card.highlights ?? []).filter(Boolean)
   const lines = card.lines
     .map((l) => String(l ?? '').trim())
     .filter(Boolean)
-    .slice(0, cover ? 2 : hasImage ? 3 : 4)
-
-  // ---------- 尺寸计算 ----------
+    .slice(0, cover ? 2 : 4)
   const titleText = String(card.title ?? '').trim() || '未命名卡片'
   const titleLen = titleText.replace(/\s+/g, '').length
-  const kFactor = titleLen > 16 ? 0.62 : titleLen > 12 ? 0.74 : titleLen > 9 ? 0.84 : titleLen > 6 ? 0.93 : 1
-  const kBase = cover ? (hasImage ? 8.8 : 10.2) : hasImage ? 7.4 : 8.6
-  const titlePx = Math.max(56, Math.round(kBase * kFactor * 10.8))
-  const titleLineH = Math.round(titlePx * 1.24)
-  ctx.font = `900 ${titlePx}px ${SANS}`
-  const titleLines = wrapWithMask(ctx, titleText, contentW - 6).slice(0, 2)
+  const kFactor = titleLen > 16 ? 0.6 : titleLen > 12 ? 0.72 : titleLen > 9 ? 0.84 : titleLen > 6 ? 0.94 : 1
+  const kBase = cover ? (hasImageBox ? 8.4 : 10.2) : closing ? 6.6 : hasImageBox ? 5.9 : 8.2
+  const titlePx = Math.max(46, Math.round(kBase * kFactor * U))
+  const titleLineH = Math.round(titlePx * 1.16)
   const titleMask = highlightMask(titleText, highlights)
 
-  const bodyPx = Math.round(3.1 * 10.8)
-  const bodyLineH = Math.round(bodyPx * 1.5)
-  const rowGap = lines.length > 3 ? 18 : 22
-  ctx.font = `500 ${bodyPx}px ${SANS}`
-  let textMaxW = contentW - 56 - 42
-  const wrappedRows = lines.map((l) => wrapWithMask(ctx, l, textMaxW))
-  const cardPadY = 27
-  const rowGapSum = Math.max(0, lines.length - 1) * rowGap
-  const cardH = lines.length
-    ? cardPadY * 2 +
-      wrappedRows.reduce((n, r) => n + r.length * bodyLineH, 0) +
-      rowGapSum +
-      (lines.length - 1) * 6
-    : 0
+  /** 浅色标签块（模块图标 + 文案），返回占用尺寸 */
+  const drawChip = (x: number, y: number, label: string, icon: string): { w: number; h: number } => {
+    ctx.font = `800 26px ${SANS}`
+    const tw = ctx.measureText(label).width
+    const ic = 29
+    const gap = 10
+    const padX = 22
+    const w = padX * 2 + ic + gap + tw
+    const h = 46
+    ctx.fillStyle = soft
+    roundRect(ctx, x, y, w, h, 13)
+    ctx.fill()
+    drawLineIcon(ctx, icon, x + padX, y + (h - ic) / 2, ic, accentInk)
+    ctx.fillStyle = accentInk
+    ctx.textAlign = 'left'
+    ctx.fillText(label, x + padX + ic + gap, y + 31)
+    return { w, h }
+  }
 
+  /** 大标题多行绘制（左侧强调竖条） */
+  const drawTitleBlock = (x: number, y: number, linesArr: Array<{ text: string; start: number }>, px: number, lh: number): number => {
+    const barH = Math.max(30, linesArr.length * lh - 14)
+    ctx.fillStyle = accent
+    roundRect(ctx, x, y + 5, 9, barH, 5)
+    ctx.fill()
+    ctx.fillStyle = ink
+    ctx.font = `900 ${px}px ${SANS}`
+    linesArr.forEach((tl, i) => {
+      drawRichLine(ctx, tl, titleMask, x + 21, y + i * lh + Math.round(lh * 0.8), px, accentInk, '', 0)
+    })
+    return y + linesArr.length * lh
+  }
+
+  // ---------- 小贴士测量（模块卡 / 收尾卡通用） ----------
   const tipText = String(card.tip ?? '').trim()
-  const tipPx = Math.round(2.5 * 10.8)
-  const tipLineH = Math.round(tipPx * 1.46)
-  const tipLabel = '小贴士'
-  let tipLines: string[] = []
+  const tipPx = Math.round(2.55 * U)
+  const tipLineH = Math.round(tipPx * 1.5)
+  const tipPadY = 19
+  const tipPadX = 24
+  const tipIcon = Math.round(3.1 * U)
   let tipLabelW = 0
-  const tipInnerW = contentW - 52 - 36 - 16
+  let tipLines: string[] = []
+  let tipH = 0
   if (tipText) {
     ctx.font = `800 ${tipPx}px ${SANS}`
-    tipLabelW = ctx.measureText(tipLabel).width + 10
+    tipLabelW = ctx.measureText('小贴士').width + 10
     ctx.font = `500 ${tipPx}px ${SANS}`
-    // 首行让出「小贴士」标签宽度
-    const firstMax = tipInnerW - tipLabelW
+    const firstMax = contentW - tipPadX * 2 - tipIcon - 14 - tipLabelW
+    const restMax = contentW - tipPadX * 2 - tipIcon - 14
     let line = ''
     let first = true
     for (const ch of Array.from(tipText)) {
-      const limit = first ? firstMax : tipInnerW
+      const limit = first ? firstMax : restMax
       if (line && ctx.measureText(line + ch).width > limit) {
         tipLines.push(line)
         line = ch
@@ -407,131 +469,292 @@ function drawKnowledgeCard(
       }
     }
     if (line) tipLines.push(line)
+    tipH = tipPadY * 2 + Math.max(1, tipLines.length) * tipLineH
   }
-  const tipH = tipText ? 40 + Math.max(1, tipLines.length) * tipLineH : 0
-
-  // ---------- 垂直居中 ----------
-  const blockH =
-    46 +
-    (cover ? 16 : 18) +
-    titleLines.length * titleLineH +
-    (cardH ? 24 + cardH : 0) +
-    (tipH ? 22 + tipH : 0)
-  const footerLineY = PNG_H - 100
-  const availTop = y
-  const availBottom = footerLineY - 18
-  let cy = availTop + Math.max(6, Math.round((availBottom - availTop - blockH) / 2))
-
-  // ---------- 浅色标签块（模块图标 + 文案） ----------
-  ctx.font = `800 24px ${SANS}`
-  const labelW = ctx.measureText(moduleLabel).width
-  const pillHeight = 46
-  const labelPillW = labelW + 30 * 1 + 12 + 44
-  ctx.fillStyle = soft
-  roundRect(ctx, PAD, cy, labelPillW, pillHeight, 23)
-  ctx.fill()
-  drawLineIcon(ctx, moduleIcon, PAD + 20, cy + 8, 30, accentInk)
-  ctx.fillStyle = accentInk
-  ctx.textAlign = 'left'
-  ctx.fillText(moduleLabel, PAD + 20 + 30 + 12, cy + 31)
-  cy += pillHeight + (cover ? 16 : 18)
-
-  // ---------- 黑色大标题 + 重点词高亮 ----------
-  ctx.font = `900 ${titlePx}px ${SANS}`
-  ctx.fillStyle = K_INK
-  titleLines.forEach((tl) => {
-    drawRichLine(ctx, tl, titleMask, PAD, cy + Math.round(titleLineH * 0.78), titlePx, accentInk, soft, 10)
-    cy += titleLineH
-  })
-
-  // ---------- 白色圆角卡片分区（模块要点） ----------
-  if (lines.length) {
-    cy += 24
-    const cardX = PAD
-    const cardTop = cy
-    ctx.save()
-    ctx.shadowColor = 'rgba(29,33,41,0.06)'
-    ctx.shadowBlur = 18
-    ctx.shadowOffsetY = 8
-    ctx.fillStyle = '#FFFFFF'
-    roundRect(ctx, cardX, cardTop, contentW, cardH, 30)
-    ctx.fill()
-    ctx.restore()
-    ctx.strokeStyle = K_HAIR
-    ctx.lineWidth = 1.5
-    roundRect(ctx, cardX, cardTop, contentW, cardH, 30)
-    ctx.stroke()
-
-    let ry = cardTop + cardPadY
-    lines.forEach((rawLine, rowIndex) => {
-      const rowMask = highlightMask(rawLine, highlights)
-      const rowTop = ry
-      wrappedRows[rowIndex].forEach((wl, wi) => {
-        if (wi === 0) {
-          // 左侧标记：步骤编号圆点 / 勾选浅色方块
-          if (numbered) {
-            ctx.fillStyle = soft
-            ctx.beginPath()
-            ctx.arc(cardX + 28 + 21, rowTop + 24, 21, 0, Math.PI * 2)
-            ctx.fill()
-            ctx.fillStyle = accentInk
-            ctx.font = `800 24px ${SANS}`
-            ctx.textAlign = 'center'
-            ctx.fillText(String(rowIndex + 1), cardX + 28 + 21, rowTop + 33)
-            ctx.textAlign = 'left'
-          } else {
-            ctx.fillStyle = soft
-            roundRect(ctx, cardX + 28, rowTop + 5, 32, 32, 10)
-            ctx.fill()
-            drawLineIcon(ctx, 'check', cardX + 34, rowTop + 11, 20, accentInk)
-          }
-        }
-        ctx.font = `500 ${bodyPx}px ${SANS}`
-        ctx.fillStyle = K_TEXT
-        drawRichLine(ctx, { text: wl.text, start: wi === 0 ? 0 : wl.start }, rowMask, cardX + 28 + 42, ry + Math.round(bodyPx * 1.12), bodyPx, accentInk, soft, 8)
-        ry += bodyLineH
-      })
-      ry += rowGap + (rowIndex < lines.length - 1 ? 6 : 0)
-    })
-    cy += cardH
-  }
-
-  // ---------- 浅色小贴士框 ----------
-  if (tipText) {
-    cy += 22
+  const drawTipBox = (y: number): void => {
     ctx.fillStyle = soft
-    roundRect(ctx, PAD, cy, contentW, tipH, 26)
+    roundRect(ctx, PADX, y, contentW, tipH, 24)
     ctx.fill()
     ctx.strokeStyle = withAlpha(accent, 0.16)
     ctx.lineWidth = 1.5
-    roundRect(ctx, PAD, cy, contentW, tipH, 26)
+    roundRect(ctx, PADX, y, contentW, tipH, 24)
     ctx.stroke()
-    drawLineIcon(ctx, 'tip', PAD + 26, cy + 22, 36, accentInk)
+    drawLineIcon(ctx, 'tip', PADX + tipPadX, y + tipPadY + 2, tipIcon, accentInk)
+    const labelX = PADX + tipPadX + tipIcon + 14
     ctx.font = `800 ${tipPx}px ${SANS}`
     ctx.fillStyle = accentInk
-    ctx.fillText(tipLabel, PAD + 26 + 36 + 14, cy + 20 + tipPx)
+    ctx.fillText('小贴士', labelX, y + tipPadY + tipPx)
     ctx.font = `500 ${tipPx}px ${SANS}`
     ctx.fillStyle = K_TEXT
     tipLines.forEach((tl, i) => {
-      const tx = i === 0 ? PAD + 26 + 36 + 14 + tipLabelW : PAD + 26 + 36 + 14
-      ctx.fillText(tl, tx, cy + 20 + tipPx + i * tipLineH)
+      ctx.fillText(tl, i === 0 ? labelX + tipLabelW : labelX, y + tipPadY + tipPx + i * tipLineH)
     })
-    cy += tipH
+  }
+
+  // ---------- 分模式绘制 ----------
+  if (cover) {
+    // 封面：大标题 + 右侧配图 + 深红副标题 + 浅色胶囊标签 + 白色导读卡
+    const imgW = Math.round(29 * U)
+    const imgH = Math.round(26 * U)
+    const imgGap = Math.round(2.8 * U)
+    const titleMaxW = hasImageBox ? contentW - imgW - imgGap : contentW
+    const headerTop = topBottom + Math.round(3.2 * U)
+    const chip = drawChip(PADX, headerTop, moduleLabel, moduleIcon)
+    const titleTop = headerTop + chip.h + Math.round(1.9 * U)
+    ctx.font = `900 ${titlePx}px ${SANS}`
+    const titleLines = wrapWithMask(ctx, titleText, titleMaxW - 21).slice(0, 3)
+    const titleBottom = drawTitleBlock(PADX, titleTop, titleLines, titlePx, titleLineH)
+    if (hasImageBox && img) drawImageInBox(ctx, img, PNG_W - PADX - imgW, headerTop, imgW, imgH, 28, soft)
+    let curY = Math.max(titleBottom, hasImageBox ? headerTop + imgH : titleBottom)
+
+    const coverSub = lines[0] ?? ''
+    if (coverSub) {
+      const subPx = Math.round(3.85 * U)
+      const subLineH = Math.round(subPx * 1.42)
+      ctx.font = `800 ${subPx}px ${SANS}`
+      const subMask = highlightMask(coverSub, highlights)
+      const subLines = wrapWithMask(ctx, coverSub, contentW)
+      let sy = curY + Math.round(1.6 * U)
+      subLines.forEach((sl) => {
+        ctx.fillStyle = accentInk
+        drawRichLine(ctx, sl, subMask, PADX, sy + subPx, subPx, accentInk, '', 0)
+        sy += subLineH
+      })
+      curY = sy
+    }
+    const coverMeta = lines[1] ?? ''
+    if (coverMeta) {
+      ctx.font = `700 27px ${SANS}`
+      const tw = ctx.measureText(coverMeta).width
+      const mPillH = 52
+      const mPillW = Math.min(contentW, 22 + 11 + 10 + tw + 24)
+      const py = curY + Math.round(1.6 * U)
+      ctx.fillStyle = soft
+      roundRect(ctx, PADX, py, mPillW, mPillH, 26)
+      ctx.fill()
+      ctx.fillStyle = accent
+      ctx.beginPath()
+      ctx.arc(PADX + 27, py + mPillH / 2, 6, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = accentInk
+      ctx.textAlign = 'left'
+      ctx.fillText(coverMeta, PADX + 22 + 11 + 10, py + mPillH / 2 + 9)
+      curY = py + mPillH
+    }
+
+    const guidePadX = Math.round(3.6 * U)
+    const guidePadY = Math.round(4.4 * U)
+    const innerX = PADX + guidePadX
+    const innerW = contentW - guidePadX * 2
+    const tipCardPx = Math.round(3.9 * U)
+    const tipCardLineH = Math.round(tipCardPx * 1.58)
+    let tcLines: Array<{ text: string; start: number }> = []
+    if (tipText) {
+      ctx.font = `700 ${tipCardPx}px ${SANS}`
+      tcLines = wrapWithMask(ctx, tipText, innerW)
+    }
+    const groupH = tipText ? 46 + 22 + tcLines.length * tipCardLineH : 44
+    const cardH = groupH + guidePadY * 2
+    const availTop = curY + Math.round(2.8 * U)
+    const availBottom = footerLineY - Math.round(2.4 * U)
+    const cardTop = availTop + Math.max(0, Math.round((availBottom - availTop - cardH) / 2))
+    drawWhiteCard(ctx, PADX, cardTop, contentW, cardH, 36)
+    if (tipText) {
+      let gy = cardTop + guidePadY
+      ctx.font = `800 27px ${SANS}`
+      const lbl = '小贴士'
+      const lblW = ctx.measureText(lbl).width
+      const chipW = 20 + 30 + 9 + lblW + 20
+      ctx.fillStyle = soft
+      roundRect(ctx, innerX, gy, chipW, 46, 23)
+      ctx.fill()
+      drawLineIcon(ctx, 'tip', innerX + 20, gy + 8, 30, accentInk)
+      ctx.fillStyle = accentInk
+      ctx.textAlign = 'left'
+      ctx.fillText(lbl, innerX + 20 + 30 + 9, gy + 31)
+      gy += 46 + 22
+      ctx.font = `700 ${tipCardPx}px ${SANS}`
+      ctx.fillStyle = ink
+      const tipMask = highlightMask(tipText, highlights)
+      tcLines.forEach((tl, i) => {
+        drawRichLine(ctx, tl, tipMask, innerX, gy + tipCardPx + i * tipCardLineH, tipCardPx, accentInk, '', 0)
+      })
+    } else {
+      ctx.font = `900 40px ${SANS}`
+      ctx.fillStyle = accentInk
+      ctx.fillText('划到下一页，查看完整知识模块 →', innerX, cardTop + cardH / 2 + 14)
+    }
+  } else if (closing) {
+    // 收尾金句卡：白色圆角卡片 + 左侧图标/配图块 + 黑色大标题与深红金句（整体垂直居中）
+    const cPadX = Math.round(3.8 * U)
+    const cPadY = Math.round(4.8 * U)
+    const boxSize = Math.round(17 * U)
+    const boxX = PADX + cPadX
+    const textX = boxX + boxSize + Math.round(3 * U)
+    const textW = PNG_W - PADX - cPadX - textX
+    ctx.font = `900 ${titlePx}px ${SANS}`
+    const titleLines = wrapWithMask(ctx, titleText, textW).slice(0, 3)
+    const subPx = Math.round(4.4 * U)
+    const subLineH = Math.round(subPx * 1.4)
+    const notePx = Math.round(3.5 * U)
+    const noteLineH = Math.round(notePx * 1.4)
+    const labelPx = 26
+    const labelBlock = labelPx + 15
+    // 预计算金句高度
+    const extra: Array<{ lines: Array<{ text: string; start: number }>; mask: boolean[]; px: number; lh: number; fontWeight: number; topGap: number }> = []
+    lines.forEach((raw, i) => {
+      const px = i === 0 ? subPx : notePx
+      const lh = i === 0 ? subLineH : noteLineH
+      ctx.font = `${i === 0 ? 900 : 700} ${px}px ${SANS}`
+      const wrapped = wrapWithMask(ctx, raw, textW)
+      extra.push({ lines: wrapped, mask: highlightMask(raw, highlights), px, lh, fontWeight: i === 0 ? 900 : 700, topGap: i === 0 ? Math.round(1.6 * U) : Math.round(1.1 * U) })
+    })
+    const extraH = extra.reduce((n, e) => n + e.topGap + e.lines.length * e.lh, 0)
+    const totalH = labelBlock + titleLines.length * titleLineH + extraH
+    const cardH = Math.max(boxSize, totalH) + cPadY * 2
+    const tipGap = tipText ? Math.round(2 * U) : 0
+    const availTop = topBottom + Math.round(2.6 * U)
+    const availBottom = footerLineY - Math.round(2.4 * U) - (tipText ? tipH + tipGap : 0)
+    const cardTop = availTop + Math.max(0, Math.round((availBottom - availTop - cardH) / 2))
+    drawWhiteCard(ctx, PADX, cardTop, contentW, cardH, 36)
+    const boxY = cardTop + (cardH - boxSize) / 2
+    if (hasImageBox && img) drawImageInBox(ctx, img, boxX, boxY, boxSize, boxSize, 32, soft)
+    else {
+      ctx.fillStyle = soft
+      roundRect(ctx, boxX, boxY, boxSize, boxSize, 32)
+      ctx.fill()
+      const iconSize = Math.round(8.4 * U)
+      drawLineIcon(ctx, moduleIcon, boxX + (boxSize - iconSize) / 2, boxY + (boxSize - iconSize) / 2, iconSize, accentInk)
+    }
+    let gy = cardTop + Math.round((cardH - totalH) / 2)
+    ctx.font = `800 ${labelPx}px ${SANS}`
+    ctx.fillStyle = accentInk
+    ctx.textAlign = 'left'
+    ctx.fillText(moduleLabel, textX, gy + labelPx)
+    gy += labelBlock
+    ctx.fillStyle = ink
+    ctx.font = `900 ${titlePx}px ${SANS}`
+    titleLines.forEach((tl, i) => {
+      drawRichLine(ctx, tl, titleMask, textX, gy + i * titleLineH + Math.round(titleLineH * 0.8), titlePx, accentInk, '', 0)
+    })
+    gy += titleLines.length * titleLineH
+    extra.forEach((e) => {
+      gy += e.topGap
+      ctx.font = `${e.fontWeight} ${e.px}px ${SANS}`
+      ctx.fillStyle = accentInk
+      e.lines.forEach((el, i) => {
+        drawRichLine(ctx, el, e.mask, textX, gy + e.px + i * e.lh, e.px, accentInk, '', 0)
+      })
+      gy += e.lines.length * e.lh
+    })
+    if (tipText) drawTipBox(cardTop + cardH + tipGap)
+  } else {
+    // 模块卡：浅色标签块 + 黑色大标题（可带右侧配图）+ 白色圆角卡片分区 + 浅色小贴士框
+    const imgW = Math.round(26 * U)
+    const imgH = Math.round(22 * U)
+    const imgGap = Math.round(2.6 * U)
+    const titleMaxW = hasImageBox ? contentW - imgW - imgGap : contentW
+    const headerTop = topBottom + Math.round(2.9 * U)
+    const chip = drawChip(PADX, headerTop, moduleLabel, moduleIcon)
+    const titleTop = headerTop + chip.h + Math.round(1.7 * U)
+    ctx.font = `900 ${titlePx}px ${SANS}`
+    const titleLines = wrapWithMask(ctx, titleText, titleMaxW - 21).slice(0, 3)
+    const titleBottom = drawTitleBlock(PADX, titleTop, titleLines, titlePx, titleLineH)
+    if (hasImageBox && img) drawImageInBox(ctx, img, PNG_W - PADX - imgW, headerTop, imgW, imgH, 28, soft)
+    const curY = Math.max(titleBottom, hasImageBox ? headerTop + imgH : titleBottom)
+
+    const tipTop = tipText ? footerLineY - Math.round(2.2 * U) - tipH : 0
+    const cardPadX = Math.round(3.1 * U)
+    const cardPadY = Math.round(3.1 * U)
+    const innerX = PADX + cardPadX
+    const innerW = contentW - cardPadX * 2
+    const badgeGap = Math.round(1.8 * U)
+    const rows = lines.map((raw) => {
+      const pair = numbered ? null : splitLeadLabel(raw)
+      const bodyText = pair ? pair.text : raw
+      const badgeType: 'num' | 'pill' | 'check' = numbered ? 'num' : pair ? 'pill' : 'check'
+      let badgeW: number
+      if (pair) {
+        ctx.font = `800 28px ${SANS}`
+        badgeW = ctx.measureText(pair.label).width + 32
+      } else if (numbered) {
+        badgeW = Math.round(4.4 * U)
+      } else {
+        badgeW = Math.round(3.4 * U)
+      }
+      const fontPx = lines.length > 3 || Array.from(bodyText).length > 20 ? Math.round(3.12 * U) : Math.round(3.32 * U)
+      const lh = Math.round(fontPx * 1.6)
+      ctx.font = `500 ${fontPx}px ${SANS}`
+      const wrapped = wrapWithMask(ctx, bodyText, innerW - badgeW - badgeGap)
+      const mask = highlightMask(bodyText, highlights)
+      return { pair, bodyText, badgeType, badgeW, fontPx, lh, wrapped, mask, height: Math.max(badgeW, wrapped.length * lh) }
+    })
+    const rowGap = Math.round((lines.length > 3 ? 2.2 : 2.7) * U)
+    const totalRowsH = rows.reduce((n, r) => n + r.height, 0) + Math.max(0, rows.length - 1) * rowGap
+    const availTop = curY + Math.round(2.6 * U)
+    const availBottom = tipText ? tipTop - Math.round(2 * U) : footerLineY - Math.round(2.4 * U)
+    const cardH = totalRowsH + cardPadY * 2
+    const cardTop = availTop + Math.max(0, Math.round((availBottom - availTop - cardH) / 2))
+    drawWhiteCard(ctx, PADX, cardTop, contentW, cardH, 36)
+    let ry = cardTop + cardPadY
+    rows.forEach((r, ri) => {
+      const rowTop = ry
+      if (r.badgeType === 'num') {
+        const d = Math.round(4.4 * U)
+        const cy = rowTop + r.lh / 2 + 2
+        ctx.fillStyle = soft
+        ctx.beginPath()
+        ctx.arc(innerX + d / 2, cy, d / 2, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = accentInk
+        ctx.font = `800 27px ${SANS}`
+        ctx.textAlign = 'center'
+        ctx.fillText(String(ri + 1), innerX + d / 2, cy + 10)
+        ctx.textAlign = 'left'
+      } else if (r.badgeType === 'pill' && r.pair) {
+        const ph = 42
+        const py = rowTop + Math.round((r.lh - ph) / 2) + 2
+        ctx.fillStyle = soft
+        roundRect(ctx, innerX, py, r.badgeW, ph, 11)
+        ctx.fill()
+        ctx.fillStyle = accentInk
+        ctx.font = `800 28px ${SANS}`
+        ctx.textAlign = 'center'
+        ctx.fillText(r.pair.label, innerX + r.badgeW / 2, py + ph / 2 + 10)
+        ctx.textAlign = 'left'
+      } else {
+        const s = Math.round(3.4 * U)
+        const iy = rowTop + Math.round((r.lh - s) / 2) + 2
+        ctx.fillStyle = soft
+        roundRect(ctx, innerX, iy, s, s, 11)
+        ctx.fill()
+        const ic = 24
+        drawLineIcon(ctx, 'check', innerX + (s - ic) / 2, iy + (s - ic) / 2, ic, accentInk)
+      }
+      const textX = innerX + r.badgeW + badgeGap
+      ctx.font = `500 ${r.fontPx}px ${SANS}`
+      ctx.fillStyle = K_TEXT
+      r.wrapped.forEach((wl, wi) => {
+        drawRichLine(ctx, wl, r.mask, textX, rowTop + Math.round(r.fontPx * 1.06) + wi * r.lh, r.fontPx, accentInk, '', 0)
+      })
+      ry += r.height + rowGap
+    })
+    if (tipText) drawTipBox(tipTop)
   }
 
   // ---------- 页脚 ----------
   ctx.strokeStyle = K_HAIR
   ctx.lineWidth = 1.5
   ctx.beginPath()
-  ctx.moveTo(PAD, footerLineY)
-  ctx.lineTo(PNG_W - PAD, footerLineY)
+  ctx.moveTo(PADX, footerLineY)
+  ctx.lineTo(PNG_W - PADX, footerLineY)
   ctx.stroke()
   ctx.font = `500 23px ${SANS}`
   ctx.fillStyle = K_SUB
   ctx.textAlign = 'left'
-  ctx.fillText('银行人考证成长', PAD, PNG_H - 56)
+  ctx.fillText('银行人考证成长', PADX, footerBaseline)
   ctx.textAlign = 'right'
-  ctx.fillText(cover ? '滑动查看 →' : '收藏 · 转给需要的同事', PNG_W - PAD, PNG_H - 56)
+  ctx.fillText(cover ? '滑动查看 →' : '收藏 · 转给需要的同事', PNG_W - PADX, footerBaseline)
   ctx.textAlign = 'left'
 }
 

@@ -1655,7 +1655,7 @@ const SCENE_PROMPTS = {
 const PALETTE_LABEL = {
   'navy-gold': '米白鎏金 #FCFAF5/#9A7845',
   'ink-teal': '米白青岚 #F9FBF9/#4F857B',
-  'crimson-cream': '米白朱砂 #FDFAF5/#B4574A',
+  'crimson-cream': '米白朱砂 #FAF4EA/#A63B2B',
   'violet-mist': '米白暮紫 #FAF9FC/#7D6DA0',
   'forest-sand': '米白松绿 #F9FBF7/#6A8A6A',
 }

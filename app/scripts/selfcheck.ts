@@ -2488,8 +2488,9 @@ const cardViewSrc16 = readSrc('src/components/XhsCardView.tsx')
 const exportSrc16 = readSrc('src/lib/xhsExport.ts')
 const pageSrc16 = readSrc('src/pages/XhsStudio.tsx')
 assert(
-  '知识卡（渲染层）：XhsCardView 实现知识卡排版（米白纸面、白色圆角卡片分区、浅色标签块、浅色小贴士框、黑色大标题、重点词高亮、内置线性 SVG 图标）',
+  '知识卡（渲染层）：XhsCardView 实现暖米白杂志式知识卡排版（白色圆角卡片分区、浅色标签块、浅色小贴士框、黑色大标题 + 深红重点词高亮、线性图标）',
   cardViewSrc16.includes("card.layout === 'knowledge'") &&
+    cardViewSrc16.includes('暖米白') &&
     cardViewSrc16.includes('白色圆角卡片分区') &&
     cardViewSrc16.includes('浅色小贴士框') &&
     cardViewSrc16.includes('黑色大标题 + 重点词高亮') &&
@@ -2497,11 +2498,14 @@ assert(
     cardViewSrc16.includes('<svg') &&
     cardViewSrc16.includes('renderHighlighted') &&
     cardViewSrc16.includes("background: '#FFFFFF'") &&
-    cardViewSrc16.includes('#1D2129'),
+    cardViewSrc16.includes("const kInk = pal.ink") &&
+    cardViewSrc16.includes('splitLeadLabel') &&
+    cardViewSrc16.includes('kClosingCard'),
 )
 assert(
-  '知识卡（导出层）：Canvas 导出同步知识卡排版（白色分区、重点词高亮、线性图标、小贴士框、配图圆角图框）',
+  '知识卡（导出层）：Canvas 导出同步知识卡排版（白色圆角卡片分区、重点词高亮、线性图标、小贴士框、封面导读卡与收尾金句卡）',
   exportSrc16.includes('drawKnowledgeCard') &&
+    exportSrc16.includes('drawWhiteCard') &&
     exportSrc16.includes('drawLineIcon') &&
     exportSrc16.includes('drawRichLine') &&
     exportSrc16.includes('highlightMask') &&

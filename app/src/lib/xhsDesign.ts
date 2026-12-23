@@ -22,7 +22,7 @@ export interface LayoutMeta {
 }
 
 export const XHS_LAYOUTS: LayoutMeta[] = [
-  { key: 'knowledge', label: '知识卡', desc: '米白底 + 白色圆角分区 + 重点词高亮，课程干货风（默认）' },
+  { key: 'knowledge', label: '知识卡', desc: '暖米白纸面 + 白色圆角卡片分区 + 深红重点词高亮，杂志式知识笔记风（默认）' },
   { key: 'editorial', label: '杂志刊头', desc: '刊头 + 衬线大标题，沉稳专业' },
   { key: 'magazine', label: '大字封面', desc: '超大黑体标题 + 角标，点击率高' },
   { key: 'minimal', label: '极简留白', desc: '细线 + 小字，适合观点卡片' },
@@ -147,16 +147,16 @@ export const XHS_PALETTES: Record<XhsPaletteKey, PaletteMeta> = {
   'crimson-cream': {
     key: 'crimson-cream',
     label: '米白朱砂',
-    paperFrom: '#FDFAF5',
-    paperTo: '#F7EDE3',
-    ink: '#231F1E',
-    sub: 'rgba(35,31,30,0.60)',
-    accent: '#B4574A',
-    accentInk: '#8A3A30',
-    accentSoft: 'rgba(180,87,74,0.13)',
+    paperFrom: '#FAF4EA',
+    paperTo: '#F0E5D3',
+    ink: '#1B1410',
+    sub: 'rgba(27,20,16,0.58)',
+    accent: '#A63B2B',
+    accentInk: '#7A271C',
+    accentSoft: 'rgba(176,120,74,0.16)',
     onImage: '#FFFFFF',
     scrim: 'linear-gradient(180deg, rgba(30,12,8,0.10) 0%, rgba(30,12,8,0.55) 48%, rgba(30,12,8,0.92) 100%)',
-    glow: 'rgba(236,203,190,0.45)',
+    glow: 'rgba(232,198,154,0.50)',
   },
   'violet-mist': {
     key: 'violet-mist',

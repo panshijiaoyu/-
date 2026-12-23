@@ -10,7 +10,7 @@ const H = 1440
 export const DESIGN_PALETTES = {
   'navy-gold': { label: '米白鎏金', from: '#FCFAF5', to: '#F4EEE2', ink: '#1E2126', accent: '#9A7845', panelA: '#FBF6EC', panelB: '#EFE6D6', glow: '#E3D3B4', ground: '#E2D5BE' },
   'ink-teal': { label: '米白青岚', from: '#F9FBF9', to: '#ECF3F0', ink: '#1D2322', accent: '#4F857B', panelA: '#F4F9F6', panelB: '#E2EEE9', glow: '#C6DED6', ground: '#CFE1D9' },
-  'crimson-cream': { label: '米白朱砂', from: '#FDFAF5', to: '#F7EDE3', ink: '#231F1E', accent: '#B4574A', panelA: '#FFF9F2', panelB: '#F4E4D6', glow: '#EFD3C4', ground: '#E7CEBB' },
+  'crimson-cream': { label: '米白朱砂', from: '#FAF4EA', to: '#F0E5D3', ink: '#1B1410', accent: '#A63B2B', panelA: '#FFF9F0', panelB: '#F3E3CE', glow: '#E8C79A', ground: '#E4CFB4' },
   'violet-mist': { label: '米白暮紫', from: '#FAF9FC', to: '#F0EDF7', ink: '#211F26', accent: '#7D6DA0', panelA: '#F8F5FC', panelB: '#E8E2F2', glow: '#DAD2E8', ground: '#DBD2EA' },
   'forest-sand': { label: '米白松绿', from: '#F9FBF7', to: '#ECF2EA', ink: '#1E2320', accent: '#6A8A6A', panelA: '#F6FAF3', panelB: '#E4EEE0', glow: '#CFE0C8', ground: '#D2E1CB' },
 }
