@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+  <defs>
+    <linearGradient id="g1784409429bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9FBF9"/><stop offset="1" stop-color="#ECF3F0"/>
+    </linearGradient>
+    <linearGradient id="g1784409429panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F9F6"/><stop offset="1" stop-color="#E2EEE9"/>
+    </linearGradient>
+    <radialGradient id="g1784409429glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#C6DED6" stop-opacity="0.5"/><stop offset="1" stop-color="#C6DED6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="g1784409429dots" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.4" fill="#1D2322" opacity="0.14"/>
+    </pattern>
+    <linearGradient id="g1784409429fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F9FBF9" stop-opacity="0"/><stop offset="1" stop-color="#F9FBF9" stop-opacity="0.9"/>
+    </linearGradient>
+    <clipPath id="g1784409429clip"><rect x="96" y="168" width="888" height="568" rx="48"/></clipPath>
+  </defs>
+
+  <rect width="1080" height="1440" fill="url(#g1784409429bg)"/>
+  <rect width="1080" height="1440" fill="url(#g1784409429dots)"/>
+  <circle cx="930" cy="90" r="360" fill="url(#g1784409429glow)"/>
+  <circle cx="60" cy="1380" r="300" fill="url(#g1784409429glow)" opacity="0.55"/>
+
+  <!-- 顶部栏 -->
+  <rect x="96" y="92" width="18" height="18" rx="5" fill="#4F857B"/>
+  <text x="132" y="110" font-size="28" fill="#1D2322" opacity="0.82" letter-spacing="4" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">银行人考证成长 · 知识卡片</text>
+  <rect x="884" y="80" width="100" height="46" rx="23" fill="#4F857B" opacity="0.95"/>
+  <text x="934" y="112" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">03</text>
+
+  <!-- 场景插画面板 -->
+  <rect x="96" y="168" width="888" height="568" rx="48" fill="url(#g1784409429panel)" stroke="#4F857B" stroke-opacity="0.35" stroke-width="3"/>
+  <g clip-path="url(#g1784409429clip)">
+    <g transform="translate(110 182)">
+    <rect x="0" y="430" width="860" height="130" fill="#CFE1D9" opacity="0.85"/>
+    <circle cx="660" cy="140" r="78" fill="#1D2322" opacity="0.16"/>
+    <circle cx="660" cy="140" r="62" fill="none" stroke="#4F857B" stroke-width="10"/>
+    <path d="M660 100 L660 142 L692 158" stroke="#4F857B" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <rect x="200" y="392" width="300" height="18" rx="9" fill="#1D2322" opacity="0.3"/>
+    <rect x="210" y="230" width="250" height="160" rx="16" fill="#CFE1D9"/>
+    <rect x="232" y="252" width="206" height="14" rx="7" fill="#1D2322" opacity="0.4"/>
+    <circle cx="262" cy="300" r="15" fill="none" stroke="#4F857B" stroke-width="7"/>
+    <circle cx="316" cy="300" r="15" fill="none" stroke="#1D2322" stroke-width="7" opacity="0.4"/>
+    <circle cx="370" cy="300" r="15" fill="none" stroke="#1D2322" stroke-width="7" opacity="0.4"/>
+    <circle cx="262" cy="352" r="15" fill="none" stroke="#1D2322" stroke-width="7" opacity="0.4"/>
+    <circle cx="316" cy="352" r="15" fill="none" stroke="#4F857B" stroke-width="7"/>
+    <circle cx="370" cy="352" r="15" fill="none" stroke="#1D2322" stroke-width="7" opacity="0.4"/>
+    <rect x="540" y="300" width="190" height="122" rx="14" fill="#CFE1D9" opacity="0.9"/>
+    <rect x="566" y="328" width="90" height="12" rx="6" fill="#4F857B" opacity="0.85"/>
+    <rect x="566" y="356" width="138" height="10" rx="5" fill="#1D2322" opacity="0.3"/>
+    <rect x="566" y="380" width="110" height="10" rx="5" fill="#1D2322" opacity="0.22"/>
+    <circle cx="280" cy="208" r="34" fill="#4F857B"/>
+    <path d="M264 208 l12 12 l22 -24" fill="none" stroke="#CFE1D9" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="rotate(38 740 330)">
+      <rect x="716" y="250" width="44" height="170" rx="10" fill="#4F857B"/>
+      <polygon points="716,420 760,420 738,470" fill="#1D2322" opacity="0.75"/>
+    </g>
+  </g>
+  </g>
+
+  <!-- 标题与正文 -->
+  <text x="96" y="852" font-size="80" font-weight="900" fill="#1D2322" font-family="'Noto Serif SC','Songti SC','SimSun',serif" letter-spacing="2">银行面试常见3个坑</text>
+  <rect x="96" y="934" width="132" height="12" rx="6" fill="#4F857B"/>
+  <circle cx="106" cy="998" r="6" fill="#4F857B"/><text x="130" y="1012" font-size="42" fill="#1D2322" opacity="0.88" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">自我介绍没亮点，平铺直叙</text><circle cx="106" cy="1066" r="6" fill="#4F857B"/><text x="130" y="1080" font-size="42" fill="#1D2322" opacity="0.88" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">回答逻辑混乱，东一句西一句</text><circle cx="106" cy="1134" r="6" fill="#4F857B"/><text x="130" y="1148" font-size="42" fill="#1D2322" opacity="0.88" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">忽略岗位匹配，只谈自己</text>
+
+  <!-- 底部 -->
+  <line x1="96" y1="1326" x2="984" y2="1326" stroke="#1D2322" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="96" y="1378" font-size="26" fill="#1D2322" opacity="0.62" letter-spacing="2" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">银行人考证成长</text>
+  <text x="984" y="1378" font-size="26" fill="#1D2322" opacity="0.62" letter-spacing="2" text-anchor="end" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">收藏 · 转给需要的同事</text>
+</svg>
