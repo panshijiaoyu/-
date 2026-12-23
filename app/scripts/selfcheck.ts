@@ -976,7 +976,10 @@ assert('T11：质量门禁实时复算（不读 passed 缓存）', qualitySrc.in
 assert('T11：引擎未引入素材命中逻辑（命中只在 assetManifest.resolve）', !readSrc('server/engine.mjs').includes('assetManifest'))
 assert('T13：Compose 挂载质量门禁面板', composeSrc.includes('QualityReportPanel'))
 assert('T15：Materials 挂载 6×5 素材矩阵', materialsSrc.includes('AssetMatrix'))
-assert('T14：XhsStudio 接入卡片编辑器', readSrc('src/pages/XhsStudio.tsx').includes('CardEditor'))
+assert(
+  'T14：XhsStudio 已移除废弃的精细化管理工作台区块（卡片编辑收敛到笔记工作台）',
+  !readSrc('src/pages/XhsStudio.tsx').includes('精细化管理工作台') && !readSrc('src/pages/XhsStudio.tsx').includes('CardEditor'),
+)
 
 // 7.8 单一真源与来源闸门补充守卫
 const partializeBlock = (() => {
@@ -1253,9 +1256,10 @@ assert(
     readSrc('src/lib/dailyTopics.ts').includes('focusCursor: rotation'),
 )
 assert(
-  'QA-R3-02：XhsStudio 一键出笔记后重新装载工作台',
-  readSrc('src/pages/XhsStudio.tsx').includes('reloadXhsWorkbench(topic.id)') &&
-    readSrc('src/pages/XhsStudio.tsx').includes('请点「重新装载」'),
+  'QA-R3-02：XhsStudio 一键出笔记后切到新笔记编辑区（废弃工作台已移除）',
+  readSrc('src/pages/XhsStudio.tsx').includes('generateXhsFromTopic(topic.id)') &&
+    readSrc('src/pages/XhsStudio.tsx').includes('setSelectedId(article.id)') &&
+    !readSrc('src/pages/XhsStudio.tsx').includes('reloadXhsWorkbench'),
 )
 assert(
   'QA-R3-04：/xhs 挂载即幂等确保当日选题池，并给空态引导',

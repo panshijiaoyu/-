@@ -20,10 +20,8 @@ import {
   X,
 } from 'lucide-react'
 import { canWrite, useAppStore } from '../store/useAppStore'
-import type { Article, Topic, WorkbenchCard, XhsCardKind, XhsCardLayout, XhsCardPlan, XhsPaletteKey, XhsSceneKey } from '../types'
+import type { Topic, XhsCardKind, XhsCardLayout, XhsCardPlan, XhsPaletteKey, XhsSceneKey } from '../types'
 import XhsCardView from '../components/XhsCardView'
-import CardEditor from '../components/CardEditor'
-import ProvenanceBadge from '../components/ProvenanceBadge'
 import EmptyState from '../components/EmptyState'
 import StatusBadge from '../components/StatusBadge'
 import { contentEngine, type EngineStatus } from '../lib/engine'
@@ -39,10 +37,6 @@ import {
 } from '../lib/xhsDesign'
 import { downloadCardPng, downloadXhsPack } from '../lib/xhsExport'
 import { today } from '../lib/formatDate'
-import { checkExportPackage, cardFileName, EXPORT_NOT_PUBLISH_NOTE } from '../lib/exportCheck'
-import { XHS_LIMITS, judgeSourceTrust } from '../lib/config'
-import { runComplianceCheck } from '../lib/wordlist'
-import { estimateOverflow } from '../components/CardEditor'
 
 const TITLE_LIMIT_ANCHOR = 20
 
@@ -85,29 +79,7 @@ export default function XhsStudio() {
   const deleteArticle = useAppStore((s) => s.deleteArticle)
   const notify = useAppStore((s) => s.notify)
 
-  /* ---------------- 精细化管理工作台（FR-75 ~ FR-78） ---------------- */
-  const dailyPool = useAppStore((s) => s.dailyPool)
-  const xhsWorkbenches = useAppStore((s) => s.xhsWorkbench)
-  const loadAssetManifest = useAppStore((s) => s.loadAssetManifest)
-  const loadXhsWorkbench = useAppStore((s) => s.loadXhsWorkbench)
-  const reloadXhsWorkbench = useAppStore((s) => s.reloadXhsWorkbench)
   const ensureDailyTopicsOnEnter = useAppStore((s) => s.ensureDailyTopicsOnEnter)
-  const updateWorkbenchCard = useAppStore((s) => s.updateWorkbenchCard)
-  const addWorkbenchCard = useAppStore((s) => s.addWorkbenchCard)
-  const duplicateWorkbenchCard = useAppStore((s) => s.duplicateWorkbenchCard)
-  const deleteWorkbenchCard = useAppStore((s) => s.deleteWorkbenchCard)
-  const reorderWorkbenchCards = useAppStore((s) => s.reorderWorkbenchCards)
-  const updateWorkbenchCopy = useAppStore((s) => s.updateWorkbenchCopy)
-  const replaceCardAsset = useAppStore((s) => s.replaceCardAsset)
-  const rollbackCardAsset = useAppStore((s) => s.rollbackCardAsset)
-  const addLog = useAppStore((s) => s.addLog)
-
-  const [wbTopicId, setWbTopicId] = useState<string>('')
-  const [wbCardId, setWbCardId] = useState<string | null>(null)
-
-  useEffect(() => {
-    void loadAssetManifest()
-  }, [loadAssetManifest])
 
   /**
    * QA-R3-04：首次直接进入 `/xhs` 也要保证当日选题池就位。
@@ -116,88 +88,6 @@ export default function XhsStudio() {
   useEffect(() => {
     void ensureDailyTopicsOnEnter({ platform: 'xhs' })
   }, [ensureDailyTopicsOnEnter])
-
-  /**
-   * FR-74：小红书选题复用同一 `daily_topics_v1` 池，按 platform_fit ∈ {XHS_ONLY, BOTH} 筛选，
-   * 并按 FR-68 个人号定位词库过滤（命中即不展示，标注"已按个人号合规过滤"）。
-   */
-  const xhsTopicCandidates = useMemo(() => {
-    const fromPool = dailyPool.items
-      .filter((it) => it.platformFit === 'XHS_ONLY' || it.platformFit === 'BOTH')
-      .map((it) => topics.find((t) => t.id === it.topicId))
-      .filter((t): t is Topic => Boolean(t))
-    const base = fromPool.length > 0 ? fromPool : topics.filter((t) => t.platformFit.includes('xhs') && t.status !== 'ignored').slice(0, 3)
-    const passed: Topic[] = []
-    let filtered = 0
-    base.forEach((t) => {
-      const check = runComplianceCheck(`${t.title}\n${t.angle}`, complianceWords)
-      if (check.level === 'block') filtered += 1
-      else passed.push(t)
-    })
-    return { items: passed, filtered }
-  }, [dailyPool.items, topics, complianceWords])
-
-  useEffect(() => {
-    // FR-71②：无 sourceUrl 的选题禁用写稿，故自动装载只选带来源的候选
-    if (!wbTopicId) {
-      const first = xhsTopicCandidates.items.find((t) => Boolean(t.sourceUrl))
-      if (first) setWbTopicId(first.id)
-    }
-  }, [wbTopicId, xhsTopicCandidates.items])
-
-  const wb = wbTopicId ? xhsWorkbenches[wbTopicId] ?? null : null
-  useEffect(() => {
-    if (wbTopicId && !wb) loadXhsWorkbench(wbTopicId)
-  }, [wbTopicId, wb, loadXhsWorkbench])
-
-  const wbCardIndex = wb?.cards.findIndex((c) => c.id === wbCardId) ?? -1
-  const wbCard: WorkbenchCard | null = wb && wbCardIndex >= 0 ? wb.cards[wbCardIndex] : null
-  const wbExportCheck = wb ? checkExportPackage(wb) : null
-  const wbSelectedTopic = xhsTopicCandidates.items.find((t) => t.id === wbTopicId)
-  /** QA-R3-02：工作台卡片数 vs「当前笔记」图集张数（不一致时提示可一键重新装载） */
-  const wbArticle = wbTopicId ? articles.find((a) => a.topicId === wbTopicId && a.platform === 'xhs') : undefined
-  const wbArticleCardCount = wbArticle?.xhs?.cards?.length ?? 0
-  const wbOutOfSync = Boolean(wb && wbArticleCardCount > 0 && wb.cards.length !== wbArticleCardCount)
-  /** QA-R3-04：是否还有可写稿的候选选题（带 sourceUrl） */
-  const hasDraftableTopic = xhsTopicCandidates.items.some((t) => Boolean(t.sourceUrl))
-
-  const handleWorkbenchExport = async () => {
-    if (!wb) return
-    const check = checkExportPackage(wb)
-    if (!check.ok) {
-      notify(`导出包完整性自检未通过：${check.reasons.join('；')}`, 'error')
-      return
-    }
-    try {
-      for (let i = 0; i < wb.cards.length; i += 1) {
-        // eslint-disable-next-line no-await-in-loop
-        await downloadCardPng(wb.cards[i], i, wb.cards.length, cardFileName(wb.cards[i], i))
-      }
-      const pseudo: Article = {
-        id: `wb_${wb.topicId}`,
-        title: wb.title,
-        platform: 'xhs',
-        blocks: wb.body.split('\n').map((text, i) => ({ id: `bk_wb_${i}`, type: 'paragraph' as const, text })),
-        styleId: '',
-        status: 'DRAFT',
-        facts: [],
-        returnCount: 0,
-        aiLabel: wb.aiLabelConfirmed,
-        xhs: { tags: wb.tags, coverTitle: wb.title, cards: wb.cards },
-        createdAt: wb.updatedAt,
-        updatedAt: wb.updatedAt,
-      }
-      downloadXhsPack(pseudo, wb.cards)
-      addLog(
-        '发布',
-        `导出小红书图集包：${wb.title}（${wb.cards.length} 张 PNG + 文案/话题/AI声明/风险提示/manifest；${EXPORT_NOT_PUBLISH_NOTE}）`,
-        '已导出',
-      )
-      notify('导出包 6 类文件已生成（导出 ≠ 发布，请到创作中心手动发布）', 'success')
-    } catch (err) {
-      notify(`导出失败：${(err as Error).message || '未知错误'}`, 'error')
-    }
-  }
 
   const writable = canWrite(role)
 
@@ -266,20 +156,9 @@ export default function XhsStudio() {
   const handleFromTopic = async (topic: Topic) => {
     const article = await generateXhsFromTopic(topic.id)
     if (article) {
-      // QA-R3-02：生成稿的 6 张图集卡片必须立刻进入工作台（已有工作台也要按新卡片重建）
-      setWbTopicId(topic.id)
-      setWbCardId(null)
-      reloadXhsWorkbench(topic.id)
       setSelectedId(article.id)
       window.setTimeout(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
     }
-  }
-
-  /** QA-R3-02：手动「重新装载」—— 用最新笔记卡片重建工作台卡组 */
-  const handleReloadWorkbench = () => {
-    if (!wb) return
-    reloadXhsWorkbench(wb.topicId)
-    setWbCardId(null)
   }
 
   /* ---------------- 笔记编辑 ---------------- */
@@ -429,307 +308,6 @@ export default function XhsStudio() {
         </div>
       </section>
 
-      {/* 精细化管理工作台：左文案 / 右图片（FR-75 ~ FR-78） */}
-      <section className="card card-pad">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[17px] font-semibold tracking-tight text-[#1F2933]">精细化管理工作台（左文案 / 右图片）</h2>
-              <span className="chip bg-[#FDECEC] text-[11px] text-[#C0392B]">纯知识科普 · 不营销 / 不导流 / 不卖课</span>
-              {xhsTopicCandidates.filtered > 0 ? (
-                <span className="chip bg-[#FDF8EE] text-[11px] text-[#9A6B18]">
-                  已按个人号合规过滤 {xhsTopicCandidates.filtered} 条
-                </span>
-              ) : null}
-              {wbOutOfSync ? (
-                <span
-                  className="chip bg-[#FDF8EE] text-[11px] text-[#9A6B18]"
-                  title="工作台卡片数与最新笔记图集不一致：点右侧「重新装载」用最新笔记卡片重建"
-                >
-                  工作台卡片 {wb?.cards.length ?? 0} 张 ≠ 当前笔记 {wbArticleCardCount} 张，请点「重新装载」
-                </span>
-              ) : null}
-            </div>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[#6B7280]">
-              选题来自当日选题池（daily_topics_v1，与公众号共用同一池）；卡片级编辑改文案不重置图片、换图片不重置文案。
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              className="input w-[260px] py-1.5 text-[13px]"
-              value={wbTopicId}
-              onChange={(e) => {
-                setWbTopicId(e.target.value)
-                setWbCardId(null)
-              }}
-            >
-              <option value="">选择当日小红书选题…</option>
-              {xhsTopicCandidates.items.map((t) => (
-                <option key={t.id} value={t.id} disabled={!t.sourceUrl}>
-                  {Array.from(t.title).slice(0, 20).join('')}
-                  {t.sourceUrl ? '' : '（来源待补 · 禁写稿）'}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
-              disabled={!writable || !wb}
-              title="用最新笔记卡片重建工作台卡组（左栏文案保留）"
-              onClick={handleReloadWorkbench}
-            >
-              <RefreshCw size={13} /> 重新装载
-            </button>
-            <button
-              type="button"
-              className="btn-primary btn-sm"
-              disabled={!writable || !wb || !wbExportCheck?.ok}
-              title={
-                !wb
-                  ? '请先选择选题并装载工作台'
-                  : wbExportCheck?.ok
-                    ? '导出 6 类文件（导出 ≠ 发布）'
-                    : `导出被阻断：${wbExportCheck?.reasons.join('；')}`
-              }
-              onClick={() => void handleWorkbenchExport()}
-            >
-              <Download size={13} /> 导出包（导出≠发布）
-            </button>
-          </div>
-        </div>
-
-        {!wb ? (
-          <EmptyState
-            text={hasDraftableTopic ? '尚未装载工作台' : '今日暂无可写稿的小红书选题（来源待补）'}
-            hint={
-              hasDraftableTopic
-                ? '选择一条当日小红书选题后会自动装载（无对应的笔记时按选题生成 5 张初始卡片：封面 + 要点 + 风险提示 …）'
-                : '当日选题池为空或来源待补（无来源禁用写稿）。可去「智能选题」联网生成今日 3 条带来源选题后再回来。'
-            }
-            action={
-              !hasDraftableTopic ? (
-                <button type="button" className="btn-primary btn-sm" onClick={() => navigate('/topics')}>
-                  去智能选题生成今日选题 <ArrowRight size={13} />
-                </button>
-              ) : null
-            }
-          />
-        ) : (
-          <>
-            {/* 状态条：来源 / 合规 / 一致性 / AI 标识 */}
-            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-[#F9FAFC] px-3 py-2 text-[12px]">
-              <span className="text-[#6B7280]">选题来源：</span>
-              {wbSelectedTopic ? (
-                <a
-                  href={wbSelectedTopic.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#2C4E7A] underline decoration-dotted"
-                >
-                  <ExternalLink size={11} /> {wbSelectedTopic.source ?? '来源'}
-                </a>
-              ) : (
-                <span className="text-[#9AA3AF]">—</span>
-              )}
-              <ProvenanceBadge
-                provenance={{
-                  engine: wbSelectedTopic?.sourceUrl ? wbSelectedTopic.engine ?? 'rule' : undefined,
-                  source: judgeSourceTrust(wbSelectedTopic?.sourceUrl),
-                }}
-              />
-              <span className={`chip ${wb.complianceStatus === 'block' ? 'bg-[#FDF3F2] text-[#B42318]' : wb.complianceStatus === 'warn' ? 'bg-[#FDF8EE] text-[#9A6B18]' : 'bg-[#EDF7F1] text-[#1B7A43]'}`}>
-                合规：{wb.complianceStatus}
-              </span>
-              <span className={`chip ${wb.factStatus === 'diff' ? 'bg-[#FDF3F2] text-[#B42318]' : wb.factStatus === 'consistent' ? 'bg-[#EDF7F1] text-[#1B7A43]' : 'bg-[#F0F2F5] text-[#6B7280]'}`}>
-                事实一致性：{wb.factStatus}
-              </span>
-              <label className="ml-auto flex items-center gap-1.5 text-[12px] text-[#3A4655]">
-                <input
-                  type="checkbox"
-                  checked={wb.aiLabelConfirmed}
-                  disabled={!writable}
-                  onChange={(e) => updateWorkbenchCopy(wb.topicId, { aiLabelConfirmed: e.target.checked })}
-                />
-                已确认 AI 辅助生成标识
-              </label>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[360px_1fr]">
-              {/* ---------- 左栏：文案 ---------- */}
-              <div className="space-y-3">
-                <div className="rounded-xl border border-[#E6E8EC] p-3">
-                  <label className="block text-[12px] text-[#6B7280]">
-                    标题（≤{XHS_LIMITS.titleMax} 字）
-                    <span className={`float-right ${wb.title.length > XHS_LIMITS.titleMax ? 'text-[#B42318]' : 'text-[#9AA3AF]'}`}>
-                      {wb.title.length}/{XHS_LIMITS.titleMax}
-                    </span>
-                    <input
-                      className="input mt-1 w-full py-1.5 text-[13px]"
-                      value={wb.title}
-                      disabled={!writable}
-                      onChange={(e) => updateWorkbenchCopy(wb.topicId, { title: e.target.value })}
-                    />
-                  </label>
-                  <label className="mt-2 block text-[12px] text-[#6B7280]">
-                    正文（≤{XHS_LIMITS.bodyMax} 字符）
-                    <span className={`float-right ${wb.body.length > XHS_LIMITS.bodyMax ? 'text-[#B42318]' : 'text-[#9AA3AF]'}`}>
-                      {wb.body.length}/{XHS_LIMITS.bodyMax}
-                    </span>
-                    <textarea
-                      className="input mt-1 h-[180px] w-full py-1.5 text-[13px] leading-relaxed"
-                      value={wb.body}
-                      disabled={!writable}
-                      onChange={(e) => updateWorkbenchCopy(wb.topicId, { body: e.target.value })}
-                    />
-                  </label>
-                  <div className="mt-2">
-                    <div className="text-[12px] text-[#6B7280]">
-                      话题（≤{XHS_LIMITS.tagsMax} 个）
-                      <span className="float-right text-[#9AA3AF]">{wb.tags.length}/{XHS_LIMITS.tagsMax}</span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {wb.tags.map((t, i) => (
-                        <span key={`${t}-${i}`} className="chip bg-[#EEF2F8] text-[11px] text-[#2C4E7A]">
-                          #{t}
-                          {writable ? (
-                            <button
-                              type="button"
-                              className="ml-1 text-[#9AA3AF] hover:text-[#B42318]"
-                              onClick={() => updateWorkbenchCopy(wb.topicId, { tags: wb.tags.filter((_, idx) => idx !== i) })}
-                            >
-                              ×
-                            </button>
-                          ) : null}
-                        </span>
-                      ))}
-                    </div>
-                    <input
-                      className="input mt-1.5 w-full py-1.5 text-[12.5px]"
-                      placeholder="输入话题后回车添加"
-                      disabled={!writable || wb.tags.length >= XHS_LIMITS.tagsMax}
-                      onKeyDown={(e) => {
-                        if (e.key !== 'Enter') return
-                        e.preventDefault()
-                        const value = (e.target as HTMLInputElement).value.trim().replace(/^#/, '')
-                        if (!value) return
-                        if (wb.tags.includes(value)) return
-                        updateWorkbenchCopy(wb.topicId, { tags: [...wb.tags, value] })
-                        ;(e.target as HTMLInputElement).value = ''
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* 导出完整性自检 */}
-                {wbExportCheck ? (
-                  <div
-                    className={`rounded-xl border p-3 text-[12px] leading-relaxed ${
-                      wbExportCheck.ok ? 'border-[#CFE7DA] bg-[#F3FAF6] text-[#1B7A43]' : 'border-[#F3D9C9] bg-[#FDF8EE] text-[#9A6B18]'
-                    }`}
-                  >
-                    <div className="font-medium">
-                      导出包完整性自检：{wbExportCheck.ok ? '6 类文件齐全，可导出' : `未通过（${wbExportCheck.reasons.length} 项）`}
-                    </div>
-                    {!wbExportCheck.ok ? (
-                      <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                        {wbExportCheck.reasons.map((r, i) => (
-                          <li key={i}>{r}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <div className="mt-1 text-[11px] text-[#9AA3AF]">
-                      预期文件：{wbExportCheck.files.join(' / ')}
-                    </div>
-                    <div className="mt-1 text-[11px]">导出 ≠ 发布（无官方发布 API，需人工上传）</div>
-                  </div>
-                ) : null}
-              </div>
-
-              {/* ---------- 右栏：图片（卡片序列） ---------- */}
-              <div className="space-y-3">
-                <div className="rounded-xl border border-[#E6E8EC] p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[12.5px] font-medium text-[#1F2933]">
-                      图集卡片 {wb.cards.length}/{XHS_LIMITS.cardsMax}（含封面，3:4）
-                    </div>
-                    <button
-                      type="button"
-                      className="btn-ghost btn-sm"
-                      disabled={!writable || wb.cards.length >= XHS_LIMITS.cardsMax}
-                      onClick={() => {
-                        const id = addWorkbenchCard(wb.topicId)
-                        if (id) setWbCardId(id)
-                      }}
-                    >
-                      <Plus size={13} /> 新增卡片
-                    </button>
-                  </div>
-                  <div className="mt-2 grid grid-cols-3 gap-2 md:grid-cols-4 xl:grid-cols-5">
-                    {wb.cards.map((card) => (
-                      <button
-                        key={card.id}
-                        type="button"
-                        onClick={() => setWbCardId(card.id)}
-                        className={`rounded-lg border p-1.5 text-left transition-colors ${
-                          wbCardId === card.id ? 'border-[#1F3A5F] bg-[#F4F8FF]' : 'border-[#E6E8EC] hover:border-[#C6CEDA]'
-                        }`}
-                        title={`${card.badge} ${card.title}`}
-                      >
-                        <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded bg-[#F5F6F8]">
-                          {card.imageUrl ? (
-                            <img src={card.imageUrl} alt={card.title} className="h-full w-full object-cover" />
-                          ) : (
-                            <span className="text-[10.5px] text-[#9AA3AF]">待配图</span>
-                          )}
-                          <span className="absolute left-1 top-1 rounded bg-black/60 px-1 text-[10px] text-white">{card.badge}</span>
-                        </div>
-                        <div className="mt-1 truncate text-[11px] text-[#3A4655]">{card.title || '未命名'}</div>
-                        <div className="truncate text-[10px] text-[#9AA3AF]">
-                          {card.scene} · {card.palette}
-                        </div>
-                        {estimateOverflow(card).overflow ? (
-                          <div className="text-[10px] text-[#B42318]">文字越界</div>
-                        ) : null}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {wbCard ? (
-                  <CardEditor
-                    card={wbCard}
-                    index={wbCardIndex}
-                    total={wb.cards.length}
-                    canWrite={writable}
-                    onPatch={(patch) => updateWorkbenchCard(wb.topicId, wbCard.id, patch)}
-                    onDuplicate={() => duplicateWorkbenchCard(wb.topicId, wbCard.id)}
-                    onDelete={() => {
-                      deleteWorkbenchCard(wb.topicId, wbCard.id)
-                      setWbCardId(null)
-                    }}
-                    onMove={(dir) => {
-                      const ids = wb.cards.map((c) => c.id)
-                      const from = wbCardIndex
-                      const to = from + dir
-                      if (to < 0 || to >= ids.length) return
-                      const next = [...ids]
-                      ;[next[from], next[to]] = [next[to], next[from]]
-                      reorderWorkbenchCards(wb.topicId, next)
-                    }}
-                    onReplace={(asset, mode) => void replaceCardAsset(wb.topicId, wbCard.id, asset, mode)}
-                    onRollback={() => rollbackCardAsset(wb.topicId, wbCard.id)}
-                  />
-                ) : (
-                  <div className="rounded-xl border border-dashed border-[#D9DEE6] px-4 py-8 text-center text-[12.5px] text-[#6B7280]">
-                    点击上方任意卡片进入卡片级编辑（标题 / 正文行 / 场景 / 配色 / 编号 / 配图替换）
-                  </div>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-      </section>
-
       {/* 联网推荐选题（小红书向） */}
       <section className="card card-pad">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -751,7 +329,15 @@ export default function XhsStudio() {
         </div>
 
         {xhsTopics.length === 0 ? (
-          <EmptyState text="暂无小红书向的待采纳选题" hint="点击右上角「联网生成 3 条小红书选题」，或到「智能选题」采纳" />
+          <EmptyState
+            text="暂无小红书向的待采纳选题"
+            hint="点击右上角「联网生成 3 条小红书选题」，或到「智能选题」采纳"
+            action={
+              <button type="button" className="btn-primary btn-sm" onClick={() => navigate('/topics')}>
+                去智能选题生成今日选题 <ArrowRight size={13} />
+              </button>
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {xhsTopics.map((topic, index) => (
@@ -1022,12 +608,6 @@ export default function XhsStudio() {
                     <span className="section-title">图集管理（3:4 竖版 · 1080×1440）</span>
                     <span className={`chip ${cardsOver ? 'bg-[#FBEAEA] text-[#B42318]' : 'bg-[#F0F2F5] text-[#6B7280]'}`}>
                       卡片 {cards.length} / {limits.cards} 张 · 已配图 {readyImages}
-                    </span>
-                    <span
-                      className="chip bg-[#F0F2F5] text-[11px] text-[#6B7280]"
-                      title="本区沿用旧版 xhs.cards（文章内图集）；上方「精细化管理工作台」用 xhs_workbench_v1，两套数据各自独立，请勿交叉编辑同一篇"
-                    >
-                      旧版兼容入口（与上方工作台数据独立）
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
