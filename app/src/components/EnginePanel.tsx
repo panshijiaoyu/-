@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Globe, Image as ImageIcon, Layers, Loader2, Search, Server, Sparkles, WifiOff } from 'lucide-react'
-import { contentEngine, type EngineStatus } from '../lib/engine'
+import { contentEngine, ENGINE_CHANGED_EVENT, type EngineStatus } from '../lib/engine'
 import { engineHint } from '../lib/llmConfig'
 import { useAppStore } from '../store/useAppStore'
 import { ASSET_MATRIX_SIZE } from '../lib/config'
@@ -22,6 +22,10 @@ export default function EnginePanel() {
   }
   useEffect(() => {
     load()
+    // 设置页切换大模型后即时刷新本面板（同一标签页事件）
+    const onChanged = () => load()
+    window.addEventListener(ENGINE_CHANGED_EVENT, onChanged)
+    return () => window.removeEventListener(ENGINE_CHANGED_EVENT, onChanged)
   }, [])
 
   const handleTest = async () => {

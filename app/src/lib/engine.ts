@@ -18,6 +18,15 @@ export interface EngineStatus {
   error?: string
 }
 
+/** 引擎大模型配置变更事件：设置页保存后通知 EnginePanel / XhsStudio 等刷新状态 */
+export const ENGINE_CHANGED_EVENT = 'wxops:engine-changed'
+
+export interface LlmSaveResponse {
+  ok: true
+  /** 服务端返回的脱敏状态（不含任何 API Key） */
+  status: EngineStatus
+}
+
 export interface SearchResponse {
   ok: true
   provider: string
@@ -183,6 +192,11 @@ export const contentEngine = {
     } catch (err) {
       return { ok: false, available: false, error: (err as Error).message }
     }
+  },
+  /** 切换大模型：服务端写回 app/.env.local 并热生效；apiKey 只随请求提交，不回传、不入库 */
+  async setLlm(input: { baseUrl: string; apiKey?: string; model: string }): Promise<LlmSaveResponse> {
+    const data = await post<{ ok: true; status: Omit<EngineStatus, 'available'> }>('/llm', input, 20000)
+    return { ...data, status: { ...data.status, available: true } }
   },
   search(query: string, count = 8): Promise<SearchResponse> {
     return post<SearchResponse>('/search', { query, count }, 30000)

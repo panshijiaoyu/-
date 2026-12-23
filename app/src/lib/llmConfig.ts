@@ -50,6 +50,82 @@ export function persistMeta(status: EngineStatus): LlmConfig {
   return next
 }
 
+/** 常见 OpenAI 兼容大模型服务商预设（仅用于设置页带出接口地址与候选模型；不含任何密钥） */
+export interface LlmProviderPreset {
+  id: string
+  label: string
+  baseUrl: string
+  models: string[]
+  /** 该服务商 API Key 申请页 */
+  keyUrl?: string
+  note: string
+}
+
+export const LLM_PROVIDERS: LlmProviderPreset[] = [
+  {
+    id: 'deepseek',
+    label: 'DeepSeek',
+    baseUrl: 'https://api.deepseek.com/v1',
+    models: ['deepseek-chat', 'deepseek-reasoner'],
+    keyUrl: 'https://platform.deepseek.com/api_keys',
+    note: '深度求索官方 API；模型名也可直接填写控制台里可用的版本（如当前生效的模型）。',
+  },
+  {
+    id: 'qwen',
+    label: '通义千问',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    models: ['qwen-plus', 'qwen-max', 'qwen-turbo'],
+    keyUrl: 'https://bailian.console.aliyun.com/',
+    note: '阿里云百炼 OpenAI 兼容模式，使用百炼 API Key。',
+  },
+  {
+    id: 'doubao',
+    label: '豆包方舟',
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    models: [],
+    keyUrl: 'https://console.volcengine.com/ark',
+    note: '火山方舟：模型名填方舟控制台的模型 ID，或你的推理接入点 ID（ep-…）。',
+  },
+  {
+    id: 'kimi',
+    label: 'Kimi',
+    baseUrl: 'https://api.moonshot.cn/v1',
+    models: ['kimi-latest', 'moonshot-v1-8k', 'moonshot-v1-32k'],
+    keyUrl: 'https://platform.moonshot.cn/console/api-keys',
+    note: '月之暗面 Moonshot 开放平台。',
+  },
+  {
+    id: 'zhipu',
+    label: '智谱 GLM',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    models: ['glm-4-plus', 'glm-4-air', 'glm-4-flash'],
+    keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
+    note: '智谱开放平台（BigModel）。',
+  },
+  {
+    id: 'openai',
+    label: 'OpenAI',
+    baseUrl: 'https://api.openai.com/v1',
+    models: ['gpt-4o-mini', 'gpt-4o'],
+    keyUrl: 'https://platform.openai.com/api-keys',
+    note: 'OpenAI 官方接口（需网络可访问）。',
+  },
+  {
+    id: 'custom',
+    label: '自定义',
+    baseUrl: '',
+    models: [],
+    note: '任意 OpenAI 兼容 Chat Completions 端点（自建代理 / 本地模型均可，本地模型 Key 可填任意非空值如 ollama）。',
+  },
+]
+
+/** 按接口地址匹配服务商预设（未命中返回「自定义」） */
+export function matchLlmProvider(baseUrl: string): LlmProviderPreset {
+  const norm = String(baseUrl ?? '').trim().replace(/\/+$/, '').toLowerCase()
+  const hit = norm ? LLM_PROVIDERS.find((p) => p.id !== 'custom' && p.baseUrl.toLowerCase() === norm) : undefined
+  return hit ?? LLM_PROVIDERS[LLM_PROVIDERS.length - 1]
+}
+
 /** `.env.local` 配置模板（设置页一键复制，FR-73 ⑤） */
 export function envTemplate(): string {
   return [

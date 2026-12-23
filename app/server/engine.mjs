@@ -3,6 +3,7 @@
  *
  * 提供能力：
  *   GET  /api/engine/status   引擎状态（联网搜索源 / 大模型 / 图像模型是否就绪）
+ *   POST /api/engine/llm      { baseUrl, apiKey?, model }        → 切换大模型（写回 app/.env.local 并立即生效，key 不回传）
  *   POST /api/engine/search   { query, count? }                  → 联网检索
  *   POST /api/engine/topics   { platform, date?, count?, focus? } → 联网生成 3 条选题
  *   POST /api/engine/article  { topic, platform, sources?, query? } → 大模型自由行文撰写公众号文章 / 小红书笔记
@@ -52,6 +53,48 @@ function loadEnvFiles() {
   }
 }
 loadEnvFiles()
+
+/** 写回 app/.env.local：按 key 原地替换、保留其余注释与配置行（key 只落盘服务端，绝不出现在响应/前端存储中） */
+function upsertEnvLocal(updates) {
+  const file = join(APP_ROOT, '.env.local')
+  const lines = existsSync(file) ? readFileSync(file, 'utf8').split(/\r?\n/) : []
+  Object.entries(updates).forEach(([key, value]) => {
+    const re = new RegExp(`^\\s*${key}\\s*=`)
+    const idx = lines.findIndex((line) => re.test(line))
+    const next = `${key}=${value}`
+    if (idx >= 0) lines[idx] = next
+    else lines.push(next)
+  })
+  if (lines.length && lines[lines.length - 1] !== '') lines.push('')
+  writeFileSync(file, lines.join('\n'), 'utf8')
+}
+
+/**
+ * 切换大模型：校验 → 写入 app/.env.local → 热更新 process.env（免重启）。
+ * - apiKey 留空：仅当接口地址未变且已有 key 时沿用（例如只换同厂商的模型名）；
+ * - 更换接口地址必须填新 key；
+ * - 返回值只带脱敏后的 status（无 key）。
+ */
+function saveLlmConfig(body) {
+  const baseUrl = String(body.baseUrl ?? '').trim().replace(/\/+$/, '')
+  const model = String(body.model ?? '').trim()
+  const apiKey = String(body.apiKey ?? '').trim()
+  if (!/^https?:\/\/[^\s/]+/i.test(baseUrl)) throw new EngineError('接口地址需以 http:// 或 https:// 开头（如 https://api.deepseek.com/v1）')
+  if (!model) throw new EngineError('请选择或填写模型名称')
+  if (/\s/.test(model) || model.length > 120) throw new EngineError('模型名称不能含空格（最长 120 字符）')
+  let nextKey = apiKey
+  if (!nextKey) {
+    if (baseUrl !== env.LLM_BASE_URL || !env.LLM_API_KEY) throw new EngineError('更换服务商 / 接口地址需要填写新的 API Key')
+    nextKey = env.LLM_API_KEY
+  }
+  if (/\s/.test(nextKey)) throw new EngineError('API Key 不能包含空白字符')
+  if (nextKey.length > 400) throw new EngineError('API Key 长度异常')
+  upsertEnvLocal({ LLM_BASE_URL: baseUrl, LLM_API_KEY: nextKey, LLM_MODEL: model })
+  process.env.LLM_BASE_URL = baseUrl
+  process.env.LLM_API_KEY = nextKey
+  process.env.LLM_MODEL = model
+  return { ok: true, status: engineStatus() }
+}
 
 const env = {
   get SEARCH_PROVIDER() {
@@ -2665,6 +2708,15 @@ export async function handleEngineRequest(req, res) {
     }
     if (req.method === 'POST') {
       const body = await readBody(req)
+      if (pathname === '/api/engine/llm') {
+        // 仅允许本机页面（同源 dev / preview / serve）修改大模型配置，拒绝外站 Origin
+        const origin = String(req.headers.origin ?? '')
+        if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(origin)) {
+          throw new EngineError('仅允许本机页面修改大模型配置', 403)
+        }
+        sendJson(res, 200, saveLlmConfig(body))
+        return true
+      }
       if (pathname === '/api/engine/search') {
         const query = String(body.query ?? '').trim()
         if (!query) throw new EngineError('缺少检索词 query')
@@ -2742,6 +2794,8 @@ export function enginePlugin() {
 }
 
 export const __test__ = {
+  saveLlmConfig,
+  upsertEnvLocal,
   pickBestItem,
   XHS_UGC_QUERIES,
   XHS_HOOKS,

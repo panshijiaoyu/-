@@ -25,7 +25,7 @@ import XhsCardView from '../components/XhsCardView'
 import XhsOverviewView from '../components/XhsOverviewView'
 import EmptyState from '../components/EmptyState'
 import StatusBadge from '../components/StatusBadge'
-import { contentEngine, type EngineStatus } from '../lib/engine'
+import { contentEngine, ENGINE_CHANGED_EVENT, type EngineStatus } from '../lib/engine'
 import { canBeReady, checkPlatformLimits, liveCompliance, factsReady, resolvePlatformLimits } from '../lib/guards'
 import { xhsBodyText } from '../lib/xhs'
 import {
@@ -101,6 +101,10 @@ export default function XhsStudio() {
   }
   useEffect(() => {
     refreshEngine()
+    // 设置页切换大模型后刷新顶部引擎状态 chips（在设置页修改后跳回本页时也会重新挂载拉取）
+    window.addEventListener(ENGINE_CHANGED_EVENT, refreshEngine)
+    return () => window.removeEventListener(ENGINE_CHANGED_EVENT, refreshEngine)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (!busy) refreshEngine()

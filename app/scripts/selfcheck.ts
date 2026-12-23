@@ -49,7 +49,7 @@ import * as wbService from '../src/lib/xhsWorkbench'
 import { checkExportPackage, cardFileName } from '../src/lib/exportCheck'
 import { isEntryValid, query, resolve as resolveAssetSync, setManifest, specCheck } from '../src/lib/assetManifest'
 import { STORAGE_KEY, getNamespaced, initNamespaces, setNamespaced, namespaceKeyList, NAMESPACES } from '../src/lib/storage'
-import { envTemplate, read as readLlmConfig } from '../src/lib/llmConfig'
+import { envTemplate, LLM_PROVIDERS, matchLlmProvider, read as readLlmConfig } from '../src/lib/llmConfig'
 import { now, today, dayOffset } from '../src/lib/formatDate'
 import {
   buildWechatClipboardHtml,
@@ -2609,6 +2609,69 @@ assert(
 function buildXhsPackTextGuard17(): boolean {
   return exportSrc16.includes('【总图】3:4 信息全览') && exportSrc16.includes('buildOverviewModel(cards, article.title)')
 }
+
+/* ---------- 18. 切换大模型（设置页直接切换，写入 app/.env.local 并热生效） ---------- */
+
+const engineSrc18 = readSrc('server/engine.mjs')
+const engineStatusFn18 = (() => {
+  const at = engineSrc18.indexOf('function engineStatus()')
+  const end = engineSrc18.indexOf('\nconst MIME', at)
+  return at >= 0 && end > at ? engineSrc18.slice(at, end) : ''
+})()
+assert(
+  '切换大模型（服务端）：提供 POST /api/engine/llm，写回 app/.env.local 并热更新 process.env，响应与状态不含 API Key',
+  engineSrc18.includes("pathname === '/api/engine/llm'") &&
+    engineSrc18.includes('function saveLlmConfig(body)') &&
+    engineSrc18.includes('function upsertEnvLocal(updates)') &&
+    engineSrc18.includes('upsertEnvLocal({ LLM_BASE_URL: baseUrl, LLM_API_KEY: nextKey, LLM_MODEL: model })') &&
+    engineSrc18.includes('process.env.LLM_BASE_URL = baseUrl') &&
+    engineSrc18.includes('process.env.LLM_API_KEY = nextKey') &&
+    engineSrc18.includes('process.env.LLM_MODEL = model') &&
+    engineStatusFn18.length > 0 &&
+    !engineStatusFn18.includes('apiKey') &&
+    !engineStatusFn18.includes('LLM_API_KEY') &&
+    engineSrc18.includes('return { ok: true, status: engineStatus() }'),
+)
+assert(
+  '切换大模型（校验与安全）：换接口地址必填新 Key、拒绝非本机 Origin、保留 .env.local 其余行',
+  engineSrc18.includes('更换服务商 / 接口地址需要填写新的 API Key') &&
+    engineSrc18.includes('仅允许本机页面修改大模型配置') &&
+    engineSrc18.includes('按 key 原地替换、保留其余注释与配置行') &&
+    engineSrc18.includes('const idx = lines.findIndex((line) => re.test(line))') &&
+    engineSrc18.includes('else lines.push(next)'),
+)
+assert(
+  '切换大模型（前端预设与接口）：常见 OpenAI 兼容服务商可选 + matchLlmProvider 识别当前服务商 + contentEngine.setLlm',
+  LLM_PROVIDERS.length === 7 &&
+    ['deepseek', 'qwen', 'doubao', 'kimi', 'zhipu', 'openai', 'custom'].every((id) => LLM_PROVIDERS.some((p) => p.id === id)) &&
+    matchLlmProvider('https://api.deepseek.com/v1').id === 'deepseek' &&
+    matchLlmProvider('https://api.moonshot.cn/v1/').id === 'kimi' &&
+    matchLlmProvider('https://my-proxy.example.com/v1').id === 'custom' &&
+    matchLlmProvider('').id === 'custom' &&
+    readSrc('src/lib/engine.ts').includes("setLlm(input: { baseUrl: string; apiKey?: string; model: string })") &&
+    readSrc('src/lib/engine.ts').includes("post<{ ok: true; status: Omit<EngineStatus, 'available'> }>('/llm'"),
+)
+const llmHintSrc18 = readSrc('src/components/LlmConfigHint.tsx')
+assert(
+  '切换大模型（设置页表单）：服务商 chips + 模型 / 接口地址 / 密码框 Key + 保存并切换，Key 不落前端存储',
+  llmHintSrc18.includes('切换大模型') &&
+    llmHintSrc18.includes('保存并切换') &&
+    llmHintSrc18.includes('contentEngine.setLlm(') &&
+    llmHintSrc18.includes('type="password"') &&
+    llmHintSrc18.includes('LLM_PROVIDERS.map') &&
+    llmHintSrc18.includes('去 {activeProvider.label} 申请 Key') &&
+    llmHintSrc18.includes('autoComplete="new-password"') &&
+    !llmHintSrc18.includes('localStorage.setItem') &&
+    !llmHintSrc18.includes('setNamespaced'),
+)
+assert(
+  '切换大模型（状态联动）：保存后派发事件，EnginePanel 与 XhsStudio 顶部引擎 chips 自动刷新',
+  readSrc('src/lib/engine.ts').includes("ENGINE_CHANGED_EVENT = 'wxops:engine-changed'") &&
+    readSrc('src/components/LlmConfigHint.tsx').includes('window.dispatchEvent(new Event(ENGINE_CHANGED_EVENT))') &&
+    readSrc('src/components/EnginePanel.tsx').includes('window.addEventListener(ENGINE_CHANGED_EVENT') &&
+    readSrc('src/pages/XhsStudio.tsx').includes('window.addEventListener(ENGINE_CHANGED_EVENT, refreshEngine)') &&
+    readSrc('src/pages/Settings.tsx').includes('setLlmMeta(next)'),
+)
 
 const failed = results.filter((r) => r.startsWith('FAIL'))
 console.log(results.join('\n'))

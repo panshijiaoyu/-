@@ -403,5 +403,5 @@ function LlmConfigPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  return <LlmConfigHint status={status} config={llmConfig} />
+  return <LlmConfigHint status={status} config={llmConfig} onChanged={(next) => { setStatus(next); setLlmMeta(next) }} />
 }
