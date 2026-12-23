@@ -5,6 +5,7 @@ import type { ComplianceWord, Platform, Role } from '../types'
 import ConfirmDialog from '../components/ConfirmDialog'
 import EnginePanel from '../components/EnginePanel'
 import LlmConfigHint from '../components/LlmConfigHint'
+import ImageModelPanel from '../components/ImageModelPanel'
 import { contentEngine, type EngineStatus } from '../lib/engine'
 import PlatformBadge from '../components/PlatformBadge'
 import { downloadFile } from '../lib/exportHtml'
@@ -344,6 +345,9 @@ export default function Settings() {
 
       {/* 大模型双轨配置引导（FR-73）：只展示非敏感元数据 + .env.local 模板 */}
       <LlmConfigPanel />
+
+      {/* 图像生成模型配置（生图 API，写回 app/.env.local 并热生效；未配置用设计渲染器 SVG） */}
+      <ImageModelPanel />
 
       {/* 数据管理 */}
       <section className="card card-pad">

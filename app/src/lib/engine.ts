@@ -14,7 +14,7 @@ export interface EngineStatus {
     providers: Array<{ id: string; label: string; ready: boolean; note: string }>
   }
   llm?: { configured: boolean; model: string; baseUrl: string; note: string }
-  image?: { configured: boolean; model: string; fallback: string; fallbackModel: string; note: string }
+  image?: { configured: boolean; model: string; baseUrl?: string; size?: string; fallback: string; fallbackModel: string; note: string }
   error?: string
 }
 
@@ -22,6 +22,12 @@ export interface EngineStatus {
 export const ENGINE_CHANGED_EVENT = 'wxops:engine-changed'
 
 export interface LlmSaveResponse {
+  ok: true
+  /** 服务端返回的脱敏状态（不含任何 API Key） */
+  status: EngineStatus
+}
+
+export interface ImageSaveResponse {
   ok: true
   /** 服务端返回的脱敏状态（不含任何 API Key） */
   status: EngineStatus
@@ -196,6 +202,11 @@ export const contentEngine = {
   /** 切换大模型：服务端写回 app/.env.local 并热生效；apiKey 只随请求提交，不回传、不入库 */
   async setLlm(input: { baseUrl: string; apiKey?: string; model: string }): Promise<LlmSaveResponse> {
     const data = await post<{ ok: true; status: Omit<EngineStatus, 'available'> }>('/llm', input, 20000)
+    return { ...data, status: { ...data.status, available: true } }
+  },
+  /** 设置 / 清除图像生成模型：服务端写回 app/.env.local 并热生效；apiKey 只随请求提交，不回传、不入库 */
+  async setImageModel(input: { baseUrl?: string; apiKey?: string; model?: string; size?: string; clear?: boolean }): Promise<ImageSaveResponse> {
+    const data = await post<{ ok: true; status: Omit<EngineStatus, 'available'> }>('/image-model', input, 20000)
     return { ...data, status: { ...data.status, available: true } }
   },
   search(query: string, count = 8): Promise<SearchResponse> {

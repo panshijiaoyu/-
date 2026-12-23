@@ -4,6 +4,7 @@
  * 提供能力：
  *   GET  /api/engine/status   引擎状态（联网搜索源 / 大模型 / 图像模型是否就绪）
  *   POST /api/engine/llm      { baseUrl, apiKey?, model }        → 切换大模型（写回 app/.env.local 并立即生效，key 不回传）
+ *   POST /api/engine/image-model { baseUrl, apiKey?, model, size?, clear? } → 设置 / 清除图像生成模型（写回 app/.env.local 并生效，key 不回传）
  *   POST /api/engine/search   { query, count? }                  → 联网检索
  *   POST /api/engine/topics   { platform, date?, count?, focus? } → 联网生成 3 条选题
  *   POST /api/engine/article  { topic, platform, sources?, query? } → 大模型自由行文撰写公众号文章 / 小红书笔记
@@ -67,6 +68,59 @@ function upsertEnvLocal(updates) {
   })
   if (lines.length && lines[lines.length - 1] !== '') lines.push('')
   writeFileSync(file, lines.join('\n'), 'utf8')
+}
+
+/** 从 app/.env.local 移除指定 key（保留其余注释与配置行） */
+function removeEnvLocal(keys) {
+  const file = join(APP_ROOT, '.env.local')
+  if (!existsSync(file)) return
+  const drop = new Set(keys)
+  const kept = readFileSync(file, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=/)
+      return !(m && drop.has(m[1]))
+    })
+  writeFileSync(file, `${kept.join('\n').replace(/\n+$/, '')}\n`, 'utf8')
+}
+
+/**
+ * 设置 / 清除图像生成模型（OpenAI 兼容 Images Generations）：
+ * - 写回 app/.env.local 的 IMAGE_BASE_URL / IMAGE_API_KEY / IMAGE_MODEL / IMAGE_SIZE 并热更新 process.env；
+ * - clear=true：移除 IMAGE_* 配置，恢复内置设计渲染器（SVG）；
+ * - apiKey 留空：仅当接口地址未变且已有 key 时沿用（例如只换同厂商模型或尺寸）；
+ * - 返回值只带脱敏后的 status（无 key）。
+ */
+function saveImageConfig(body) {
+  if (body?.clear === true) {
+    removeEnvLocal(['IMAGE_BASE_URL', 'IMAGE_API_KEY', 'IMAGE_MODEL', 'IMAGE_SIZE'])
+    delete process.env.IMAGE_BASE_URL
+    delete process.env.IMAGE_API_KEY
+    delete process.env.IMAGE_MODEL
+    delete process.env.IMAGE_SIZE
+    return { ok: true, status: engineStatus() }
+  }
+  const baseUrl = String(body?.baseUrl ?? '').trim().replace(/\/+$/, '')
+  const model = String(body?.model ?? '').trim()
+  const size = String(body?.size ?? '').trim() || '1024x1536'
+  const apiKey = String(body?.apiKey ?? '').trim()
+  if (!/^https?:\/\/[^\s/]+/i.test(baseUrl)) throw new EngineError('接口地址需以 http:// 或 https:// 开头（如 https://ark.cn-beijing.volces.com/api/v3）')
+  if (!model) throw new EngineError('请选择或填写图像模型名称')
+  if (/\s/.test(model) || model.length > 120) throw new EngineError('模型名称不能含空格（最长 120 字符）')
+  if (!/^\d{2,4}x\d{2,4}$/.test(size) && !/^[124]K$/i.test(size)) throw new EngineError('生成尺寸格式应为 宽x高（如 1024x1536），或服务商支持的分级（如 2K）')
+  let nextKey = apiKey
+  if (!nextKey) {
+    if (baseUrl !== env.IMAGE_BASE_URL || !env.IMAGE_API_KEY) throw new EngineError('更换服务商 / 接口地址需要填写新的 API Key')
+    nextKey = env.IMAGE_API_KEY
+  }
+  if (/\s/.test(nextKey)) throw new EngineError('API Key 不能包含空白字符')
+  if (nextKey.length > 400) throw new EngineError('API Key 长度异常')
+  upsertEnvLocal({ IMAGE_BASE_URL: baseUrl, IMAGE_API_KEY: nextKey, IMAGE_MODEL: model, IMAGE_SIZE: size })
+  process.env.IMAGE_BASE_URL = baseUrl
+  process.env.IMAGE_API_KEY = nextKey
+  process.env.IMAGE_MODEL = model
+  process.env.IMAGE_SIZE = size
+  return { ok: true, status: engineStatus() }
 }
 
 /**
@@ -2543,16 +2597,38 @@ async function generateArticle({ topic, platform = 'wechat', sources, query, lay
 async function generateImageApi(prompt) {
   const base = env.IMAGE_BASE_URL
   const url = /\/images\/generations$/.test(base) ? base : `${base}/images/generations`
-  const res = await fetchWithTimeout(
-    url,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.IMAGE_API_KEY}` },
-      body: JSON.stringify({ model: env.IMAGE_MODEL, prompt, n: 1, size: env.IMAGE_SIZE, response_format: 'b64_json' }),
-    },
-    120000,
-  )
-  const text = await res.text()
+  const payload = { model: env.IMAGE_MODEL, prompt, n: 1, size: env.IMAGE_SIZE, response_format: 'b64_json' }
+  // OpenAI gpt-image 系列固定返回 b64_json、不接受 response_format；部分旧模型也不支持 1024x1536 等尺寸
+  if (/^gpt-image/i.test(env.IMAGE_MODEL)) delete payload.response_format
+  const call = (p) =>
+    fetchWithTimeout(
+      url,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.IMAGE_API_KEY}` },
+        body: JSON.stringify(p),
+      },
+      120000,
+    )
+  let res = await call(payload)
+  let text = await res.text()
+  if (!res.ok && res.status === 400) {
+    // 兼容降级：仅当 400 明确指向 response_format / size 时去掉对应字段重试一次
+    const retry = { ...payload }
+    let changed = false
+    if ('response_format' in retry && /response_format/i.test(text)) {
+      delete retry.response_format
+      changed = true
+    }
+    if ('size' in retry && /\bsize\b/i.test(text)) {
+      delete retry.size
+      changed = true
+    }
+    if (changed) {
+      res = await call(retry)
+      text = await res.text()
+    }
+  }
   if (!res.ok) throw new Error(`图像模型返回 ${res.status}：${truncate(text, 160)}`)
   let data
   try {
@@ -2662,6 +2738,8 @@ function engineStatus() {
     image: {
       configured: imageReady(),
       model: imageReady() ? env.IMAGE_MODEL : '',
+      baseUrl: imageReady() ? env.IMAGE_BASE_URL : '',
+      size: imageReady() ? env.IMAGE_SIZE : '',
       fallback: 'design-svg',
       fallbackModel: 'banker-design-v1',
       note: imageReady() ? '优先调用图像模型，失败降级为设计渲染器' : '未配置：使用内置设计渲染器输出 3:4 场景科普竖版图（SVG）',
@@ -2715,6 +2793,14 @@ export async function handleEngineRequest(req, res) {
           throw new EngineError('仅允许本机页面修改大模型配置', 403)
         }
         sendJson(res, 200, saveLlmConfig(body))
+        return true
+      }
+      if (pathname === '/api/engine/image-model') {
+        const origin = String(req.headers.origin ?? '')
+        if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(origin)) {
+          throw new EngineError('仅允许本机页面修改图像模型配置', 403)
+        }
+        sendJson(res, 200, saveImageConfig(body))
         return true
       }
       if (pathname === '/api/engine/search') {
@@ -2795,6 +2881,8 @@ export function enginePlugin() {
 
 export const __test__ = {
   saveLlmConfig,
+  saveImageConfig,
+  removeEnvLocal,
   upsertEnvLocal,
   pickBestItem,
   XHS_UGC_QUERIES,

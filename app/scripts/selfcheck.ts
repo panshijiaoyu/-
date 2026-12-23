@@ -49,7 +49,7 @@ import * as wbService from '../src/lib/xhsWorkbench'
 import { checkExportPackage, cardFileName } from '../src/lib/exportCheck'
 import { isEntryValid, query, resolve as resolveAssetSync, setManifest, specCheck } from '../src/lib/assetManifest'
 import { STORAGE_KEY, getNamespaced, initNamespaces, setNamespaced, namespaceKeyList, NAMESPACES } from '../src/lib/storage'
-import { envTemplate, LLM_PROVIDERS, matchLlmProvider, read as readLlmConfig } from '../src/lib/llmConfig'
+import { envTemplate, IMAGE_PROVIDERS, LLM_PROVIDERS, matchImageProvider, matchLlmProvider, read as readLlmConfig } from '../src/lib/llmConfig'
 import { now, today, dayOffset } from '../src/lib/formatDate'
 import {
   buildWechatClipboardHtml,
@@ -2671,6 +2671,63 @@ assert(
     readSrc('src/components/EnginePanel.tsx').includes('window.addEventListener(ENGINE_CHANGED_EVENT') &&
     readSrc('src/pages/XhsStudio.tsx').includes('window.addEventListener(ENGINE_CHANGED_EVENT, refreshEngine)') &&
     readSrc('src/pages/Settings.tsx').includes('setLlmMeta(next)'),
+)
+
+/* ---------- 19. 图像生成模型设置（设置页直接设置，写入 app/.env.local 并热生效；可恢复设计渲染器） ---------- */
+
+const engineSrc19 = readSrc('server/engine.mjs')
+assert(
+  '图像模型（服务端）：提供 POST /api/engine/image-model，写入 / 清除 IMAGE_* 并热更新 process.env，返回脱敏状态（不含 Key）',
+  engineSrc19.includes("pathname === '/api/engine/image-model'") &&
+    engineSrc19.includes('function saveImageConfig(body)') &&
+    engineSrc19.includes('upsertEnvLocal({ IMAGE_BASE_URL: baseUrl, IMAGE_API_KEY: nextKey, IMAGE_MODEL: model, IMAGE_SIZE: size })') &&
+    engineSrc19.includes('process.env.IMAGE_BASE_URL = baseUrl') &&
+    engineSrc19.includes('process.env.IMAGE_API_KEY = nextKey') &&
+    engineSrc19.includes('process.env.IMAGE_MODEL = model') &&
+    engineSrc19.includes('process.env.IMAGE_SIZE = size') &&
+    engineSrc19.includes("removeEnvLocal(['IMAGE_BASE_URL', 'IMAGE_API_KEY', 'IMAGE_MODEL', 'IMAGE_SIZE'])") &&
+    engineSrc19.includes('delete process.env.IMAGE_API_KEY') &&
+    engineSrc19.includes("throw new EngineError('仅允许本机页面修改图像模型配置', 403)") &&
+    engineSrc19.includes("throw new EngineError('更换服务商 / 接口地址需要填写新的 API Key')"),
+)
+assert(
+  '图像模型（状态与生图兼容）：status.image 增加脱敏 baseUrl / size 且不含 Key；gpt-image 不带 response_format，400 指向 response_format / size 时降级重试一次',
+  engineStatusFn18.includes('baseUrl: imageReady() ? env.IMAGE_BASE_URL') &&
+    engineStatusFn18.includes('size: imageReady() ? env.IMAGE_SIZE') &&
+    !engineStatusFn18.includes('IMAGE_API_KEY') &&
+    engineStatusFn18.includes('apiKey') === false &&
+    engineSrc19.includes('if (/^gpt-image/i.test(env.IMAGE_MODEL)) delete payload.response_format') &&
+    engineSrc19.includes('兼容降级：仅当 400 明确指向 response_format / size 时去掉对应字段重试一次') &&
+    engineSrc19.includes("if ('response_format' in retry && /response_format/i.test(text))"),
+)
+assert(
+  '图像模型（前端预设与接口）：豆包 Seedream / 智谱 CogView / OpenAI / 自定义可选 + matchImageProvider 识别 + contentEngine.setImageModel',
+  IMAGE_PROVIDERS.length === 4 &&
+    ['doubao', 'zhipu', 'openai', 'custom'].every((id) => IMAGE_PROVIDERS.some((p) => p.id === id)) &&
+    IMAGE_PROVIDERS.every((p) => p.id === 'custom' || (p.baseUrl.startsWith('https://') && p.sizes.length > 0)) &&
+    matchImageProvider('https://ark.cn-beijing.volces.com/api/v3').id === 'doubao' &&
+    matchImageProvider('https://open.bigmodel.cn/api/paas/v4/').id === 'zhipu' &&
+    matchImageProvider('https://api.openai.com/v1').id === 'openai' &&
+    matchImageProvider('https://my-image-proxy.example.com/v1').id === 'custom' &&
+    matchImageProvider('').id === 'custom' &&
+    readSrc('src/lib/engine.ts').includes('setImageModel(input: { baseUrl?: string; apiKey?: string; model?: string; size?: string; clear?: boolean })') &&
+    readSrc('src/lib/engine.ts').includes("post<{ ok: true; status: Omit<EngineStatus, 'available'> }>('/image-model'"),
+)
+const imagePanelSrc19 = readSrc('src/components/ImageModelPanel.tsx')
+assert(
+  '图像模型（设置页面板）：服务商 chips + 模型 / 接口地址 / 尺寸 / 密码框 Key + 保存并启用 + 恢复设计渲染器，Key 不落前端存储',
+  imagePanelSrc19.includes('设置图像生成模型') &&
+    imagePanelSrc19.includes('保存并启用') &&
+    imagePanelSrc19.includes('恢复设计渲染器（移除图像模型）') &&
+    imagePanelSrc19.includes('contentEngine.setImageModel(') &&
+    imagePanelSrc19.includes("type=\"password\"") &&
+    imagePanelSrc19.includes('IMAGE_PROVIDERS.map') &&
+    imagePanelSrc19.includes('去 {activeProvider.label} 申请 Key') &&
+    imagePanelSrc19.includes('window.dispatchEvent(new Event(ENGINE_CHANGED_EVENT))') &&
+    imagePanelSrc19.includes('setImageModel({ clear: true })') &&
+    !imagePanelSrc19.includes('localStorage.setItem') &&
+    !imagePanelSrc19.includes('setNamespaced') &&
+    readSrc('src/pages/Settings.tsx').includes('<ImageModelPanel />'),
 )
 
 const failed = results.filter((r) => r.startsWith('FAIL'))

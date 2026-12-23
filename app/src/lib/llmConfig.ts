@@ -126,6 +126,63 @@ export function matchLlmProvider(baseUrl: string): LlmProviderPreset {
   return hit ?? LLM_PROVIDERS[LLM_PROVIDERS.length - 1]
 }
 
+/** 图像生成模型预设（OpenAI 兼容 Images Generations；仅用于设置页带出接口地址 / 候选模型 / 推荐尺寸，不含任何密钥） */
+export interface ImageProviderPreset {
+  id: string
+  label: string
+  baseUrl: string
+  models: string[]
+  sizes: string[]
+  /** 该服务商 API Key 申请页 */
+  keyUrl?: string
+  note: string
+}
+
+export const IMAGE_PROVIDERS: ImageProviderPreset[] = [
+  {
+    id: 'doubao',
+    label: '豆包 Seedream',
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    models: ['doubao-seedream-4-0-250828', 'doubao-seedream-3-0-t2i-250415'],
+    sizes: ['1024x1536', '2K', '1024x1024'],
+    keyUrl: 'https://console.volcengine.com/ark',
+    note: '火山方舟 Images Generations：模型填方舟控制台的 Seedream 模型 ID 或推理接入点 ID（ep-…），尺寸可填宽x高或 2K。',
+  },
+  {
+    id: 'zhipu',
+    label: '智谱 CogView',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    models: ['cogview-4-250304', 'cogview-3-flash'],
+    sizes: ['864x1152', '768x1344', '1024x1024'],
+    keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
+    note: '智谱开放平台图像生成接口；864x1152 接近 3:4 竖版。',
+  },
+  {
+    id: 'openai',
+    label: 'OpenAI',
+    baseUrl: 'https://api.openai.com/v1',
+    models: ['gpt-image-1', 'dall-e-3'],
+    sizes: ['1024x1536', '1024x1792', '1024x1024'],
+    keyUrl: 'https://platform.openai.com/api-keys',
+    note: 'gpt-image-1 推荐尺寸 1024x1536（竖版，展示时按 3:4 裁切）；dall-e-3 可选 1024x1792。',
+  },
+  {
+    id: 'custom',
+    label: '自定义',
+    baseUrl: '',
+    models: [],
+    sizes: ['1024x1536'],
+    note: '任意支持 POST {接口地址}/images/generations 的服务（返回 data[0].b64_json 或 data[0].url 即可）；本地模型 Key 可填任意非空值。',
+  },
+]
+
+/** 按接口地址匹配图像模型服务商预设（未命中返回「自定义」） */
+export function matchImageProvider(baseUrl: string): ImageProviderPreset {
+  const norm = String(baseUrl ?? '').trim().replace(/\/+$/, '').toLowerCase()
+  const hit = norm ? IMAGE_PROVIDERS.find((p) => p.id !== 'custom' && p.baseUrl.toLowerCase() === norm) : undefined
+  return hit ?? IMAGE_PROVIDERS[IMAGE_PROVIDERS.length - 1]
+}
+
 /** `.env.local` 配置模板（设置页一键复制，FR-73 ⑤） */
 export function envTemplate(): string {
   return [
