@@ -59,11 +59,17 @@ export interface GeneratedCard {
   kind: XhsCardKind
   title: string
   lines: string[]
-  layout: 'editorial' | 'magazine' | 'minimal' | 'notebook' | 'data'
+  layout: 'knowledge' | 'editorial' | 'magazine' | 'minimal' | 'notebook' | 'data'
   scene: XhsSceneKey
   palette: 'navy-gold' | 'ink-teal' | 'crimson-cream' | 'violet-mist' | 'forest-sand'
   imagePrompt: string
   imageStatus: 'idle'
+  module?: 'cover' | 'points' | 'steps' | 'tips' | 'avoid' | 'checklist' | 'summary'
+  moduleLabel?: string
+  moduleIcon?: 'spark' | 'list' | 'steps' | 'tip' | 'alert' | 'check' | 'book'
+  numbered?: boolean
+  tip?: string
+  highlights?: string[]
 }
 
 export interface GeneratedNote {

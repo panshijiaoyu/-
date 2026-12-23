@@ -8,61 +8,11 @@ const W = 1080
 const H = 1440
 
 export const DESIGN_PALETTES = {
-  'navy-gold': {
-    label: '藏蓝鎏金',
-    from: '#12233D',
-    to: '#234570',
-    ink: '#F5F0E6',
-    accent: '#D8AE6A',
-    panelA: '#274B78',
-    panelB: '#16304F',
-    glow: '#D8AE6A',
-    ground: '#0E1C30',
-  },
-  'ink-teal': {
-    label: '墨青薄荷',
-    from: '#0D2A2B',
-    to: '#155456',
-    ink: '#F2FBF7',
-    accent: '#6FD3B8',
-    panelA: '#1B5A5C',
-    panelB: '#0F3637',
-    glow: '#6FD3B8',
-    ground: '#08201F',
-  },
-  'crimson-cream': {
-    label: '朱砂米白',
-    from: '#FBF4E9',
-    to: '#F1E1CB',
-    ink: '#2B1B14',
-    accent: '#C0392B',
-    panelA: '#FFF9F0',
-    panelB: '#F3E3CE',
-    glow: '#E7A18F',
-    ground: '#E4CFB4',
-  },
-  'violet-mist': {
-    label: '暮紫薄雾',
-    from: '#241B45',
-    to: '#43307A',
-    ink: '#F6F1FF',
-    accent: '#F0B86E',
-    panelA: '#4A3585',
-    panelB: '#2A2052',
-    glow: '#F0B86E',
-    ground: '#180F33',
-  },
-  'forest-sand': {
-    label: '松绿沙金',
-    from: '#1B2A21',
-    to: '#2C4C40',
-    ink: '#F4F1E6',
-    accent: '#E2C275',
-    panelA: '#33584B',
-    panelB: '#1E3329',
-    glow: '#E2C275',
-    ground: '#121E17',
-  },
+  'navy-gold': { label: '米白鎏金', from: '#FCFAF5', to: '#F4EEE2', ink: '#1E2126', accent: '#9A7845', panelA: '#FBF6EC', panelB: '#EFE6D6', glow: '#E3D3B4', ground: '#E2D5BE' },
+  'ink-teal': { label: '米白青岚', from: '#F9FBF9', to: '#ECF3F0', ink: '#1D2322', accent: '#4F857B', panelA: '#F4F9F6', panelB: '#E2EEE9', glow: '#C6DED6', ground: '#CFE1D9' },
+  'crimson-cream': { label: '米白朱砂', from: '#FDFAF5', to: '#F7EDE3', ink: '#231F1E', accent: '#B4574A', panelA: '#FFF9F2', panelB: '#F4E4D6', glow: '#EFD3C4', ground: '#E7CEBB' },
+  'violet-mist': { label: '米白暮紫', from: '#FAF9FC', to: '#F0EDF7', ink: '#211F26', accent: '#7D6DA0', panelA: '#F8F5FC', panelB: '#E8E2F2', glow: '#DAD2E8', ground: '#DBD2EA' },
+  'forest-sand': { label: '米白松绿', from: '#F9FBF7', to: '#ECF2EA', ink: '#1E2320', accent: '#6A8A6A', panelA: '#F6FAF3', panelB: '#E4EEE0', glow: '#CFE0C8', ground: '#D2E1CB' },
 }
 
 export const DESIGN_SCENES = ['city-finance', 'desk-study', 'exam-room', 'growth-stairs', 'data-chart', 'bank-hall']
@@ -334,7 +284,7 @@ export function renderCardSvg(opts = {}) {
   <rect x="96" y="92" width="18" height="18" rx="5" fill="${p.accent}"/>
   <text x="132" y="110" font-size="28" fill="${p.ink}" opacity="0.82" letter-spacing="4" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">${esc(footer)}</text>
   <rect x="${W - 196}" y="80" width="100" height="46" rx="23" fill="${p.accent}" opacity="0.95"/>
-  <text x="${W - 146}" y="112" font-size="26" font-weight="700" fill="${p.from}" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">${esc(badge)}</text>
+  <text x="${W - 146}" y="112" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">${esc(badge)}</text>
 
   <!-- 场景插画面板 -->
   <rect x="${panel.x}" y="${panel.y}" width="${panel.w}" height="${panel.h}" rx="${panel.r}" fill="url(#${uid}panel)" stroke="${p.accent}" stroke-opacity="0.35" stroke-width="3"/>

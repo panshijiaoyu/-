@@ -10,6 +10,24 @@ import { factsReady, useAppStore } from '../src/store/useAppStore'
 import { canBeReady, checkPlatformLimits, eligibleForReview, runQualityGate } from '../src/lib/guards'
 import { runComplianceCheck } from '../src/lib/wordlist'
 import { paginateXhsCards } from '../src/lib/xhs'
+import {
+  buildImagePrompt,
+  cardsPlainText,
+  createCard,
+  defaultPalette,
+  planCardsFromBlocks,
+  XHS_LAYOUTS,
+  XHS_PALETTES,
+  XHS_PALETTE_KEYS,
+} from '../src/lib/xhsDesign'
+import {
+  buildKnowledgeDrafts,
+  classifyModule,
+  extractHighlights,
+  XHS_MODULE_ICONS,
+  XHS_MODULE_KEYS,
+  XHS_MODULES,
+} from '../src/lib/xhsKnowledge'
 import { fingerprintArticle } from '../src/lib/hash'
 import type { Article, AssetManifestEntry, Block, WorkbenchCard, XhsCardPlan, XhsWorkbench } from '../src/types'
 import { evaluate, checkAnchorCoverage, checkStructure, checkWordCount, isQualityGated, isOverrideValid } from '../src/lib/quality'
@@ -2283,6 +2301,225 @@ assert(
     engineSrc15.includes('async function searchToutiao') &&
     engineSrc15.includes("{ id: 'toutiao', label: '头条搜索（免密钥）'") &&
     engineTest.xhsSourceRank('https://www.nowcoder.com/discuss/1', '牛客网') === 4,
+)
+
+
+/* ---------- 16. 小红书知识卡（自动提取文章精华模块 + 米白低饱和知识卡排版） ---------- */
+const lum16 = (hex: string): number => {
+  const h = hex.replace('#', '')
+  const rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+  const lin = rgb.map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)))
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+}
+const K_BLOCKS_16: Block[] = [
+  { id: 'k1', type: 'heading', text: '① 2026 年考试时间与报名条件' },
+  { id: 'k2', type: 'list', items: ['报名时间：3 月 18 日 - 4 月 10 日，逾期不补报', '考试时间：6 月 13 日 - 14 日，机考两科连考', '报考条件：高中及以上学历即可，不限专业'] },
+  { id: 'k3', type: 'heading', text: '② 3 步备考流程照着做' },
+  { id: 'k4', type: 'list', items: ['第一步：先过一遍考试大纲，标出不熟悉的章节', '第二步：每天刷 30 道真题，错题当天整理到本子', '第三步：考前一周做两套模考，固定答题节奏'] },
+  { id: 'k5', type: 'heading', text: '③ 避坑提醒' },
+  { id: 'k6', type: 'list', items: ['别只看网课不刷题，法规科目最容易眼高手低', '报名照片要提前准备，审核不通过会错过缴费', '不要相信“保过”“内部题库”，以官方大纲为准'] },
+  { id: 'k7', type: 'heading', text: '④ 马上能做的行动清单' },
+  { id: 'k8', type: 'list', items: ['把报名截止日写进手机日历，提前 3 天提醒', '今晚先做一套真题，测一测自己的基础', '把这篇收藏起来，备考每周对照一次'] },
+]
+const K_DRAFTS_16 = buildKnowledgeDrafts({ title: '银行从业｜3 个要点一次讲清', coverTitle: '银行从业\n一次过', blocks: K_BLOCKS_16, maxCards: 8 })
+const K_CARDS_16 = planCardsFromBlocks('银行从业｜3 个要点一次讲清', '银行从业\n一次过', K_BLOCKS_16, 'knowledge')
+
+assert(
+  '知识卡（版式）：新增 knowledge 版式并置顶为默认（知识卡 · 米白底 + 白色圆角分区 + 重点词高亮）',
+  XHS_LAYOUTS[0]?.key === 'knowledge' &&
+    XHS_LAYOUTS[0]?.label === '知识卡' &&
+    XHS_LAYOUTS.some((l) => l.key === 'editorial') &&
+    XHS_LAYOUTS.some((l) => l.key === 'data') &&
+    createCard('content').layout === 'knowledge' &&
+    createCard('content').module === 'points' &&
+    createCard('content').moduleIcon === 'list' &&
+    createCard('content').moduleLabel === '核心要点',
+)
+
+assert(
+  '知识卡（配色）：5 套配色全部为米白低饱和浅色底 + 近黑大标题 + 独立深强调色（accentInk）',
+  XHS_PALETTE_KEYS.length === 5 &&
+    XHS_PALETTE_KEYS.every((k) => {
+      const p = XHS_PALETTES[k]
+      return lum16(p.paperFrom) > 0.85 && lum16(p.paperTo) > 0.78 && lum16(p.ink) < 0.08 && typeof p.accentInk === 'string' && lum16(p.accentInk) < lum16(p.accent) && p.label.includes('米白')
+    }) &&
+    defaultPalette(0) === 'crimson-cream' &&
+    XHS_PALETTES['crimson-cream'].label === '米白朱砂',
+)
+
+assert(
+  '知识卡（精华模块）：从文章自动提取封面 + 要点 / 步骤 / 避坑 / 行动清单等模块（≥5 张，封面在首）',
+  K_CARDS_16.length >= 5 &&
+    K_CARDS_16[0].kind === 'cover' &&
+    K_CARDS_16[0].module === 'cover' &&
+    K_CARDS_16[0].title.includes('\n') &&
+    K_DRAFTS_16[0].highlights.length <= 1 &&
+    ['steps', 'avoid', 'checklist'].every((m) => K_CARDS_16.some((c) => c.module === m)) &&
+    K_CARDS_16.some((c) => c.module === 'steps' && c.numbered === true),
+)
+
+assert(
+  '知识卡（模块字段完整）：每张卡都有浅色标签块 / 线性图标 / 浅色小贴士框 / 重点词高亮，且高亮词原样命中标题或正文行',
+  K_CARDS_16.every((c) => {
+    const iconOk = c.moduleIcon ? XHS_MODULE_ICONS.some((i) => i.key === c.moduleIcon) : false
+    const hlOk = (c.highlights ?? []).every((h) => c.title.includes(h) || c.lines.some((l) => l.includes(h)))
+    return (
+      Boolean(c.moduleLabel && c.moduleLabel.length <= 10) &&
+      iconOk &&
+      Boolean(c.tip && c.tip.length >= 6) &&
+      hlOk &&
+      c.lines.length >= 1 &&
+      c.lines.length <= 4 &&
+      c.lines.every((l) => Array.from(l).length <= 22) &&
+      c.layout === 'knowledge' &&
+      Boolean(c.imagePrompt && c.imagePrompt.includes('不要出现任何文字'))
+    )
+  }) &&
+    K_DRAFTS_16.some((c) => (c.highlights ?? []).length >= 1),
+)
+
+assert(
+  '知识卡（长文不丢要点）：无小标题长文按 3 条/张自动分页，条目全部保留且不超 4 行/张',
+  (() => {
+    const lines = Array.from({ length: 8 }, (_, i) => `第 ${i + 1} 条备考要点：先把官方大纲看一遍再安排计划`)
+    const ds = buildKnowledgeDrafts({ title: '银行从业备考要点', coverTitle: '银行从业\n备考要点', lines, maxCards: 8 })
+    const content = ds.filter((d) => d.kind === 'content')
+    const all = content.flatMap((d) => d.lines)
+    return content.length >= 3 && content.every((d) => d.lines.length <= 4) && all.length >= 8
+  })(),
+)
+
+assert(
+  '知识卡（模块识别）：避坑 / 步骤 / 贴士 / 清单 / 总结 / 要点六类按关键词正确归类',
+  classifyModule('避坑提醒') === 'avoid' &&
+    classifyModule('3步备考流程照着做') === 'steps' &&
+    classifyModule('实用小贴士') === 'tips' &&
+    classifyModule('行动清单') === 'checklist' &&
+    classifyModule('一页总结') === 'summary' &&
+    classifyModule('最新动态') === 'points' &&
+    XHS_MODULE_KEYS.length === 7 &&
+    XHS_MODULES.cover.icon === 'spark' &&
+    XHS_MODULES.avoid.icon === 'alert' &&
+    XHS_MODULES.steps.numbered === true,
+)
+
+assert(
+  '知识卡（重点词）：显式 **标记** 优先，否则命中行业词典与数字要点，高亮词不超过 3 个',
+  (() => {
+    const hs = extractHighlights('银行从业**报名**提醒', ['报名截止 4 月 10 日，记得缴费'])
+    return hs[0] === '报名' && hs.includes('银行从业') && hs.length <= 3
+  })(),
+)
+
+assert(
+  '知识卡（提示词）：配图提示词要求 3:4 知识卡、简约扁平线性插画、低饱和、无复杂装饰，且画面禁止出现任何文字',
+  (() => {
+    const p = buildImagePrompt({ scene: 'desk-study', palette: 'sage' in XHS_PALETTES ? ('crimson-cream' as const) : 'crimson-cream', title: '银行从业', kind: 'content', layout: 'knowledge' })
+    return (
+      p.includes('3:4') &&
+      p.includes('1080×1440') &&
+      p.includes('知识卡') &&
+      p.includes('简约扁平线性插画') &&
+      p.includes('低饱和') &&
+      p.includes('无复杂装饰') &&
+      p.includes('画面中不要出现任何文字')
+    )
+  })(),
+)
+
+assert(
+  '知识卡（导出文本）：cardsPlainText 带模块标签与小贴士，便于导出 TXT 文案包',
+  cardsPlainText(K_CARDS_16).includes('小贴士：') && cardsPlainText(K_CARDS_16).includes('· 本期干货'),
+)
+
+// 引擎侧：规则兜底同样提取精华模块 + 提示词要求
+const engineSrc16 = readSrc('server/engine.mjs')
+const ruleCards16 = engineTest.buildRuleCards({
+  title: '银行从业｜3 个要点一次讲清',
+  coverTitle: '银行从业\n一次过',
+  bodyLines: [
+    '① 最新动态',
+    '2026年银行从业考试报名时间公布',
+    '· 报名时间：3月18日-4月10日，逾期不补报',
+    '· 考试时间：6月13日-14日，机考两科连考',
+    '② 3步备考流程',
+    '· 第一步：先过一遍考试大纲，标出不熟悉的章节',
+    '· 第二步：每天刷30道真题，错题当天整理到本子',
+    '③ 避坑提醒',
+    '· 别只看网课不刷题，法规科目最容易眼高手低',
+    '· 报名照片要提前准备，审核不通过会错过缴费',
+  ],
+  layout: 'knowledge',
+})
+assert(
+  '知识卡（引擎规则兜底）：buildRuleCards 产出模块化知识卡（含 module / 标签 / 图标 / 编号 / 小贴士 / 高亮）',
+  ruleCards16.length >= 5 &&
+    ruleCards16[0].kind === 'cover' &&
+    ruleCards16.every((c: XhsCardPlan) => c.layout === 'knowledge' && Boolean(c.moduleLabel) && Boolean(c.tip) && Array.isArray(c.highlights)) &&
+    ruleCards16.some((c: XhsCardPlan) => c.module === 'steps' && c.numbered === true) &&
+    ruleCards16.some((c: XhsCardPlan) => c.module === 'avoid') &&
+    ruleCards16.every((c: XhsCardPlan) => (c.highlights ?? []).every((h: string) => c.title.includes(h) || c.lines.some((l: string) => l.includes(h)))),
+)
+assert(
+  '知识卡（引擎模块词典与前端一致）：7 类模块键、图标、关键词分类口径一致',
+  engineTest.SERVER_MODULE_KEYS.length === XHS_MODULE_KEYS.length &&
+    XHS_MODULE_KEYS.every((k) => engineTest.SERVER_MODULE_KEYS.includes(k)) &&
+    engineTest.classifyServerModule('避坑提醒') === 'avoid' &&
+    engineTest.classifyServerModule('3步备考流程') === 'steps' &&
+    engineTest.serverKnowledgeDrafts({ title: '银行从业', coverTitle: '银行从业\n一次过', lines: ['① 核心要点', '· 先看大纲'], maxCards: 8 })[0].kind === 'cover',
+)
+assert(
+  '知识卡（引擎提示词与默认值）：AI 拆解提示词要求自动提取精华模块并输出 knowledge 字段，默认版式 knowledge',
+  engineSrc16.includes('自动提取「精华模块」') &&
+    engineSrc16.includes('重点词高亮') &&
+    engineSrc16.includes('浅色小贴士框') &&
+    engineSrc16.includes('moduleLabel') &&
+    engineSrc16.includes('highlights（2-3 个重点词') &&
+    engineSrc16.includes('numbered（步骤/流程类为 true') &&
+    engineSrc16.includes("layout = 'knowledge'") &&
+    engineSrc16.includes('serverKnowledgeDrafts') &&
+    engineSrc16.includes('简约扁平线性插画') &&
+    readSrc('src/store/useAppStore.ts').includes("layout: 'knowledge'") &&
+    readSrc('src/lib/engine.ts').includes("'knowledge' | 'editorial'"),
+)
+
+// 渲染 / 导出 / 页面源码守卫
+const cardViewSrc16 = readSrc('src/components/XhsCardView.tsx')
+const exportSrc16 = readSrc('src/lib/xhsExport.ts')
+const pageSrc16 = readSrc('src/pages/XhsStudio.tsx')
+assert(
+  '知识卡（渲染层）：XhsCardView 实现知识卡排版（米白纸面、白色圆角卡片分区、浅色标签块、浅色小贴士框、黑色大标题、重点词高亮、内置线性 SVG 图标）',
+  cardViewSrc16.includes("card.layout === 'knowledge'") &&
+    cardViewSrc16.includes('白色圆角卡片分区') &&
+    cardViewSrc16.includes('浅色小贴士框') &&
+    cardViewSrc16.includes('黑色大标题 + 重点词高亮') &&
+    cardViewSrc16.includes('LineIcon') &&
+    cardViewSrc16.includes('<svg') &&
+    cardViewSrc16.includes('renderHighlighted') &&
+    cardViewSrc16.includes("background: '#FFFFFF'") &&
+    cardViewSrc16.includes('#1D2129'),
+)
+assert(
+  '知识卡（导出层）：Canvas 导出同步知识卡排版（白色分区、重点词高亮、线性图标、小贴士框、配图圆角图框）',
+  exportSrc16.includes('drawKnowledgeCard') &&
+    exportSrc16.includes('drawLineIcon') &&
+    exportSrc16.includes('drawRichLine') &&
+    exportSrc16.includes('highlightMask') &&
+    exportSrc16.includes("if (card.layout === 'knowledge')") &&
+    exportSrc16.includes('知识卡') &&
+    exportSrc16.includes('小贴士'),
+)
+assert(
+  '知识卡（页面）：/xhs 图集管理标明知识卡排版，并支持编辑精华模块 / 标签块 / 线性图标 / 编号 / 重点词 / 小贴士',
+  pageSrc16.includes('3:4 竖版知识卡') &&
+    pageSrc16.includes('米白底') &&
+    pageSrc16.includes('白色圆角卡片分区') &&
+    pageSrc16.includes('精华模块') &&
+    pageSrc16.includes('重点词高亮') &&
+    pageSrc16.includes('XHS_MODULE_ICONS') &&
+    pageSrc16.includes('numbered') &&
+    pageSrc16.includes('moduleLabel') &&
+    pageSrc16.includes("?? 'knowledge'"),
 )
 
 const failed = results.filter((r) => r.startsWith('FAIL'))

@@ -179,12 +179,18 @@ export interface GeneratedCardInput {
   layout?: XhsCardLayout
   scene?: XhsSceneKey
   palette?: XhsPaletteKey
+  module?: XhsCardPlan['module']
+  moduleLabel?: string
+  moduleIcon?: XhsCardPlan['moduleIcon']
+  numbered?: boolean
+  tip?: string
+  highlights?: string[]
   imagePrompt?: string
   imageStatus?: 'idle'
 }
 
 /** 把引擎返回的卡片计划补全 id / 默认版式 / 默认提示词 */
-function materializeCards(cards: GeneratedCardInput[], defaultLayout: XhsCardLayout = 'editorial'): XhsCardPlan[] {
+function materializeCards(cards: GeneratedCardInput[], defaultLayout: XhsCardLayout = 'knowledge'): XhsCardPlan[] {
   return cards.slice(0, 18).map((c, i) => {
     const kind: XhsCardKind = c.kind === 'cover' || c.kind === 'scene' ? c.kind : 'content'
     const scene = c.scene ?? defaultSceneFor(kind, i)
@@ -198,7 +204,13 @@ function materializeCards(cards: GeneratedCardInput[], defaultLayout: XhsCardLay
         scene,
         palette,
         layout,
-        imagePrompt: c.imagePrompt ?? buildImagePrompt({ scene, palette, title: c.title ?? '', kind }),
+        module: c.module,
+        moduleLabel: c.moduleLabel,
+        moduleIcon: c.moduleIcon,
+        numbered: c.numbered,
+        tip: c.tip,
+        highlights: c.highlights,
+        imagePrompt: c.imagePrompt ?? buildImagePrompt({ scene, palette, title: c.title ?? '', kind, layout }),
         imageStatus: 'idle',
       },
       layout,
@@ -564,7 +576,7 @@ function buildWorkbenchFromTopic(state: AppState, topicId: string): XhsWorkbench
   const articleCards = article?.xhs?.cards?.length ? article.xhs.cards : []
   const planned = articleCards.length
     ? articleCards
-    : planCardsFromBlocks(baseTitle, coverTitle, baseBlocks, article?.xhs?.layout ?? 'editorial')
+    : planCardsFromBlocks(baseTitle, coverTitle, baseBlocks, article?.xhs?.layout ?? 'knowledge')
   // 卡片不足 FR-75 ② 下限（无笔记 / 正文太短 / 历史种子只有 2~3 张）时补齐占位卡
   const cards = xhsWorkbenchService.padPlaceholderCards(planned, baseTitle)
 
@@ -791,7 +803,7 @@ export const useAppStore = create<AppState>()(
           aiLabel: state.aiLabelEnabled,
           xhs:
             platform === 'xhs'
-              ? { tags: [topic.category], coverTitle: title, layout: 'editorial', cards: [], engine: topic.engine }
+              ? { tags: [topic.category], coverTitle: title, layout: 'knowledge', cards: [], engine: topic.engine }
               : undefined,
           generation: topic.sourceUrl
             ? {
@@ -938,7 +950,7 @@ export const useAppStore = create<AppState>()(
           returnCount: 0,
           aiLabel: input?.aiLabel ?? state.aiLabelEnabled,
           aiLabelText: undefined,
-          xhs: platform === 'xhs' ? { tags: [], coverTitle: title.slice(0, 12), layout: 'editorial', cards: [], ...(input?.xhs ?? {}) } : input?.xhs,
+          xhs: platform === 'xhs' ? { tags: [], coverTitle: title.slice(0, 12), layout: 'knowledge', cards: [], ...(input?.xhs ?? {}) } : input?.xhs,
           topicId: input?.topicId,
           compliance: undefined,
           shareToken: undefined,
@@ -1097,7 +1109,7 @@ export const useAppStore = create<AppState>()(
         }
         const current = state.articles.find((a) => a.id === id)
         if (!current) return
-        const base: XhsNote = current.xhs ?? { tags: [], coverTitle: current.title, layout: 'editorial', cards: [] }
+        const base: XhsNote = current.xhs ?? { tags: [], coverTitle: current.title, layout: 'knowledge', cards: [] }
         const nextXhs: XhsNote = {
           tags: patch.tags ?? base.tags,
           coverTitle: patch.coverTitle ?? base.coverTitle,
@@ -1205,7 +1217,7 @@ export const useAppStore = create<AppState>()(
             patch.title = latest.platform === 'xhs' ? Array.from(gen.title).slice(0, 20).join('') : gen.title.slice(0, 64)
           }
           if (latest.platform === 'xhs' && gen.xhs) {
-            const layout: XhsCardLayout = (gen.xhs.layout as XhsCardLayout) || 'editorial'
+            const layout: XhsCardLayout = (gen.xhs.layout as XhsCardLayout) || 'knowledge'
             patch.xhs = {
               tags: gen.xhs.tags.slice(0, 10).map((t) => t.replace(/^#/, '')),
               coverTitle: gen.xhs.coverTitle || patch.title || latest.title,
@@ -1279,13 +1291,13 @@ export const useAppStore = create<AppState>()(
             lines,
             facts: article.facts.map((f) => ({ claim: f.claim, sourceName: f.sourceName, sourceUrl: f.sourceUrl })),
             links: article.generation?.sources,
-            layout: article.xhs?.layout ?? 'editorial',
+            layout: article.xhs?.layout ?? 'knowledge',
           })
           const cur = get()
           const latest = cur.articles.find((a) => a.id === articleId)
           if (!latest) return false
           const note = res.note
-          const layout = (latest.xhs?.layout ?? 'editorial') as XhsCardLayout
+          const layout = (latest.xhs?.layout ?? 'knowledge') as XhsCardLayout
           const patch: ArticleMutationPatch = {
             title: Array.from(note.title).slice(0, 20).join(''),
             blocks: linesToBlocks(note.body.split('\n')),
@@ -1331,7 +1343,7 @@ export const useAppStore = create<AppState>()(
         }
         const article = state.articles.find((a) => a.id === articleId)
         if (!article) return
-        const layout = article.xhs?.layout ?? 'editorial'
+        const layout = article.xhs?.layout ?? 'knowledge'
         const cards = planCardsFromBlocks(article.title, article.xhs?.coverTitle ?? article.title, article.blocks, layout)
         get().updateXhs(articleId, { cards, layout })
         state.notify(`已按正文重建 ${cards.length} 张图集卡片`, 'success')
@@ -1353,7 +1365,7 @@ export const useAppStore = create<AppState>()(
             patch.imagePrompt === undefined &&
             (patch.scene !== undefined || patch.palette !== undefined || (patch.title !== undefined && patch.title !== card.title))
           ) {
-            merged.imagePrompt = buildImagePrompt({ scene: merged.scene, palette: merged.palette, title: merged.title, kind: merged.kind })
+            merged.imagePrompt = buildImagePrompt({ scene: merged.scene, palette: merged.palette, title: merged.title, kind: merged.kind, layout: merged.layout })
           }
           return merged
         })
@@ -1373,7 +1385,7 @@ export const useAppStore = create<AppState>()(
           state.notify('图集已达上限 18 张，请先删除不用的卡片', 'error')
           return null
         }
-        const layout = article.xhs?.layout ?? 'editorial'
+        const layout = article.xhs?.layout ?? 'knowledge'
         const card = createCard(
           kind,
           {

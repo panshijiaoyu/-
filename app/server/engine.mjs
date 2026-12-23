@@ -1615,7 +1615,7 @@ function buildRuleXhsArticle(topic, sources) {
     '信息以官方公告为准，本文只做信息整理，不承诺任何结果。',
   ].join('\n')
   const tags = Array.from(new Set([topicKw, cat.key, '银行人', '职业成长', '考证'].filter(Boolean))).slice(0, 10)
-  const cards = buildRuleCards({ title, coverTitle: fitXhsTitle(title), bodyLines: body.split('\n').filter((l) => l.trim()), layout: 'editorial' })
+  const cards = buildRuleCards({ title, coverTitle: fitXhsTitle(title), bodyLines: body.split('\n').filter((l) => l.trim()), layout: 'knowledge' })
   return {
     title,
     blocks: bodyToBlocks(body),
@@ -1642,7 +1642,8 @@ function bodyToBlocks(body) {
  * 图集卡片规划（规则版）+ 卡片提示词
  * ------------------------------------------------------------------ */
 const SERVER_SCENES = DESIGN_SCENES
-const SERVER_PALETTES = ['navy-gold', 'ink-teal', 'crimson-cream', 'violet-mist', 'forest-sand']
+/** 5 套米白低饱和配色（顺序与前端 defaultPalette 轮换无关，仅做引擎侧卡片配色轮换） */
+const SERVER_PALETTES = ['crimson-cream', 'navy-gold', 'ink-teal', 'forest-sand', 'violet-mist']
 const SCENE_PROMPTS = {
   'city-finance': '黄昏时分的现代金融街天际线，玻璃幕墙写字楼群，远处一条柔和上升的光带曲线，少量窗灯亮起',
   'desk-study': '整洁的学习书桌，暖光台灯、摊开的教材、便签与笔、一杯咖啡，窗外夜色，安静专注的氛围',
@@ -1651,23 +1652,317 @@ const SCENE_PROMPTS = {
   'data-chart': '商务信息图风格的立体柱状图与折线图，几枚硬币与放大镜点缀，蓝金配色，干净背景',
   'bank-hall': '现代银行网点大厅，简洁的立柱与暖色灯光，柜台窗口，一角有盾牌造型的品牌装置，专业可信',
 }
-const PALETTE_LABEL = { 'navy-gold': '藏蓝鎏金 #12233D/#D8AE6A', 'ink-teal': '墨青薄荷 #0D2A2B/#6FD3B8', 'crimson-cream': '朱砂米白 #FBF4E9/#C0392B', 'violet-mist': '暮紫薄雾 #241B45/#F0B86E', 'forest-sand': '松绿沙金 #1B2A21/#E2C275' }
+const PALETTE_LABEL = {
+  'navy-gold': '米白鎏金 #FCFAF5/#9A7845',
+  'ink-teal': '米白青岚 #F9FBF9/#4F857B',
+  'crimson-cream': '米白朱砂 #FDFAF5/#B4574A',
+  'violet-mist': '米白暮紫 #FAF9FC/#7D6DA0',
+  'forest-sand': '米白松绿 #F9FBF7/#6A8A6A',
+}
+
+/* ------------------------------------------------------------------ *
+ * 小红书知识卡 · 文章精华模块提取（规则版，与前端 lib/xhsKnowledge.ts 同口径）
+ * ------------------------------------------------------------------ */
+const SERVER_MODULES = {
+  cover: { label: '本期干货', icon: 'spark', numbered: false },
+  points: { label: '核心要点', icon: 'list', numbered: false },
+  steps: { label: '实操步骤', icon: 'steps', numbered: true },
+  tips: { label: '实用贴士', icon: 'tip', numbered: false },
+  avoid: { label: '避坑提醒', icon: 'alert', numbered: false },
+  checklist: { label: '行动清单', icon: 'check', numbered: false },
+  summary: { label: '一页总结', icon: 'book', numbered: false },
+}
+const SERVER_MODULE_KEYS = Object.keys(SERVER_MODULES)
+const SERVER_ICONS = ['spark', 'list', 'steps', 'tip', 'alert', 'check', 'book']
+const SERVER_MODULE_RULES = [
+  { key: 'avoid', re: /避坑|避雷|误区|雷区|踩坑|别踩|风险|警示|慎入|劝退|千万别|不要踩|别被/ },
+  { key: 'steps', re: /步骤|流程|怎么做|如何|操作|方法|攻略|路径|上手|执行|照着做|三步|四步|两步|第[一二三]步/ },
+  { key: 'tips', re: /贴士|技巧|妙招|建议|经验|心得|注意|提醒|忠告|窍门|记得/ },
+  { key: 'checklist', re: /清单|行动|马上|立刻|打卡|待办|计划|时间表|倒排|准备|安排|先做/ },
+  { key: 'summary', re: /总结|回顾|一页|划重点|结论|核心|要点|重点|精华|全览/ },
+]
+const SERVER_HIGHLIGHT_DICT = [
+  '银行从业', '基金从业', '证券从业', '初级会计', '中级经济师', '经济师', '继续教育', '无领导小组', '结构化面试',
+  'AFP', 'CFP', 'FRM', 'CPA', '法考', '考研', '考公', '秋招', '春招', '校招', '社招', '网申', '笔试', '面试', '群面', '简历', 'offer', 'Offer',
+  '柜员', '客户经理', '大堂经理', '理财经理', '管培生', '晋升', '转岗', '跳槽', '编制', '学历', '本科', '大专',
+  '报名', '缴费', '准考证', '考试', '备考', '复习', '刷题', '真题', '模考', '大纲', '教材', '科目', '成绩', '合格', '证书', '资格', '年检',
+  '利率', '存款', '贷款', '理财', '基金', '保险', '信用卡', '房贷', '绩效', '合规', '反洗钱', '风控',
+  '时间', '条件', '流程', '步骤', '要点', '技巧', '误区', '清单', '计划', '打卡', '资料', '重点',
+]
+const SERVER_HEADING_PREFIX = /^[\s#]*(?:[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]|[一二三四五六七八九十]+[、.．]|第[一二三四五六七八九十\d]+[部分章节篇][、.．:：]?|【[^】]{1,16}】)\s*/
+const SERVER_BULLET_PREFIX = /^\s*(?:[·•●▪◦]\s*|[-*–—]\s+|\d{1,2}\s*[.、)）](?!\d)\s*|[（(]\s*\d{1,2}\s*[)）]\s*)/
+
+function stripMarks(text) {
+  return String(text ?? '').replace(/\*\*([^*]{1,12})\*\*/g, '$1')
+}
+function serverIsHeading(raw) {
+  const t = String(raw ?? '').trim()
+  if (!t) return false
+  if (/^#{1,6}\s+/.test(t)) return true
+  if (/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]/.test(t)) return true
+  if (/^[一二三四五六七八九十]+[、.．]/.test(t) && t.length <= 24) return true
+  if (/^【[^】]{1,16}】/.test(t) && t.length <= 26) return true
+  if (/^第[一二三四五六七八九十\d]+[部分章节篇]/.test(t) && t.length <= 24) return true
+  return false
+}
+function serverTidySpaces(text) {
+  return String(text ?? '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([\u4e00-\u9fa5])\s*/g, '$1')
+    .replace(/\s*([，。；：！？、（）])\s*/g, '$1')
+    .replace(/\s*([-–—~～])\s*/g, '$1')
+    .trim()
+}
+function serverCleanItem(raw) {
+  return serverTidySpaces(stripMarks(raw).replace(SERVER_BULLET_PREFIX, ''))
+}
+function serverStripHeading(raw) {
+  return serverTidySpaces(
+    stripMarks(raw)
+      .replace(/^#{1,6}\s+/, '')
+      .replace(/^【([^】]{1,16})】.*$/, '$1')
+      .replace(SERVER_HEADING_PREFIX, '')
+      .replace(/[：:]\s*$/, ''),
+  )
+}
+function classifyServerModule(text) {
+  const s = String(text ?? '')
+  for (const r of SERVER_MODULE_RULES) if (r.re.test(s)) return r.key
+  return 'points'
+}
+function serverSplitItems(text, max = 22) {
+  const clean = serverCleanItem(text)
+  if (!clean) return []
+  if (clean.length <= max) return [clean]
+  const out = []
+  let buf = ''
+  const flush = () => {
+    if (buf.trim()) out.push(truncate(buf.trim(), max))
+    buf = ''
+  }
+  const sentences = clean.match(/[^。；！？!?;]+[。；！？!?;]?/g) || [clean]
+  sentences.forEach((raw) => {
+    const sen = raw.trim()
+    if (!sen) return
+    if (sen.length > max) {
+      flush()
+      ;(sen.match(/[^，,、]+[，,、]?/g) || [sen]).forEach((p) => {
+        if (Array.from(p).length > max) {
+          let cur = ''
+          Array.from(p).forEach((ch) => {
+            if (Array.from(cur + ch).length > max) {
+              if (cur.trim()) out.push(cur.trim())
+              cur = ch
+            } else cur += ch
+          })
+          if (cur.trim()) out.push(cur.trim())
+        } else {
+          if (Array.from(buf + p).length > max) flush()
+          buf += p
+        }
+      })
+      flush()
+      return
+    }
+    if (Array.from(buf + sen).length > max) flush()
+    buf += sen
+  })
+  flush()
+  return out.filter(Boolean).map((x) => truncate(x, max))
+}
+function serverSectionsFromLines(lines) {
+  const sections = []
+  let cur = { heading: '', items: [] }
+  const push = () => {
+    if (cur.heading || cur.items.length) sections.push(cur)
+    cur = { heading: '', items: [] }
+  }
+  const add = (raw) => {
+    const t = String(raw ?? '').trim()
+    if (!t) return
+    if (serverIsHeading(t)) {
+      push()
+      cur.heading = serverStripHeading(t)
+      return
+    }
+    if (SERVER_BULLET_PREFIX.test(t)) {
+      const it = serverCleanItem(t)
+      if (it) cur.items.push(it)
+      return
+    }
+    if (t.length <= 14 && !/[，。；！？,.!?;：:]/.test(t) && cur.items.length > 0) {
+      push()
+      cur.heading = serverStripHeading(t)
+      return
+    }
+    serverSplitItems(t, 22).forEach((it) => cur.items.push(it))
+  }
+  ;(Array.isArray(lines) ? lines : []).forEach(add)
+  push()
+  return sections.filter((x) => x.heading || x.items.length)
+}
+function extractServerHighlights(title, lines = [], max = 3) {
+  const out = []
+  const add = (raw) => {
+    const w = stripMarks(raw).trim()
+    if (!w || w.length < 2 || w.length > 10 || out.length >= max) return
+    if (out.some((x) => x.includes(w) || w.includes(x))) return
+    out.push(w)
+  }
+  const texts = [String(title ?? ''), ...(lines ?? []).map((l) => String(l ?? ''))]
+  texts.forEach((t) => {
+    ;(t.match(/\*\*([^*]{1,10})\*\*/g) || []).forEach((m) => add(m.replace(/\*\*/g, '')))
+  })
+  const scan = (text) => {
+    SERVER_HIGHLIGHT_DICT.forEach((w) => {
+      if (text.includes(w)) add(w)
+    })
+    const re = /(\d+\s*(?:个|步|条|件|项|天|周|个月|月|年|小时))|([A-Za-z]{2,6})/g
+    let m
+    while ((m = re.exec(text))) add((m[1] ?? m[2]).replace(/\s+/g, ''))
+  }
+  scan(texts[0])
+  texts.slice(1).forEach(scan)
+  return out.slice(0, max)
+}
+const SERVER_DEFAULT_TIPS = {
+  cover: '全文拆成多个知识模块，建议先收藏再慢慢看',
+  points: '先记关键词，具体条件回官方原文核对',
+  steps: '按顺序做，完成一步再推进下一步',
+  tips: '挑 1-2 条今天就能用上的先试起来',
+  avoid: '不确定的信息先查官方公告再决定',
+  checklist: '把要做的事写进日历，按周倒排更稳',
+  summary: '截图存下来，转给同样在准备的人',
+}
+function serverCardTitle(module, count, topicKw) {
+  if (module === 'steps') return count >= 2 ? `${count}步照着做` : '按步骤来更稳'
+  if (module === 'tips') return `${count}个实用小贴士`
+  if (module === 'avoid') return `${count}个坑先避开`
+  if (module === 'checklist') return `马上能做的${count}件事`
+  if (module === 'summary') return `一页看懂${topicKw}`
+  return `${topicKw}的${count}个要点`
+}
+function serverPickTip(items, module, moduleCount) {
+  const hit = items.find((it) => /^(?:小?贴士|tips?|提醒|注意|建议|记得|务必|划重点|收藏)|以官方|为准|不承诺|先看官方/i.test(it))
+  if (hit) {
+    const cleaned = serverCleanItem(hit).replace(/^(?:小?贴士|tips?|提醒|注意|建议)[：:、\s]*/i, '')
+    if (cleaned.length >= 6) return truncate(cleaned, 36)
+  }
+  if (module === 'cover') return `全文拆成 ${moduleCount} 个知识模块，建议先收藏再慢慢看`
+  return SERVER_DEFAULT_TIPS[module] ?? SERVER_DEFAULT_TIPS.points
+}
+/** 自动提取文章精华模块 → 知识卡草稿（封面 + 模块内容卡 + 收尾卡） */
+function serverKnowledgeDrafts({ title, coverTitle, lines = [], maxCards = 7 }) {
+  const t = serverTidySpaces(stripMarks(String(title ?? ''))) || '银行人考证与职业成长'
+  const coverLinesRaw = String(coverTitle ?? '')
+    .split('\n')
+    .map((l) => serverTidySpaces(stripMarks(l)))
+    .filter(Boolean)
+  const cover = (coverLinesRaw.length ? coverLinesRaw : [t])
+    .map((l) => truncate(l, 12))
+    .slice(0, 2)
+    .join('\n')
+  const sections = serverSectionsFromLines(lines)
+  const max = Math.max(4, Math.min(8, maxCards))
+  let topicKw = ''
+  for (const w of SERVER_HIGHLIGHT_DICT) {
+    if (t.includes(w)) {
+      topicKw = w
+      break
+    }
+  }
+  if (!topicKw) {
+    const first = t.split(/[｜|：:，,。！!？?\s]/).map((x) => x.trim()).find((x) => x.length >= 2)
+    topicKw = truncate(first || '银行人', 4)
+  }
+  const mods = []
+  sections.forEach((sec) => {
+    const heading = serverStripHeading(sec.heading)
+    const items = sec.items.map(serverCleanItem).filter(Boolean)
+    if (!heading && !items.length) return
+    const module = heading ? classifyServerModule(heading) : classifyServerModule(items.slice(0, 3).join(' '))
+    mods.push({ heading, module, items })
+  })
+  const moduleCount = Math.max(mods.length, 1)
+  const firstItem = (mods.find((m) => m.items.length) || { items: [] }).items[0] || ''
+  const coverLines = []
+  if (firstItem) coverLines.push(truncate(firstItem, 22))
+  coverLines.push(`共${moduleCount}个知识模块 · 建议收藏`)
+  const drafts = [
+    {
+      kind: 'cover',
+      module: 'cover',
+      moduleLabel: SERVER_MODULES.cover.label,
+      moduleIcon: SERVER_MODULES.cover.icon,
+      numbered: false,
+      title: cover,
+      lines: coverLines.slice(0, 2),
+      tip: `全文拆成 ${moduleCount} 个知识模块，建议先收藏再慢慢看`,
+      highlights: extractServerHighlights(cover, coverLines, 1),
+    },
+  ]
+  const chunkSize = mods.length <= 1 ? 3 : 4
+  mods.forEach((m) => {
+    const meta = SERVER_MODULES[m.module] || SERVER_MODULES.points
+    const pool = m.items.length ? m.items : [m.heading || meta.label]
+    const chunks = []
+    for (let start = 0; start < pool.length; start += chunkSize) chunks.push(pool.slice(start, start + chunkSize))
+    chunks.forEach((chunk, ci) => {
+      let items = chunk.slice(0, 4).map((it) => truncate(it, 22))
+      if (!items.length) items = [truncate(m.heading || meta.label, 22)]
+      const count = Math.max(1, chunk.length)
+      const headingShort = ci === 0 && m.heading && m.heading.length <= 10
+      const moduleLabel = headingShort ? m.heading : meta.label
+      const useHeading = ci === 0 && m.heading && !headingShort && m.heading.length <= 16 && m.module !== 'steps'
+      const baseTitle = useHeading ? m.heading : serverCardTitle(m.module, count, topicKw)
+      const cardTitle = truncate(ci === 0 ? baseTitle : `补充要点 ${ci + 1}`, 14)
+      drafts.push({
+        kind: 'content',
+        module: m.module,
+        moduleLabel,
+        moduleIcon: meta.icon,
+        numbered: meta.numbered && items.length >= 2,
+        title: cardTitle,
+        lines: items,
+        tip: serverPickTip(chunk, m.module, moduleCount),
+        highlights: extractServerHighlights(cardTitle, items, 3),
+      })
+    })
+  })
+  if (drafts.length < Math.min(max, 5)) {
+    const closingLines = ['先把官方原文看一遍，再排自己的时间表', '不承诺结果，只做靠谱的信息整理']
+    drafts.push({
+      kind: 'scene',
+      module: 'summary',
+      moduleLabel: SERVER_MODULES.summary.label,
+      moduleIcon: SERVER_MODULES.summary.icon,
+      numbered: false,
+      title: '收藏这张，按节奏来',
+      lines: closingLines,
+      tip: '有新的官方通知，以最新公告为准',
+      highlights: extractServerHighlights('收藏这张，按节奏来', closingLines, 2),
+    })
+  }
+  return drafts.slice(0, max)
+}
 
 function serverPrompt({ scene, palette, title, kind }) {
   return [
-    '场景化科普竖版配图，3:4 竖构图，1080×1440 比例，为银行从业者知识科普内容创作。',
+    '场景化知识卡片竖版配图，3:4 竖构图，1080×1440 比例，为银行人考证与职业成长干货内容创作。',
     `主题：${title || '银行人考证与职业成长'}。`,
     `场景：${SCENE_PROMPTS[scene] ?? SCENE_PROMPTS['city-finance']}。`,
-    `配色：${PALETTE_LABEL[palette] ?? PALETTE_LABEL['navy-gold']}。`,
-    `构图要求：${kind === 'cover' ? '作为图集封面主视觉，主体居中偏上，画面有呼吸感' : '作为知识卡片的背景主视觉，画面重心偏上或偏侧，下方预留大面积干净区域'}；现代商务插画质感，柔和体积光，层次分明，专业、可信、有设计感，适合小红书知识类图集。`,
-    '重要：画面中不要出现任何文字、字母、数字、水印或 logo；下方区域保持干净、低对比度，留给后期排版叠加标题。',
+    `配色：${PALETTE_LABEL[palette] ?? PALETTE_LABEL['crimson-cream']}。`,
+    `构图要求：${kind === 'cover' ? '作为知识卡封面主视觉，主体居中偏上，四周留白充足' : '作为知识卡配图主视觉，主体居中偏上，画面下方与四周保持干净留白'}；简约扁平线性插画，低饱和柔和配色，干净清爽，大面积留白，无复杂装饰，课程干货笔记风。`,
+    '重要：画面中不要出现任何文字、字母、数字、水印或 logo；不画复杂装饰；留给后期排版叠加黑色大标题、重点词高亮与知识模块。',
   ].join('\n')
 }
 
-function serverCard(kind, index, title, lines, scene, layout = 'editorial') {
+function serverCard(kind, index, title, lines, scene, layout = 'knowledge', extra = {}) {
   const s = scene ?? (kind === 'cover' ? 'city-finance' : SERVER_SCENES[1 + (index % 5)])
   const palette = SERVER_PALETTES[index % SERVER_PALETTES.length]
-  return {
+  const moduleKey = extra.module ?? (layout === 'knowledge' ? (kind === 'cover' ? 'cover' : 'points') : undefined)
+  const meta = moduleKey ? SERVER_MODULES[moduleKey] ?? SERVER_MODULES.points : null
+  const card = {
     kind,
     title,
     lines: lines.filter(Boolean),
@@ -1677,41 +1972,30 @@ function serverCard(kind, index, title, lines, scene, layout = 'editorial') {
     imagePrompt: serverPrompt({ scene: s, palette, title, kind }),
     imageStatus: 'idle',
   }
+  if (moduleKey && meta) {
+    card.module = moduleKey
+    card.moduleLabel = extra.moduleLabel ?? meta.label
+    card.moduleIcon = SERVER_ICONS.includes(extra.moduleIcon) ? extra.moduleIcon : meta.icon
+    card.numbered = extra.numbered ?? meta.numbered
+    card.tip = extra.tip
+    card.highlights = Array.isArray(extra.highlights) ? extra.highlights.slice(0, 4) : []
+  }
+  return card
 }
 
-function buildRuleCards({ title, coverTitle, bodyLines, layout = 'editorial' }) {
-  const cards = []
-  const coverLines = bodyLines.filter((l) => l.trim()).slice(0, 2).map((l) => truncate(l, 46))
-  cards.push(serverCard('cover', 0, coverTitle || title, coverLines.slice(0, 1), 'city-finance', layout === 'notebook' ? 'magazine' : layout))
-  // 正文行按 3 行一组切分为内容卡，段落小标题（①②③…）单独成标题
-  const content = bodyLines.filter((l) => l.trim() && !/^[①②③④⑤⑥⑦⑧⑨⑩]\s*$/.test(l.trim()))
-  let buffer = []
-  let heading = ''
-  const flush = () => {
-    if (buffer.length === 0 && !heading) return
-    const lines = buffer.slice(0, 4)
-    const t = heading || truncate(lines[0] ?? `要点 ${cards.length}`, 14)
-    const rest = heading ? lines : lines.slice(1)
-    cards.push(serverCard('content', cards.length, t, rest.length ? rest : lines, undefined, layout))
-    buffer = []
-    heading = ''
-  }
-  content.forEach((raw) => {
-    const line = raw.trim()
-    if (/^[①②③④⑤⑥⑦⑧⑨⑩]/.test(line)) {
-      flush()
-      heading = line.replace(/^[①②③④⑤⑥⑦⑧⑨⑩]\s*/, '').slice(0, 14)
-      return
-    }
-    buffer.push(truncate(line.replace(/^[·•]\s*/, ''), 24))
-    if (buffer.length >= 3) flush()
-  })
-  flush()
-  // 收尾场景卡
-  if (cards.length < 6) {
-    cards.push(serverCard('scene', cards.length, '收藏这张，按节奏来', ['先把官方原文看一遍，再排自己的时间表', '不承诺结果，只做靠谱的信息整理'], 'growth-stairs', layout === 'notebook' ? 'notebook' : layout))
-  }
-  return cards.slice(0, 8)
+/** 按正文自动提取精华模块重建知识卡（规则版，未接大模型 / 大模型失败时兜底） */
+function buildRuleCards({ title, coverTitle, bodyLines, layout = 'knowledge' }) {
+  const drafts = serverKnowledgeDrafts({ title, coverTitle, lines: bodyLines, maxCards: 8 })
+  return drafts.map((d, i) =>
+    serverCard(d.kind, i, d.title, d.lines, undefined, layout, {
+      module: d.module,
+      moduleLabel: d.moduleLabel,
+      moduleIcon: d.moduleIcon,
+      numbered: d.numbered,
+      tip: d.tip,
+      highlights: d.highlights,
+    }),
+  )
 }
 
 /* ------------------------------------------------------------------ *
@@ -1726,7 +2010,7 @@ function deriveXhsTitle(title, keywords) {
   return fitXhsTitle(`${kw}｜银行人必看`)
 }
 
-async function generateXhsNote({ title, lines = [], facts = [], links = [], layout = 'editorial' }) {
+async function generateXhsNote({ title, lines = [], facts = [], links = [], layout = 'knowledge' }) {
   const started = Date.now()
   const joined = `${title}\n${lines.join('\n')}`
   const kws = extractKeywords(joined)
@@ -1772,16 +2056,18 @@ async function generateXhsNote({ title, lines = [], facts = [], links = [], layo
   try {
     const sys = [
       '你是小红书知识类账号「银行人考证与职业成长」的图文编辑，读者是校招大学生与在职银行人。',
-      '把给定文章改写成一篇小红书图文笔记，只输出 JSON。',
+      '任务：从给定文章中自动提取「精华模块」，改写成一组 3:4 竖版小红书知识卡（米白底、白色圆角卡片分区、浅色标签块、浅色小贴士框、黑色大标题、重点词高亮、简约线性扁平图标、模块化排版）与配套笔记文案，只输出 JSON。',
       '硬性要求：',
       '1) title 不超过 20 个字（必须逐字计数），口语化、具体、有收藏价值，不用「最」「第一」「绝对」等极限词；',
       '2) body 为纯文本，不超过 900 字，用 ①②③ 分段、短句分行，可少量使用 emoji，不要写任何链接、微信、领取资料、课程推销；',
       '3) tags 为 6-10 个话题词，不带 #，贴合银行人考证/校招/职场；',
-      '4) cards 为 5-6 张图集卡片：第 1 张 kind=cover，其余为 content 或 scene；每张 title ≤ 13 字，lines 为 2-4 行、每行 ≤ 22 字；',
-      `5) 每张卡片从这些场景中选一个 scene：${SERVER_SCENES.join(' / ')}；`,
-      '6) 卡片文字必须是笔记的核心信息（不是废话），且与 body 不矛盾；',
-      '7) 只做知识科普与信息整理，不做收益承诺、不卖课、不导流、不使用「保过/包过/保本/稳赚/高收益/免费领取/加微信/扫码」等词。',
-      '输出 JSON 格式：{"title":"","coverTitle":"封面大字，可含\\n换行，每行≤10字","body":"","tags":[""],"cards":[{"kind":"cover|content|scene","title":"","lines":[""],"scene":"city-finance"}]}',
+      '4) cards 为 5-7 张图集知识卡：第 1 张 kind=cover、module=cover；其余为 content，每张对应一个精华模块（收尾可用 1 张 scene、module=summary）；',
+      `5) 每张内容卡的 module 从这些模块中选最贴合原文的：${SERVER_MODULE_KEYS.join(' / ')}（points 核心要点 / steps 实操步骤 / tips 实用贴士 / avoid 避坑提醒 / checklist 行动清单 / summary 一页总结）；`,
+      '6) 每张卡片给出：title（黑色大标题，≤13 字，具体有信息点）、lines（2-4 行，每行 ≤22 字，直接提炼原文干货，不写空话套话）、moduleLabel（≤10 字浅色标签块文案，优先用原文小标题）、numbered（步骤/流程类为 true，其余 false）、highlights（2-3 个重点词，必须是 title 或 lines 中原样出现的词，每词 2-8 字）、tip（≤36 字浅色小贴士框：行动建议、提醒或收藏引导）；',
+      `7) 每张卡片的 scene 从这些场景中选一个：${SERVER_SCENES.join(' / ')}；`,
+      '8) 卡片文字必须提炼原文的核心信息（要点/步骤/避坑/清单/总结），不编造原文没有的数据或承诺，且与 body 不矛盾；',
+      '9) 只做知识科普与信息整理，不做收益承诺、不卖课、不导流、不使用「保过/包过/保本/稳赚/高收益/免费领取/加微信/扫码」等词。',
+      '输出 JSON 格式：{"title":"","coverTitle":"封面大字，可含\\n换行，每行≤10字","body":"","tags":[""],"cards":[{"kind":"cover|content|scene","module":"cover|points|steps|tips|avoid|checklist|summary","moduleLabel":"","title":"","lines":[""],"numbered":false,"highlights":[""],"tip":"","scene":"city-finance"}]}',
     ].join('\n')
     const usr = [
       `原文标题：${title}`,
@@ -1798,13 +2084,30 @@ async function generateXhsNote({ title, lines = [], facts = [], links = [], layo
     const tagsOut = Array.from(new Set((Array.isArray(out?.tags) ? out.tags : []).map((t) => cleanText(t).replace(/^#/, '')).filter((t) => t && t.length <= 12))).slice(0, 10)
     const rawCards = Array.isArray(out?.cards) ? out.cards : []
     const cards = []
-    rawCards.slice(0, 6).forEach((c, i) => {
+    rawCards.slice(0, 8).forEach((c, i) => {
       const kind = c?.kind === 'cover' || c?.kind === 'scene' || c?.kind === 'content' ? c.kind : i === 0 ? 'cover' : 'content'
       const ct = truncate(cleanText(c?.title ?? ''), 16)
-      const cl = (Array.isArray(c?.lines) ? c.lines : []).map((l) => truncate(cleanText(l), 26)).filter(Boolean).slice(0, 4)
+      const cl = (Array.isArray(c?.lines) ? c.lines : []).map((l) => truncate(cleanText(l), 24)).filter(Boolean).slice(0, 4)
       if (!ct) return
       const scene = SERVER_SCENES.includes(c?.scene) ? c.scene : undefined
-      cards.push(serverCard(kind, i, ct, cl, scene, layout))
+      const moduleRaw = String(c?.module ?? '').trim()
+      const moduleKey = SERVER_MODULE_KEYS.includes(moduleRaw) ? moduleRaw : kind === 'cover' ? 'cover' : 'points'
+      const meta = SERVER_MODULES[moduleKey] ?? SERVER_MODULES.points
+      const labelRaw = truncate(cleanText(c?.moduleLabel ?? '').replace(/^#/, ''), 10)
+      const tipRaw = truncate(cleanText(c?.tip ?? ''), 36)
+      const hsRaw = (Array.isArray(c?.highlights) ? c.highlights : [])
+        .map((h) => truncate(cleanText(h).replace(/\*\*/g, ''), 8))
+        .filter((h) => h && h.length >= 2 && (ct.includes(h) || cl.some((l) => l.includes(h))))
+      cards.push(
+        serverCard(kind, i, ct, cl, scene, layout, {
+          module: moduleKey,
+          moduleLabel: labelRaw || (moduleKey === 'cover' ? '本期干货' : meta.label),
+          moduleIcon: meta.icon,
+          numbered: typeof c?.numbered === 'boolean' ? c.numbered : meta.numbered,
+          tip: tipRaw || undefined,
+          highlights: hsRaw.slice(0, 4),
+        }),
+      )
     })
     if (cards.length < 3) throw new Error('大模型返回的图集卡片不足')
     if (cards[0].kind !== 'cover') cards.unshift(serverCard('cover', 0, fitCover(title, titleOut), bodyOut.split('\n').filter(Boolean).slice(0, 1), 'city-finance', layout))
@@ -2099,7 +2402,7 @@ async function draftWechatArticle({ topic, src, ask = askWechatModel }) {
   return { title, blocks, facts, warning }
 }
 
-async function generateArticle({ topic, platform = 'wechat', sources, query, layout = 'editorial' }) {
+async function generateArticle({ topic, platform = 'wechat', sources, query, layout = 'knowledge' }) {
   const started = Date.now()
   const plat = platform === 'xhs' ? 'xhs' : 'wechat'
   const t = topic && typeof topic === 'object' ? topic : { title: String(topic ?? '银行人考证与职业成长') }
@@ -2467,6 +2770,11 @@ export const __test__ = {
   draftWechatArticle,
   buildRuleXhsArticle,
   buildRuleCards,
+  serverKnowledgeDrafts,
+  SERVER_MODULES,
+  SERVER_MODULE_KEYS,
+  classifyServerModule,
+  extractServerHighlights,
   buildRuleTopic,
   bodyToBlocks,
   cleanText,

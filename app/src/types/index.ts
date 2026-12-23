@@ -98,9 +98,13 @@ export interface GenerationMeta {
 }
 
 export type XhsCardKind = 'cover' | 'content' | 'scene'
-export type XhsCardLayout = 'editorial' | 'magazine' | 'minimal' | 'notebook' | 'data'
+export type XhsCardLayout = 'knowledge' | 'editorial' | 'magazine' | 'minimal' | 'notebook' | 'data'
 export type XhsSceneKey = 'bank-hall' | 'desk-study' | 'exam-room' | 'growth-stairs' | 'data-chart' | 'city-finance'
 export type XhsPaletteKey = 'navy-gold' | 'ink-teal' | 'crimson-cream' | 'violet-mist' | 'forest-sand'
+/** 知识卡精华模块（自动从文章提取：封面 / 核心要点 / 实操步骤 / 实用贴士 / 避坑提醒 / 行动清单 / 一页总结） */
+export type XhsModuleKey = 'cover' | 'points' | 'steps' | 'tips' | 'avoid' | 'checklist' | 'summary'
+/** 知识卡简约线性扁平图标（内置 SVG 线性图标，不依赖 emoji） */
+export type XhsModuleIcon = 'spark' | 'list' | 'steps' | 'tip' | 'alert' | 'check' | 'book'
 export type ImageStatus = 'idle' | 'generating' | 'ready' | 'failed'
 
 /**
@@ -118,6 +122,18 @@ export interface XhsCardPlan {
   /** 场景化配图场景 */
   scene: XhsSceneKey
   palette: XhsPaletteKey
+  /** 知识卡（layout='knowledge'）：精华模块标识（封面 / 核心要点 / 实操步骤 / 实用贴士 / 避坑提醒 / 行动清单 / 一页总结） */
+  module?: XhsModuleKey
+  /** 知识卡：浅色标签块文案（默认取模块名，可改成文章小标题） */
+  moduleLabel?: string
+  /** 知识卡：简约线性扁平图标 */
+  moduleIcon?: XhsModuleIcon
+  /** 知识卡：正文行按步骤/流程编号展示 */
+  numbered?: boolean
+  /** 知识卡：浅色小贴士框文案 */
+  tip?: string
+  /** 知识卡：重点词（在标题与正文行中命中时高亮） */
+  highlights?: string[]
   /** 生图提示词（可编辑后重新生成） */
   imagePrompt: string
   imageUrl?: string

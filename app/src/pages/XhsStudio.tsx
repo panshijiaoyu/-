@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import { canWrite, useAppStore } from '../store/useAppStore'
-import type { Topic, XhsCardKind, XhsCardLayout, XhsCardPlan, XhsPaletteKey, XhsSceneKey } from '../types'
+import type { Topic, XhsCardKind, XhsCardLayout, XhsCardPlan, XhsModuleIcon, XhsModuleKey, XhsPaletteKey, XhsSceneKey } from '../types'
 import XhsCardView from '../components/XhsCardView'
 import EmptyState from '../components/EmptyState'
 import StatusBadge from '../components/StatusBadge'
@@ -35,6 +35,7 @@ import {
   XHS_PALETTE_KEYS,
   XHS_SCENES,
 } from '../lib/xhsDesign'
+import { XHS_MODULE_ICONS, XHS_MODULE_KEYS, XHS_MODULES } from '../lib/xhsKnowledge'
 import { downloadCardPng, downloadXhsPack } from '../lib/xhsExport'
 import { today } from '../lib/formatDate'
 
@@ -122,7 +123,7 @@ export default function XhsStudio() {
   const cards = selected?.xhs?.cards ?? []
   const editingCard = cards.find((c) => c.id === editingCardId) ?? null
   const editingIndex = editingCard ? cards.findIndex((c) => c.id === editingCard.id) : -1
-  const layout: XhsCardLayout = selected?.xhs?.layout ?? 'editorial'
+  const layout: XhsCardLayout = selected?.xhs?.layout ?? 'knowledge'
 
   const limitCheck = selected ? checkPlatformLimits(selected, platformRules) : null
   const limits = resolvePlatformLimits('xhs', platformRules)
@@ -613,7 +614,8 @@ export default function XhsStudio() {
               <section className="card p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="section-title">图集管理（3:4 竖版 · 1080×1440）</span>
+                    <span className="section-title">图集管理（3:4 竖版知识卡 · 1080×1440）</span>
+                    <span className="chip bg-[#F3EFE6] text-[11px] text-[#6B6255]">米白底 · 白色圆角分区 · 重点词高亮</span>
                     <span className={`chip ${cardsOver ? 'bg-[#FBEAEA] text-[#B42318]' : 'bg-[#F0F2F5] text-[#6B7280]'}`}>
                       卡片 {cards.length} / {limits.cards} 张 · 已配图 {readyImages}
                     </span>
@@ -645,7 +647,7 @@ export default function XhsStudio() {
                 {cards.length === 0 ? (
                   <EmptyState
                     text="还没有图集卡片"
-                    hint="点击「AI 拆解笔记」让引擎生成整套卡片；或「按正文重建图集」按当前正文分页；也可以手动新增卡片"
+                    hint="点击「AI 拆解笔记」自动提取文章精华模块（要点 / 步骤 / 贴士 / 避坑 / 清单）生成整套知识卡；或「按正文重建图集」；也可以手动新增卡片"
                   />
                 ) : (
                   <>
@@ -789,6 +791,108 @@ export default function XhsStudio() {
                               </div>
                             </div>
 
+                            {editingCard.layout === 'knowledge' ? (
+                              <div className="rounded-xl border border-[#EFE7DA] bg-white/70 p-3">
+                                <div className="mb-2 flex flex-wrap items-center gap-2 text-[11.5px] text-[#9AA3AF]">
+                                  <span className="chip bg-[#F3EFE6] text-[11px] text-[#6B6255]">知识卡排版</span>
+                                  米白底 · 白色圆角卡片分区 · 浅色标签块 · 浅色小贴士框 · 黑色大标题 · 重点词高亮 · 线性扁平图标
+                                </div>
+                                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+                                  <div>
+                                    <label className="label">精华模块</label>
+                                    <select
+                                      value={editingCard.module ?? (editingCard.kind === 'cover' ? 'cover' : 'points')}
+                                      disabled={!writable}
+                                      onChange={(e) => {
+                                        const key = e.target.value as XhsModuleKey
+                                        const meta = XHS_MODULES[key]
+                                        updateXhsCard(selected.id, editingCard.id, {
+                                          module: key,
+                                          moduleLabel: meta.label,
+                                          moduleIcon: meta.icon,
+                                          numbered: meta.numbered,
+                                        })
+                                      }}
+                                      className="input"
+                                    >
+                                      {XHS_MODULE_KEYS.map((k) => (
+                                        <option key={k} value={k}>
+                                          {XHS_MODULES[k].label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="label">模块图标（线性）</label>
+                                    <select
+                                      value={editingCard.moduleIcon ?? XHS_MODULES[editingCard.module ?? 'points'].icon}
+                                      disabled={!writable}
+                                      onChange={(e) => updateXhsCard(selected.id, editingCard.id, { moduleIcon: e.target.value as XhsModuleIcon })}
+                                      className="input"
+                                    >
+                                      {XHS_MODULE_ICONS.map((ic) => (
+                                        <option key={ic.key} value={ic.key}>
+                                          {ic.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="label">浅色标签块文案（≤ 10 字）</label>
+                                    <input
+                                      value={editingCard.moduleLabel ?? ''}
+                                      disabled={!writable}
+                                      onChange={(e) => updateXhsCard(selected.id, editingCard.id, { moduleLabel: e.target.value.slice(0, 10) })}
+                                      className="input"
+                                      placeholder="核心要点"
+                                    />
+                                  </div>
+                                  <div className="flex flex-col justify-end">
+                                    <label className="flex cursor-pointer items-center gap-2 pb-2 text-[12.5px] text-[#3A4655]">
+                                      <input
+                                        type="checkbox"
+                                        checked={editingCard.numbered ?? false}
+                                        disabled={!writable}
+                                        onChange={(e) => updateXhsCard(selected.id, editingCard.id, { numbered: e.target.checked })}
+                                        className="h-3.5 w-3.5"
+                                      />
+                                      步骤 / 流程编号
+                                    </label>
+                                  </div>
+                                </div>
+                                <div className="mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                                  <div>
+                                    <label className="label">重点词高亮（用空格或 / 分隔，命中标题与正文的关键词）</label>
+                                    <input
+                                      value={(editingCard.highlights ?? []).join(' / ')}
+                                      disabled={!writable}
+                                      onChange={(e) =>
+                                        updateXhsCard(selected.id, editingCard.id, {
+                                          highlights: e.target.value
+                                            .split(/[\/／,，\s]+/)
+                                            .map((h) => h.trim())
+                                            .filter(Boolean)
+                                            .slice(0, 6),
+                                        })
+                                      }
+                                      className="input"
+                                      placeholder="例如：银行从业 / 报名 / 3 步"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="label">浅色小贴士框文案（≤ 36 字）</label>
+                                    <input
+                                      value={editingCard.tip ?? ''}
+                                      disabled={!writable}
+                                      onChange={(e) => updateXhsCard(selected.id, editingCard.id, { tip: e.target.value.slice(0, 36) })}
+                                      className="input"
+                                      placeholder="例如：先收藏，按顺序逐条对照"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            ) : null}
+
                             <div>
                               <label className="label">卡片标题（≤ 16 字效果最佳）</label>
                               <input
@@ -800,7 +904,7 @@ export default function XhsStudio() {
                             </div>
                             <div>
                               <label className="label">
-                                卡片正文行（每行一条，最多 4 行 · 封面卡最多展示 2 行）
+                                卡片正文行（每行一条，最多 4 行 · 封面卡最多展示 2 行 · 知识卡建议每行 ≤ 22 字）
                               </label>
                               <textarea
                                 value={editingCard.lines.join('\n')}
@@ -818,7 +922,7 @@ export default function XhsStudio() {
                                   disabled={!writable}
                                   onClick={() =>
                                     updateXhsCard(selected.id, editingCard.id, {
-                                      imagePrompt: buildImagePrompt({ scene: editingCard.scene, palette: editingCard.palette, title: editingCard.title, kind: editingCard.kind }),
+                                      imagePrompt: buildImagePrompt({ scene: editingCard.scene, palette: editingCard.palette, title: editingCard.title, kind: editingCard.kind, layout: editingCard.layout }),
                                     })
                                   }
                                   className="mb-1 text-[11.5px] text-[#2C4E7A] underline decoration-dotted hover:text-[#1F3A5F] disabled:opacity-40"

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
-import type { XhsCardPlan } from '../types'
+import type { XhsCardPlan, XhsModuleIcon } from '../types'
 import { CARD_KIND_LABEL, paletteMeta, sceneMeta, XHS_KICKER } from '../lib/xhsDesign'
+import { XHS_MODULES } from '../lib/xhsKnowledge'
 
 interface Props {
   card: XhsCardPlan
@@ -13,16 +14,131 @@ const SANS = "'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif"
 const SERIF = "'Noto Serif SC','Songti SC','SimSun',serif"
 const NOTEBOOK_PAPER = 'linear-gradient(170deg,#FDF9F0 0%,#F7EEDD 100%)'
 
+/** 知识卡 · 简约线性扁平图标（24×24 线性描边，currentColor 继承） */
+function LineIcon({ name, width, color }: { name: XhsModuleIcon; width: number; color?: string }) {
+  const dim = `${width}cqw`
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: color ?? 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+    style: { width: dim, height: dim, flex: 'none', display: 'block' },
+  }
+  switch (name) {
+    case 'spark':
+      return (
+        <svg {...common}>
+          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+          <path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
+        </svg>
+      )
+    case 'steps':
+      return (
+        <svg {...common}>
+          <path d="M4 19h4v-4h4v-4h4V7h4" />
+          <path d="M17 4l3 3-3 3" />
+        </svg>
+      )
+    case 'tip':
+      return (
+        <svg {...common}>
+          <path d="M9.5 18h5" />
+          <path d="M10.5 21h3" />
+          <path d="M12 3a6 6 0 0 0-3.8 10.6c.6.5.9 1.2.9 1.9v.5h5.8v-.5c0-.7.3-1.4.9-1.9A6 6 0 0 0 12 3z" />
+        </svg>
+      )
+    case 'alert':
+      return (
+        <svg {...common}>
+          <path d="M12 4l9 16H3L12 4z" />
+          <path d="M12 10v4.5" />
+          <path d="M12 17.4v.1" />
+        </svg>
+      )
+    case 'check':
+      return (
+        <svg {...common}>
+          <rect x="4" y="4" width="16" height="16" rx="4" />
+          <path d="M8.2 12.4l2.5 2.5 5.1-5.3" />
+        </svg>
+      )
+    case 'book':
+      return (
+        <svg {...common}>
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v14.5H6.5A2.5 2.5 0 0 0 4 20V5.5z" />
+          <path d="M4 20a2.5 2.5 0 0 1 2.5-2.5H20V21H6.5A2.5 2.5 0 0 1 4 20z" />
+        </svg>
+      )
+    case 'list':
+    default:
+      return (
+        <svg {...common}>
+          <path d="M9 6h11" />
+          <path d="M9 12h11" />
+          <path d="M9 18h11" />
+          <circle cx="4.4" cy="6" r="1.1" />
+          <circle cx="4.4" cy="12" r="1.1" />
+          <circle cx="4.4" cy="18" r="1.1" />
+        </svg>
+      )
+  }
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** 把文本中命中的重点词包成高亮节点（浅色标签底 + 强调色加粗） */
+function renderHighlighted(
+  text: string,
+  highlights: string[] | undefined,
+  tone: { color: string; bg: string },
+  withBg = true,
+): ReactNode {
+  const raw = String(text ?? '')
+  const keys = Array.from(new Set((highlights ?? []).map((h) => String(h ?? '').trim()).filter(Boolean))).sort(
+    (a, b) => b.length - a.length,
+  )
+  if (!keys.length || !raw) return raw
+  const re = new RegExp(`(${keys.map(escapeRegExp).join('|')})`, 'g')
+  const parts = raw.split(re)
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <span
+        key={i}
+        style={{
+          color: tone.color,
+          background: withBg ? tone.bg : 'transparent',
+          borderRadius: '0.8cqw',
+          padding: withBg ? '0 0.7cqw' : 0,
+          fontWeight: 800,
+        }}
+      >
+        {part}
+      </span>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  )
+}
+
 /**
  * 单张 3:4 小红书图集卡片（纯 CSS 设计层，尺寸全部用容器查询单位 cqw，随容器宽度等比缩放）。
- * 有配图（AI 生成或手填 URL）时：图片铺底 + 渐变压暗 + 文字排版；
- * 无配图时：配色纸面 + 场景水印 + 文字排版。
+ *
+ * - layout='knowledge'（默认）：米白底 + 白色圆角卡片分区 + 浅色标签块 + 浅色小贴士框 +
+ *   黑色大标题 + 重点词高亮 + 简约线性扁平图标 + 模块化排版（课程干货 / 知识笔记风，无复杂装饰）；
+ *   有配图时图片放入顶部圆角图框，纸面仍保持米白低饱和；
+ * - 其余旧版式（editorial / magazine / minimal / notebook / data）：保留原有排版，有配图时图片铺底 + 渐变压暗。
  */
 export default function XhsCardView({ card, index, total, className = '' }: Props) {
   const pal = paletteMeta(card.palette)
   const scene = sceneMeta(card.scene)
   const hasImage = Boolean(card.imageUrl)
   const notebook = card.layout === 'notebook'
+  const knowledge = card.layout === 'knowledge'
   const cover = card.kind === 'cover'
   const titleLen = card.title.replace(/\s+/g, '').length
 
@@ -42,6 +158,26 @@ export default function XhsCardView({ card, index, total, className = '' }: Prop
 
   const shell: CSSProperties = { containerType: 'inline-size', aspectRatio: '3 / 4' } as CSSProperties
   const pagePad = '6.6cqw 7cqw 5.6cqw'
+
+  /* ---------------- 知识卡（knowledge）变量 ---------------- */
+  const kTitleLen = card.title.replace(/\s+/g, '').length
+  const kFactor = kTitleLen > 16 ? 0.62 : kTitleLen > 12 ? 0.74 : kTitleLen > 9 ? 0.84 : kTitleLen > 6 ? 0.93 : 1
+  const kBase = cover ? (hasImage ? 8.8 : 10.2) : hasImage ? 7.4 : 8.6
+  const kTitleSize = Math.max(5.2, kBase * kFactor)
+  const kLines = card.lines.filter((l) => l.trim()).slice(0, cover ? 2 : hasImage ? 3 : 4)
+  const kModuleKey = card.module ?? (cover ? 'cover' : 'points')
+  const kModuleMeta = XHS_MODULES[kModuleKey] ?? XHS_MODULES.points
+  const kIcon: XhsModuleIcon = card.moduleIcon ?? kModuleMeta.icon
+  const kModuleLabel = card.moduleLabel ?? kModuleMeta.label
+  const kNumbered = card.numbered ?? kModuleMeta.numbered
+  const kHighlights = card.highlights ?? []
+  const kInk = '#1D2129'
+  const kText = '#2C313A'
+  const kSub = 'rgba(29,33,41,0.56)'
+  const kHair = 'rgba(29,33,41,0.07)'
+  const kAccent = pal.accent
+  const kAccentInk = pal.accentInk ?? pal.accent
+  const kSoft = pal.accentSoft
 
   const topBar = (compact = false) => (
     <div
@@ -112,7 +248,7 @@ export default function XhsCardView({ card, index, total, className = '' }: Prop
                 height: '3.9cqw',
                 borderRadius: '0.8cqw',
                 background: accent,
-                color: pal.paperFrom,
+                color: '#FFFFFF',
                 fontSize: '2.5cqw',
                 fontWeight: 800,
                 display: 'inline-flex',
@@ -158,8 +294,87 @@ export default function XhsCardView({ card, index, total, className = '' }: Prop
     ...extra,
   })
 
+  /* ---------------- 知识卡主体（米白底 · 白色圆角卡片分区 · 模块化排版） ---------------- */
+  const knowledgeBody = (
+    <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', height: '100%', padding: '6cqw 6.2cqw 5cqw', color: kInk }}>
+      {/* 顶栏：栏目标识 + 页码浅色标签块 */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2cqw', flex: 'none' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '1.4cqw', fontSize: '2.35cqw', fontWeight: 700, letterSpacing: '0.08em', color: kSub, whiteSpace: 'nowrap' }}>
+          <span style={{ width: '1.8cqw', height: '1.8cqw', borderRadius: '0.6cqw', background: kAccent, flex: 'none' }} />
+          {XHS_KICKER}
+        </span>
+        <span style={{ flex: 'none', padding: '0.65cqw 2.1cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.2cqw', fontWeight: 800, letterSpacing: '0.04em' }}>
+          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+      </div>
+
+      {/* 有配图：顶部圆角图框（纸面仍是米白底，不被图片铺满） */}
+      {hasImage ? (
+        <div style={{ marginTop: '2.4cqw', flex: 'none', height: cover ? '26cqw' : '23cqw', borderRadius: '3cqw', overflow: 'hidden', border: `1px solid ${kHair}`, background: kSoft }}>
+          <img src={card.imageUrl} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 34%', display: 'block' }} />
+        </div>
+      ) : null}
+
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingTop: hasImage ? '2.2cqw' : '1.4cqw' }}>
+        {/* 浅色标签块（精华模块） */}
+        <div style={{ display: 'inline-flex', alignSelf: 'flex-start', alignItems: 'center', gap: '1.1cqw', padding: '0.75cqw 2.1cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.4cqw', fontWeight: 800, letterSpacing: '0.03em' }}>
+          <LineIcon name={kIcon} width={3.1} color={kAccentInk} />
+          <span>{kModuleLabel}</span>
+        </div>
+
+        {/* 黑色大标题 + 重点词高亮 */}
+        <h3 style={{ margin: '1.9cqw 0 0', fontFamily: SANS, fontWeight: 900, fontSize: `${kTitleSize}cqw`, lineHeight: 1.24, color: kInk, letterSpacing: '-0.005em', whiteSpace: 'pre-line', wordBreak: 'break-word' }}>
+          {renderHighlighted(card.title, kHighlights, { color: kAccentInk, bg: kSoft })}
+        </h3>
+
+        {/* 白色圆角卡片分区：模块要点 */}
+        {kLines.length ? (
+          <div style={{ marginTop: '2.4cqw', background: '#FFFFFF', borderRadius: '3cqw', padding: '2.5cqw 2.8cqw', border: `1px solid ${kHair}`, boxShadow: '0 1cqw 3cqw rgba(29,33,41,0.05)', display: 'flex', flexDirection: 'column', gap: kLines.length > 3 ? '1.7cqw' : '2.05cqw' }}>
+            {kLines.map((line, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '1.9cqw' }}>
+                {kNumbered ? (
+                  <span style={{ flex: 'none', marginTop: '0.1cqw', width: '4cqw', height: '4cqw', borderRadius: '99cqw', background: kSoft, color: kAccentInk, fontSize: '2.35cqw', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
+                    {i + 1}
+                  </span>
+                ) : (
+                  <span style={{ flex: 'none', marginTop: '0.5cqw', width: '3cqw', height: '3cqw', borderRadius: '0.9cqw', background: kSoft, color: kAccentInk, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <LineIcon name="check" width={2} color={kAccentInk} />
+                  </span>
+                )}
+                <span style={{ fontSize: '3.1cqw', lineHeight: 1.5, fontWeight: 500, color: kText, letterSpacing: '0.005em' }}>
+                  {renderHighlighted(line, kHighlights, { color: kAccentInk, bg: kSoft })}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {/* 浅色小贴士框 */}
+        {card.tip ? (
+          <div style={{ marginTop: '2.1cqw', display: 'flex', alignItems: 'flex-start', gap: '1.5cqw', background: kSoft, border: `1px solid ${kAccent}26`, borderRadius: '2.4cqw', padding: '1.85cqw 2.4cqw' }}>
+            <span style={{ marginTop: '0.15cqw', display: 'inline-flex' }}>
+              <LineIcon name="tip" width={3.3} color={kAccentInk} />
+            </span>
+            <div style={{ fontSize: '2.5cqw', lineHeight: 1.46, color: kText }}>
+              <span style={{ fontWeight: 800, color: kAccentInk, marginRight: '1cqw' }}>小贴士</span>
+              <span>{card.tip}</span>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      {/* 页脚：细线 + 收藏引导 */}
+      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '2.2cqw', letterSpacing: '0.06em', color: kSub, paddingTop: '2cqw', marginTop: '1.6cqw', borderTop: `1px solid ${kHair}` }}>
+        <span>银行人考证成长</span>
+        <span>{cover ? '滑动查看 →' : '收藏 · 转给需要的同事'}</span>
+      </div>
+    </div>
+  )
+
   let body: ReactNode
-  if (card.layout === 'magazine') {
+  if (knowledge) {
+    body = knowledgeBody
+  } else if (card.layout === 'magazine') {
     body = (
       <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', height: '100%', padding: pagePad, color: ink }}>
         {topBar()}
@@ -170,7 +385,7 @@ export default function XhsCardView({ card, index, total, className = '' }: Prop
               padding: '0.9cqw 2.6cqw',
               borderRadius: '1cqw',
               background: accent,
-              color: pal.paperFrom,
+              color: '#FFFFFF',
               fontSize: '2.75cqw',
               fontWeight: 800,
               letterSpacing: '0.16em',
@@ -273,7 +488,7 @@ export default function XhsCardView({ card, index, total, className = '' }: Prop
       </div>
     )
   } else {
-    // editorial（默认：杂志刊头）
+    // editorial（旧版：杂志刊头）
     body = (
       <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', height: '100%', padding: pagePad, color: ink }}>
         {topBar()}
@@ -294,8 +509,13 @@ export default function XhsCardView({ card, index, total, className = '' }: Prop
 
   return (
     <div className={`relative overflow-hidden rounded-[14px] ${className}`} style={shell}>
-      {/* 底层：配图 或 纸面设计 */}
-      {hasImage ? (
+      {/* 底层：知识卡固定米白低饱和纸面；旧版式保持 配图铺底 或 纸面设计 */}
+      {knowledge ? (
+        <>
+          <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(165deg, ${pal.paperFrom} 0%, ${pal.paperTo} 100%)` }} />
+          <div style={{ position: 'absolute', right: '-18cqw', top: '-16cqw', width: '52cqw', height: '52cqw', borderRadius: '99cqw', background: `radial-gradient(circle, ${pal.glow} 0%, transparent 70%)`, opacity: 0.5 }} />
+        </>
+      ) : hasImage ? (
         <>
           <img src={card.imageUrl} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{ position: 'absolute', inset: 0, background: pal.scrim }} />
