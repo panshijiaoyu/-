@@ -188,7 +188,10 @@ const SITE_RULES = [
   [/pingan\.com$/i, '平安银行'],
   [/edu\.cn$/i, '高校官网'],
   [/zhihu\.com$/i, '知乎'],
+  [/xhslink\.com$/i, '小红书'],
   [/xiaohongshu\.com$/i, '小红书'],
+  [/iesdouyin\.com$/i, '抖音'],
+  [/douyin\.com$/i, '抖音'],
   [/mp\.weixin\.qq\.com$/i, '微信公众号'],
   [/eastmoney\.com$/i, '东方财富'],
   [/sina\.com(\.cn)?$/i, '新浪'],
@@ -465,6 +468,51 @@ async function searchBaidu(query, count = 8) {
   return items
 }
 
+/**
+ * 头条搜索（免密钥兜底源）：结果页内嵌 JSON 含经验类内容（牛客/知乎/头条号/招聘与教育站文章），
+ * 必应中国把检索词泛化成门户首页时作为第二顺位来源，保障小红书/经验向选题能拿到真实经验资料。
+ */
+async function searchToutiao(query, count = 8) {
+  const res = await fetchWithTimeout(
+    `https://so.toutiao.com/search?keyword=${encodeURIComponent(query)}`,
+    { headers: { 'User-Agent': MOBILE_UA, 'Accept-Language': 'zh-CN,zh;q=0.9', Accept: 'text/html,application/xhtml+xml' } },
+    12000,
+  )
+  if (!res.ok) throw new Error(`头条搜索返回 ${res.status}`)
+  const html = await res.text()
+  const items = []
+  const seen = new Set()
+  const reEm = /"emphasized":\{"title":"((?:[^"\\]|\\.)*)","summary":"((?:[^"\\]|\\.)*)"/g
+  let m
+  while ((m = reEm.exec(html)) && items.length < count) {
+    const title = cleanText(jsonUnescape(m[1]))
+    const snippet = truncate(cleanText(jsonUnescape(m[2])), 150)
+    if (title.length < 6) continue
+    const before = html.slice(Math.max(0, m.index - 14000), m.index)
+    const um = [...before.matchAll(/"url":"(https:[^"]+)"/g)].pop()
+    const tm = [...before.matchAll(/"time_factor_string":"([^"]*)"/g)].pop()
+    if (!um) continue
+    let url = jsonUnescape(um[1]).replace(/\\\//g, '/')
+    try {
+      if (/article\.zlink\.toutiao\.com/.test(url)) {
+        const h5 = new URL(url).searchParams.get('h5_url')
+        if (h5) url = decodeURIComponent(h5)
+      }
+    } catch {
+      /* 保留原链接 */
+    }
+    if (!/^https?:\/\//.test(url) || seen.has(url)) continue
+    if (/(^|\.)toutiao\.com$/i.test(hostOf(url))) continue
+    if (/(byteimg|pstatp|toutiaoimg|toutiaostatic|bytegoofy)\.com$/i.test(hostOf(url))) continue
+    seen.add(url)
+    const dm = tm ? jsonUnescape(tm[1]).match(/(\d{4})[/-](\d{1,2})[/-](\d{1,2})/) : null
+    const date = dm ? `${dm[1]}-${String(dm[2]).padStart(2, '0')}-${String(dm[3]).padStart(2, '0')}` : undefined
+    items.push({ title: truncate(title, 60), url, snippet, date, site: siteOf(url) })
+  }
+  if (!items.length) throw new Error('头条搜索未解析到结果')
+  return items
+}
+
 /* ------------------------------------------------------------------ *
  * 相关度校验：过滤“答非所问”的泛化结果（如搜银行面试只返回银行门户首页）
  * ------------------------------------------------------------------ */
@@ -507,6 +555,7 @@ function providerChain() {
     { id: 'tavily', label: 'Tavily（API Key）', ready: Boolean(env.TAVILY_API_KEY), fn: searchTavily },
     { id: 'bocha', label: '博查（API Key）', ready: Boolean(env.BOCHA_API_KEY), fn: searchBocha },
     { id: 'bing', label: '必应中国（免密钥）', ready: true, fn: searchBing },
+    { id: 'toutiao', label: '头条搜索（免密钥）', ready: true, fn: searchToutiao },
     { id: 'so360', label: '360 搜索（免密钥）', ready: true, fn: searchSo },
     { id: 'baidu', label: '百度移动（免密钥）', ready: true, fn: searchBaidu },
   ]
@@ -722,6 +771,114 @@ function xhsRuleTitle(catDef, kw, cleaned) {
   return fitXhsTitle(`${prefix}｜${truncate(cand, 14)}`)
 }
 
+/* ------------------------------------------------------------------ *
+ * 小红书联网选题：主要借鉴「小红书笔记 + 抖音短视频」
+ *   - 检索词改成小红书/抖音爆款口吻（真实经历 / 避雷 / 上岸 / 备考打卡），不再用招聘站/公告式关键词
+ *   - 候选排序向小红书 / 抖音 / 经验社区倾斜，银行官网、招聘站、百科等资料型来源降权
+ *   - 抖音热榜（免登录公开接口）中与银行/财经/求职/考证相关的在榜话题直接作为候选
+ * ------------------------------------------------------------------ */
+const XHS_UGC_QUERIES = {
+  考证规划: (year) => [`${year}银行从业备考经验`, '银行从业 备考经验分享', '基金从业备考经验'],
+  校招求职: (year) => [`${year}银行秋招经验`, '银行秋招 经验分享', '银行校招 经验分享'],
+  职业发展: () => ['银行 晋升经验', '银行柜员转岗 真实经历', '银行人 职业规划 经验'],
+  银行面试: () => ['银行面试经验', '银行面试 避雷', '银行面试经验分享'],
+  岗位认知: () => ['银行柜员日常', '银行客户经理日常', '银行柜员 真实'],
+  学习方法: () => ['银行从业 在职备考', '银行从业 备考经验', '基金从业 刷题经验'],
+  在职提升: () => ['中级经济师备考经验', 'AFP 备考经验', '银行人 证书提升 经验'],
+}
+
+/** 板块 → 小红书/抖音爆款结构（借鉴点写进规则 reasons 与 LLM 提示词） */
+const XHS_HOOKS = {
+  考证规划: '备考打卡 + 一次过清单',
+  校招求职: '上岸经验 + 时间线',
+  职业发展: '真实经历 + 转岗避坑',
+  银行面试: '亲测真题 + 避雷回答',
+  岗位认知: '真实日常 + 劝退/真香对比',
+  学习方法: '在职备考 + 计划表',
+  在职提升: '投入产出账 + 亲测',
+}
+
+/**
+ * 小红书平台来源偏好打分（纯函数）：
+ * 抖音热榜 > 小红书/抖音站内内容 > 经验社区（知乎/B站/头条号/搜狐/简书/豆瓣） > 一般站点
+ * > 银行官网/政府/协会 > 招聘站/企业查询/百科。
+ */
+function xhsSourceRank(url, site) {
+  const s = String(site ?? '')
+  let host = ''
+  try {
+    host = new URL(url).hostname.toLowerCase()
+  } catch {
+    host = ''
+  }
+  if (s === '抖音热榜') return 9
+  if (/xiaohongshu\.com|xhslink\.com|douyin\.com|iesdouyin\.com/.test(host)) return 8
+  if (/zhihu\.com|bilibili\.com|nowcoder\.com|toutiao\.com|toutiaoimg|sohu\.com|163\.com|jianshu\.com|douban\.com|mp\.weixin\.qq\.com/.test(host)) return 4
+  if (/aiqicha\.baidu\.com|jobui\.com|zhaopin\.com|51job\.com|liepin\.com|offcn\.com|huatu\.com|gaodun\.com|yinhangzhaopin\.com|baike\.baidu\.com/.test(host)) return -4
+  if (/icbc\.com\.cn|abchina\.com|boc\.cn|ccb\.com|bankcomm\.com|psbc\.com|cmbchina\.com|spdb\.com\.cn|cib\.com\.cn|cgbchina\.com\.cn|citicbank\.com|cebbank\.com|cmbc\.com\.cn|hxb\.com\.cn|pingan\.com|gov\.cn|china-cba\.net|amac\.org\.cn|sac\.net\.cn/.test(host)) return -3
+  return 0
+}
+
+/* ---------- 抖音热榜（公开接口，免登录；失败静默跳过，不阻断选题） ---------- */
+const DOUYIN_HOT_URL =
+  'https://www.douyin.com/aweme/v1/web/hot/search/list/?device_platform=webapp&aid=6383&channel=channel_pc_web&pc_client_type=1&version_code=190500&version_name=19.5.0&cookie_enabled=true&platform=PC&detail_list=1'
+const DOUYIN_HOT_RELEVANT = [
+  { re: /校招|秋招|春招|社招|招聘|求职|面试|笔试|应届|上岸|考公|考编|考研/, cat: '校招求职' },
+  { re: /考证|证书|资格证|经济师|会计|CPA|CFA|AFP|法考|教资/, cat: '考证规划' },
+  { re: /银行|存款|利率|贷款|理财|基金|证券|保险|信用卡|房贷/, cat: '岗位认知' },
+  { re: /职场|打工人|上班族|就业|跳槽|涨薪|晋升|辞职|裸辞/, cat: '职业发展' },
+]
+
+function matchDouyinCategory(word) {
+  const w = String(word ?? '')
+  for (const r of DOUYIN_HOT_RELEVANT) if (r.re.test(w)) return r.cat
+  return ''
+}
+
+/** 从抖音热榜词条中筛出与银行/财经/求职/考证相关的在榜话题（纯函数，便于自检） */
+function filterDouyinHotWords(words) {
+  const out = []
+  ;(Array.isArray(words) ? words : []).forEach((it) => {
+    const w = String(typeof it === 'string' ? it : it?.word ?? '').trim()
+    if (!w) return
+    const cat = matchDouyinCategory(w)
+    if (cat) out.push({ word: w, category: cat, hot: Number(it?.hot_value) || 0, videoCount: Number(it?.video_count) || 0 })
+  })
+  return out
+}
+
+const douyinHotCache = { at: 0, words: [] }
+
+async function fetchDouyinHotCandidates() {
+  if (Date.now() - douyinHotCache.at < 10 * 60 * 1000) return douyinHotCache.words
+  try {
+    const res = await fetchWithTimeout(
+      DOUYIN_HOT_URL,
+      { headers: { 'User-Agent': UA, Referer: 'https://www.douyin.com/', Accept: 'application/json' } },
+      8000,
+    )
+    if (!res.ok) throw new Error(`抖音热榜返回 ${res.status}`)
+    const data = await res.json()
+    const raw = [...(data?.data?.word_list ?? []), ...(data?.data?.trending_list ?? [])]
+    const today = new Date().toISOString().slice(0, 10)
+    const candidates = filterDouyinHotWords(raw).map((h) => ({
+      title: h.word,
+      url: `https://www.douyin.com/search/${encodeURIComponent(h.word)}`,
+      snippet: truncate(`抖音热榜在榜话题「${h.word}」，可借鉴到小红书同题内容：用小红书笔记口吻拆解「这和银行人/求职者有什么关系」`, 150),
+      date: today,
+      site: '抖音热榜',
+      category: h.category,
+    }))
+    douyinHotCache.words = candidates
+    douyinHotCache.at = Date.now()
+    return candidates
+  } catch {
+    douyinHotCache.words = []
+    douyinHotCache.at = Date.now()
+    return []
+  }
+}
+
 /** 门户首页 / 泛化百科词条：信息量低，不作为选题依据（除非没有其它可用来源） */
 function isGenericPage(it) {
   try {
@@ -734,7 +891,7 @@ function isGenericPage(it) {
   return false
 }
 
-function pickBestItem(items) {
+function pickBestItem(items, platform = '') {
   const seen = new Set()
   let best = null
   let bestScore = -Infinity
@@ -750,6 +907,7 @@ function pickBestItem(items) {
     } catch {
       score -= 3
     }
+    if (platform === 'xhs') score += xhsSourceRank(it.url, it.site)
     const kwCount = extractKeywords(`${it.title} ${it.snippet ?? ''}`).length
     score += Math.min(kwCount, 4) * 2
     if (isAuthoritative(it.url)) score += 3
@@ -791,33 +949,50 @@ function pickCategories(platform, dateStr) {
 }
 
 function buildRuleTopic(catDef, items, platform, year) {
-  const best = pickBestItem(items)
+  const isXhs = platform === 'xhs'
+  const best = pickBestItem(items, platform)
   if (!best) return null
   const kws = extractKeywords(`${best.title} ${best.snippet ?? ''}`)
   const kw = kws[0] ?? catDef.fallbackKw
   const cleaned = cleanSearchTitle(best.title)
   let title
-  if (platform === 'xhs') {
+  if (isXhs) {
     title = xhsRuleTitle(catDef, kw, cleaned)
   } else {
     title = cleaned.length >= 10 && cleaned.length <= 40 ? truncate(cleaned, 40) : `${catDef.key}观察：${kw}最新信息与行动清单`
     title = truncate(title, 64)
   }
   const snippet = truncate(best.snippet || best.title, 72)
-  const score = Math.min(96, 80 + (isAuthoritative(best.url) ? 6 : 2) + freshnessBonus(best.date))
-  const other = platform === 'xhs' ? 'wechat' : 'xhs'
+  const hook = XHS_HOOKS[catDef.key] || '真实经历 + 干货清单'
+  const sourceTag = best.site === '抖音热榜' ? '抖音热榜' : best.site
+  const score = Math.min(
+    96,
+    80 +
+      (isAuthoritative(best.url) ? 6 : 2) +
+      freshnessBonus(best.date) +
+      (isXhs ? Math.max(0, Math.min(6, xhsSourceRank(best.url, best.site))) : 0),
+  )
+  const other = isXhs ? 'wechat' : 'xhs'
   return {
     title,
-    angle: `${catDef.key}方向｜结合${best.site}公开信息：${truncate(best.snippet || best.title, 44)}`,
+    angle: isXhs
+      ? `${catDef.key}方向｜借鉴${sourceTag}：${truncate(best.snippet || best.title, 44)}`
+      : `${catDef.key}方向｜结合${best.site}公开信息：${truncate(best.snippet || best.title, 44)}`,
     category: catDef.key,
     platformFit: [platform, other],
     score,
-    reasons: [
-      truncate(`联网命中：${best.site}${best.date ? ` · ${best.date}` : ''}`, 60),
-      truncate(`要点：${snippet}`, 60),
-      '来源可溯源：已附原文链接，采纳后可进入事实核查',
-    ],
-    sourceLabel: `联网检索 · ${best.site}`,
+    reasons: isXhs
+      ? [
+          truncate(`借鉴来源：${sourceTag}${best.date ? ` · ${best.date}` : ''}`, 60),
+          truncate(`小红书/抖音借鉴点：${hook}`, 60),
+          truncate(`要点：${snippet}`, 60),
+        ]
+      : [
+          truncate(`联网命中：${best.site}${best.date ? ` · ${best.date}` : ''}`, 60),
+          truncate(`要点：${snippet}`, 60),
+          '来源可溯源：已附原文链接，采纳后可进入事实核查',
+        ],
+    sourceLabel: isXhs ? `借鉴来源 · ${sourceTag}` : `联网检索 · ${best.site}`,
     sourceUrl: best.url,
     basisTitle: truncate(best.title, 60),
     snippet,
@@ -1154,6 +1329,8 @@ async function generateDirectionTopics({ dirDef, platform = 'all', dateStr, focu
 async function generateTopics({ platform = 'all', date, count = 3, focus = '', exclude = [], direction = '' }) {
   const started = Date.now()
   const plat = platform === 'wechat' || platform === 'xhs' ? platform : 'all'
+  // 小红书选题借鉴「小红书笔记 + 抖音短视频」的经验帖/口播内容：经验类内容时效要求低于新闻，放宽到 180 天
+  const recencyDays = plat === 'xhs' ? Math.max(TOPIC_RECENCY_DAYS, 180) : TOPIC_RECENCY_DAYS
   const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(String(date ?? '')) ? date : todayStr()
   const n = Math.min(Math.max(Number(count) || 3, 1), 6)
   const excludeSet = new Set((exclude ?? []).map((t) => String(t)))
@@ -1182,7 +1359,9 @@ async function generateTopics({ platform = 'all', date, count = 3, focus = '', e
 
   const queries = []
   plan.forEach(({ def, year }) => {
-    def.queries(year).slice(0, 2).forEach((q) => queries.push({ category: def.key, query: focus ? `${q} ${focus}` : q }))
+    // 小红书平台：检索词改为小红书/抖音爆款口吻（真实经历 / 避雷 / 上岸 / 备考打卡），不再用招聘站/公告式关键词
+    const qs = plat === 'xhs' ? (XHS_UGC_QUERIES[def.key]?.(year) ?? def.queries(year)) : def.queries(year)
+    qs.slice(0, 2).forEach((q) => queries.push({ category: def.key, query: focus ? `${q} ${focus}` : q }))
   })
   const tasks = queries.map(({ query }) => () => searchWeb(query, 8))
   const results = await runPool(tasks, 3)
@@ -1210,9 +1389,9 @@ async function generateTopics({ platform = 'all', date, count = 3, focus = '', e
       return
     }
     // 近期性：只保留近 TOPIC_RECENCY_DAYS 天内（或未标注日期）的结果，明确过期的旧文一律不推荐
-    const recent = filterRecentItems(rel)
+    const recent = filterRecentItems(rel, recencyDays)
     if (!recent.length) {
-      failures.push(`「${q}」相关结果均早于近 ${TOPIC_RECENCY_DAYS} 天，未采用`)
+      failures.push(`「${q}」相关结果均早于近 ${recencyDays} 天，未采用`)
       return
     }
     const arr = perCategory.get(cat) ?? []
@@ -1221,6 +1400,15 @@ async function generateTopics({ platform = 'all', date, count = 3, focus = '', e
     })
     perCategory.set(cat, arr)
   })
+  // 小红书平台：并入抖音热榜中与银行/财经/求职/考证相关的在榜话题（失败静默跳过，不影响联网结果）
+  if (plat === 'xhs') {
+    const hotCandidates = await fetchDouyinHotCandidates()
+    hotCandidates.forEach((it) => {
+      const arr = perCategory.get(it.category) ?? []
+      if (!arr.some((x) => x.url === it.url)) arr.unshift(it)
+      perCategory.set(it.category, arr)
+    })
+  }
   if (perCategory.size === 0) {
     throw new EngineError(
       `联网检索没有得到与选题相关的有效结果${failures.length ? `（${failures.slice(0, 3).join('；')}）` : ''}；建议在 .env.local 配置 TAVILY_API_KEY 或 BOCHA_API_KEY 提升检索稳定性`,
@@ -1271,22 +1459,36 @@ async function generateTopics({ platform = 'all', date, count = 3, focus = '', e
       const candText = uniqueCandidates
         .map((c, i) => `${i + 1}. [${c.site}] ${c.title}${c.date ? `（${c.date}）` : ''}\n   URL: ${c.url}\n   摘要: ${truncate(c.snippet ?? '', 90)}`)
         .join('\n')
-      const recencyCutoff = new Date(Date.now() - TOPIC_RECENCY_DAYS * 86400000).toISOString().slice(0, 10)
+      const recencyCutoff = new Date(Date.now() - recencyDays * 86400000).toISOString().slice(0, 10)
       const sys = [
         '你是「银行人考证与职业成长」内容团队的主编，服务读者为校招大学生与在职银行人。',
-        '任务：只根据给定的联网检索候选资料，产出当日选题。只输出 JSON，不要任何解释。',
+        plat === 'xhs'
+          ? '任务：只根据给定的联网检索候选资料（含小红书/抖音站内内容与抖音热榜），产出当日 3 条小红书选题。只输出 JSON，不要任何解释。'
+          : '任务：只根据给定的联网检索候选资料，产出当日选题。只输出 JSON，不要任何解释。',
         '硬性要求：',
         '1) 3 条选题，角度互不重复，覆盖不同板块；',
         '2) 每条选题必须绑定候选资料中的一个 sourceUrl（只能从候选中选，不得编造链接）；',
         '3) 严禁标题党、承诺性表述（保过/包过/稳赚/保本/高收益等）、课程或资料售卖、导流话术（加微信/私信领取等）；',
-        '4) 标题必须具体、有信息增量，能体现「最新信息 + 对银行人的实际影响」；',
-        `4.1) 时效优先：选题必须基于近期信息，候选资料标注日期早于 ${recencyCutoff}（近 ${TOPIC_RECENCY_DAYS} 天前）或明显过时的旧文不得选用；`,
+        platform === 'xhs'
+          ? '4) 选题主要借鉴「小红书笔记 + 抖音短视频」的爆款表达：优先选候选里标注 [小红书]/[抖音]/[抖音热榜] 的站内内容，其次是 [知乎]/[哔哩哔哩]/[搜狐] 等经验社区；银行官网/招聘站/百科等资料型候选要改写成小红书口吻的经验分享（例如「柜员真实日常」「面试被问…这样答」），不得照抄公告或百科标题；'
+          : '4) 标题必须具体、有信息增量，能体现「最新信息 + 对银行人的实际影响」；',
+        platform === 'xhs'
+          ? '4.2) 标题借鉴小红书爆款笔记标题 + 抖音口播钩子：真实经历、避雷、上岸、亲测、数字清单、反常识、保姆级；口语化，不超过 20 个字，可带 1 个 emoji，不要写成新闻通稿；'
+          : '',
+        `4.1) 时效优先：选题必须基于近期信息，候选资料标注日期早于 ${recencyCutoff}（近 ${recencyDays} 天前）或明显过时的旧文不得选用；`,
         platform === 'xhs' ? '5) 本次面向小红书：title 不超过 20 个字，口语化、可带一个感叹或数字；' : '5) 面向公众号：title 14-30 字；',
-        '6) 每条 reasons 给 3 条理由：来源与时效、为什么适合目标读者、平台适配；每条 ≤ 30 字。',
+        platform === 'xhs'
+          ? '6) 每条 reasons 给 3 条理由：借鉴来源与时效、小红书/抖音借鉴点（借鉴了哪种爆款结构：真实经历/避雷/清单/上岸等）、为什么适合目标读者；每条 ≤ 30 字。'
+          : '6) 每条 reasons 给 3 条理由：来源与时效、为什么适合目标读者、平台适配；每条 ≤ 30 字。',
         '输出 JSON 格式：{"topics":[{"title":"","angle":"一句话切入角度≤50字","category":"考证规划|校招求职|职业发展|银行面试|岗位认知|学习方法|在职提升","score":88,"reasons":["","",""],"platformFit":["wechat","xhs"],"sourceTitle":"","sourceUrl":""}]}',
-      ].join('\n')
+      ]
+        .filter(Boolean)
+        .join('\n')
       const usr = [
         `日期：${dateStr}；目标平台：${plat}；读者：校招大学生 + 在职银行人。`,
+        platform === 'xhs'
+          ? '借鉴基准：小红书笔记 + 抖音短视频的爆款选题与表达（真实经历 / 避雷 / 上岸经验 / 备考打卡 / 干货清单）；候选中的 [抖音热榜] 为抖音在榜话题，[小红书]/[抖音] 为站内内容，优先采用。'
+          : '',
         `需要覆盖的板块参考：${plan.map((p) => p.def.key).join('、')}。`,
         excludeSet.size ? `避免与下列已有选题重复：${Array.from(excludeSet).slice(0, 12).join('；')}` : '',
         `联网检索候选资料（${uniqueCandidates[0]?.site ?? '公开网络'}等）：`,
@@ -1307,19 +1509,29 @@ async function generateTopics({ platform = 'all', date, count = 3, focus = '', e
         if (!src) return
         // 近期性兜底：模型若仍选了标注为过期日期的候选，直接丢弃该条选题
         const srcAge = itemAgeDays(src.date)
-        if (srcAge !== null && srcAge > TOPIC_RECENCY_DAYS) return
+        if (srcAge !== null && srcAge > recencyDays) return
         const cat = CATEGORY_DEFS.find((c) => c.key === t.category)?.key ?? plan[0].def.key
         const reasons = (Array.isArray(t.reasons) ? t.reasons : []).map((r) => truncate(String(r), 58)).filter(Boolean).slice(0, 3)
-        while (reasons.length < 3) reasons.push('来源可溯源：已附原文链接，采纳后可进入事实核查')
+        while (reasons.length < 3) {
+          reasons.push(
+            plat === 'xhs'
+              ? `小红书/抖音借鉴点：${XHS_HOOKS[cat] ?? '真实经历 + 干货清单'}`
+              : '来源可溯源：已附原文链接，采纳后可进入事实核查',
+          )
+        }
         const other = plat === 'xhs' ? 'wechat' : 'xhs'
         valid.push({
           title,
-          angle: truncate(cleanText(t.angle ?? ''), 80) || `结合${src.site}公开信息，拆解对银行人的实际影响`,
+          angle:
+            truncate(cleanText(t.angle ?? ''), 80) ||
+            (plat === 'xhs'
+              ? `借鉴${src.site === '抖音热榜' ? '抖音热榜' : src.site}，用小红书口吻拆解对银行人的实际影响`
+              : `结合${src.site}公开信息，拆解对银行人的实际影响`),
           category: cat,
           platformFit: plat === 'all' ? (valid.length >= 2 ? ['xhs', 'wechat'] : ['wechat', 'xhs']) : [plat, other],
           score: Math.min(96, Math.max(78, Number(t.score) || 86)),
           reasons,
-          sourceLabel: `联网检索 · ${src.site}`,
+          sourceLabel: plat === 'xhs' ? `借鉴来源 · ${src.site}` : `联网检索 · ${src.site}`,
           sourceUrl: src.url,
           basisTitle: truncate(src.title, 60),
           snippet: truncate(src.snippet || src.title, 72),
@@ -2088,6 +2300,7 @@ function engineStatus() {
       active: chain[0]?.id ?? null,
       providers: [
         { id: 'bing', label: '必应中国（免密钥）', ready: true, note: '公开结果页解析，零配置可用；少数检索词可能被泛化，已做相关度校验并自动切换兜底源' },
+        { id: 'toutiao', label: '头条搜索（免密钥）', ready: true, note: '必应结果被泛化时的第二顺位来源；偏经验/问答/头条号内容，适合小红书选题借鉴' },
         { id: 'tavily', label: 'Tavily', ready: Boolean(env.TAVILY_API_KEY), note: '配置 TAVILY_API_KEY 后优先使用（最稳定，推荐）' },
         { id: 'bocha', label: '博查', ready: Boolean(env.BOCHA_API_KEY), note: '配置 BOCHA_API_KEY 后优先使用（国内中文结果好，推荐）' },
         { id: 'so360', label: '360 搜索（免密钥兜底）', ready: true, note: '必应结果不相关时补充；频繁访问可能触发验证' },
@@ -2227,6 +2440,11 @@ export function enginePlugin() {
 
 export const __test__ = {
   pickBestItem,
+  XHS_UGC_QUERIES,
+  XHS_HOOKS,
+  xhsSourceRank,
+  filterDouyinHotWords,
+  matchDouyinCategory,
   freshnessBonus,
   itemAgeDays,
   filterRecentItems,

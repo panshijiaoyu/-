@@ -19,7 +19,7 @@ const routes: Array<{ path: string; expect: string[] }> = [
   { path: '/compose', expect: ['选择一篇文章开始创作'] },
   { path: `/compose/${articleId}`, expect: ['结构化正文', '排版风格', '事实核查'] },
   { path: '/materials', expect: ['排版风格库（6 套）', '配图库', '品牌 VI'] },
-  { path: '/xhs', expect: ['小红书图文工坊', '联网推荐 · 小红书今日选题', '文案精细化管理', '图集管理'] },
+  { path: '/xhs', expect: ['小红书图文工坊', '联网推荐 · 小红书今日选题', '借鉴：小红书 + 抖音', '文案精细化管理', '图集管理'] },
   { path: '/reference', expect: ['参考情报使用说明', '二创角度建议'] },
   { path: '/publish', expect: ['待发布', '已排期', '已发布', '发布记录', '导出'] },
   { path: '/data', expect: ['两平台指标口径不同，不可相加', '录入数据', '文章表现排行'] },

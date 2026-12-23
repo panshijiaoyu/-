@@ -312,14 +312,17 @@ export default function XhsStudio() {
       <section className="card card-pad">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-[17px] font-semibold tracking-tight text-[#1F2933]">联网推荐 · 小红书今日选题</h2>
+              <span className="chip bg-[#FDECEC] text-[11.5px] text-[#C0392B]">
+                <Sparkles size={12} /> 借鉴：小红书 + 抖音
+              </span>
               <span className="chip bg-[#EEF2F8] text-[11.5px] text-[#2C4E7A]">
                 <Search size={12} /> {topicsEngine === 'llm' ? '联网 + 大模型' : topicsEngine === 'rule' ? '联网 + 规则合成' : '联网检索'}
               </span>
             </div>
             <p className="mt-1.5 text-[13px] text-[#6B7280]">
-              实时检索全网最新信息，按「小红书口语化短标题（≤20 字）+ 收藏价值」筛选 3 条；点「一键出笔记」自动生成标题、正文、话题与图集卡片。
+              主要借鉴「小红书笔记 + 抖音短视频」的爆款选题与表达（真实经历 / 避雷 / 上岸经验 / 备考打卡），并结合当日联网检索与抖音热榜，筛选 3 条小红书口播短标题（≤20 字）；点「一键出笔记」自动生成标题、正文、话题与图集卡片。
             </p>
           </div>
           <button type="button" disabled={!writable || Boolean(busy)} onClick={handleTopics} className="btn-primary">
@@ -331,7 +334,7 @@ export default function XhsStudio() {
         {xhsTopics.length === 0 ? (
           <EmptyState
             text="暂无小红书向的待采纳选题"
-            hint="点击右上角「联网生成 3 条小红书选题」，或到「智能选题」采纳"
+            hint="点击右上角「联网生成 3 条小红书选题」，借鉴小红书 + 抖音的爆款笔记与短视频表达，或到「智能选题」采纳"
             action={
               <button type="button" className="btn-primary btn-sm" onClick={() => navigate('/topics')}>
                 去智能选题生成今日选题 <ArrowRight size={13} />
@@ -370,15 +373,20 @@ export default function XhsStudio() {
                   ))}
                 </ul>
                 {topic.sourceUrl ? (
-                  <a
-                    href={topic.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2.5 inline-flex items-center gap-1 truncate text-[11.5px] text-[#2C4E7A] underline decoration-dotted hover:text-[#1F3A5F]"
-                    title={topic.basisTitle ?? topic.sourceUrl}
-                  >
-                    <ExternalLink size={11} /> {topic.basisTitle ? topic.basisTitle.slice(0, 26) : topic.sourceUrl.slice(0, 36)}
-                  </a>
+                  <div className="mt-2.5 flex items-center gap-1.5">
+                    <span className="chip flex-none bg-[#F0F2F5] text-[10.5px] text-[#6B7280]" title={`来源：${topic.source}`}>
+                      {topic.source}
+                    </span>
+                    <a
+                      href={topic.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-w-0 items-center gap-1 truncate text-[11.5px] text-[#2C4E7A] underline decoration-dotted hover:text-[#1F3A5F]"
+                      title={topic.basisTitle ?? topic.sourceUrl}
+                    >
+                      <ExternalLink size={11} className="flex-none" /> {topic.basisTitle ? topic.basisTitle.slice(0, 26) : topic.sourceUrl.slice(0, 36)}
+                    </a>
+                  </div>
                 ) : null}
                 <div className="mt-3.5 flex items-center gap-2 border-t border-[#F0F2F5] pt-3">
                   <button type="button" disabled={!writable || Boolean(busy)} onClick={() => ignoreTopic(topic.id)} className="btn-quiet btn-sm">

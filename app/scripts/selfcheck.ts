@@ -1942,8 +1942,8 @@ assert(
     engineSrc14.includes('if (direction)') &&
     engineSrc14.includes('throw new EngineError(`未知的选题方向：${direction}`, 400)') &&
     engineSrc14.includes('direction: dirDef.key') &&
-    (engineSrc14.match(/const recencyCutoff = new Date\(Date\.now\(\) - TOPIC_RECENCY_DAYS \* 86400000\)/g) ?? []).length >= 2 &&
-    (engineSrc14.match(/srcAge > TOPIC_RECENCY_DAYS/g) ?? []).length >= 2 &&
+    (engineSrc14.match(/const recencyCutoff = new Date\(Date\.now\(\) - (?:TOPIC_RECENCY_DAYS|recencyDays) \* 86400000\)/g) ?? []).length >= 2 &&
+    (engineSrc14.match(/srcAge > (?:TOPIC_RECENCY_DAYS|recencyDays)/g) ?? []).length >= 2 &&
     /TOPIC_DIRECTIONS,\s*generateDirectionTopics,/.test(engineSrc14),
 )
 const engineClientSrc14 = readSrc('src/lib/engine.ts')
@@ -2217,6 +2217,72 @@ assert(
   `busy=${String(busyWhileNews)} busyDir=${String(busyDirWhileNews)} queued=${String(queuedAfterCert)} calls=${queueCalls
     .map((c) => String(c.direction))
     .join(',')} news=${queueState.directionPools.news?.items.length ?? 0} cert=${queueState.directionPools.cert?.items.length ?? 0} busyEnd=${String(queueState.busy)}`,
+)
+
+/* ---------- 15. 小红书联网：主要借鉴 小红书 + 抖音 ---------- */
+const xhsPageSrc15 = readSrc('src/pages/XhsStudio.tsx')
+const engineSrc15 = readSrc('server/engine.mjs')
+const CAT_KEYS_15 = ['考证规划', '校招求职', '职业发展', '银行面试', '岗位认知', '学习方法', '在职提升']
+assert(
+  '小红书借鉴（静态）：7 个板块都有小红书/抖音口吻检索词（经验/真实/避雷/上岸/备考），不再只走招聘站式关键词',
+  CAT_KEYS_15.every((k) => {
+    const qs = engineTest.XHS_UGC_QUERIES[k]?.(2026) ?? []
+    return qs.length >= 3 && qs.every((q: string) => /经验|真实|避雷|上岸|备考|日常|分享/.test(q))
+  }) && Object.keys(engineTest.XHS_HOOKS).length === 7,
+)
+assert(
+  '小红书借鉴（排序）：小红书/抖音/抖音热榜来源优先于经验社区，银行官网/招聘站/百科显著降权',
+  engineTest.xhsSourceRank('https://www.xiaohongshu.com/explore/abc', '小红书') === 8 &&
+    engineTest.xhsSourceRank('https://www.douyin.com/video/123', '抖音') === 8 &&
+    engineTest.xhsSourceRank('https://www.douyin.com/search/x', '抖音热榜') === 9 &&
+    engineTest.xhsSourceRank('https://www.zhihu.com/question/1', '知乎') === 4 &&
+    engineTest.xhsSourceRank('https://www.icbc.com.cn/', '中国工商银行') === -3 &&
+    engineTest.xhsSourceRank('https://www.jobui.com/gangwei/x/', '职友集') === -4,
+)
+const bestXhs15 = engineTest.pickBestItem(
+  [
+    { title: '中国工商银行中国网站', url: 'https://www.icbc.com.cn/', snippet: '中国工商银行官方门户', site: '中国工商银行' },
+    { title: '银行面试被问缺点怎么答？真实经验', url: 'https://www.xiaohongshu.com/explore/1', snippet: '银行面试真实经验分享', site: '小红书' },
+  ],
+  'xhs',
+)
+assert(
+  '小红书借鉴（选源）：同候选中优先选小红书/抖音经验内容而非银行官网',
+  bestXhs15?.url === 'https://www.xiaohongshu.com/explore/1',
+)
+assert(
+  '小红书借鉴（抖音热榜）：只保留银行/财经/求职/考证相关在榜话题，娱乐类丢弃并映射板块',
+  engineTest.filterDouyinHotWords([
+    { word: '存款利率下调', hot_value: 100 },
+    { word: '银行秋招 面试 经验', hot_value: 50 },
+    { word: '某明星演唱会', hot_value: 999 },
+  ]).length === 2 &&
+    engineTest.matchDouyinCategory('存款利率下调') === '岗位认知' &&
+    engineTest.matchDouyinCategory('银行秋招 面试 经验') === '校招求职' &&
+    engineTest.matchDouyinCategory('某明星演唱会') === '',
+)
+assert(
+  '小红书借鉴（提示词）：xhs 选题提示词要求借鉴小红书笔记 + 抖音短视频爆款表达与爆款结构，并标注借鉴来源',
+  engineSrc15.includes('小红书笔记 + 抖音短视频') &&
+    engineSrc15.includes('标题借鉴小红书爆款笔记标题 + 抖音口播钩子') &&
+    engineSrc15.includes('小红书/抖音借鉴点') &&
+    engineSrc15.includes('fetchDouyinHotCandidates') &&
+    engineSrc15.includes('XHS_UGC_QUERIES') &&
+    engineSrc15.includes('借鉴来源 ·'),
+)
+assert(
+  '小红书借鉴（页面）：/xhs 联网推荐标明借鉴小红书 + 抖音，卡片展示来源标签',
+  xhsPageSrc15.includes('借鉴：小红书 + 抖音') &&
+    xhsPageSrc15.includes('小红书笔记 + 抖音短视频') &&
+    xhsPageSrc15.includes('topic.source'),
+)
+assert(
+  '小红书借鉴（时效与兜底）：xhs 经验类内容放宽到近 180 天，并接入头条搜索作为必应泛化时的第二顺位来源',
+  engineSrc15.includes('const recencyDays = plat === \'xhs\' ? Math.max(TOPIC_RECENCY_DAYS, 180) : TOPIC_RECENCY_DAYS') &&
+    engineSrc15.includes('filterRecentItems(rel, recencyDays)') &&
+    engineSrc15.includes('async function searchToutiao') &&
+    engineSrc15.includes("{ id: 'toutiao', label: '头条搜索（免密钥）'") &&
+    engineTest.xhsSourceRank('https://www.nowcoder.com/discuss/1', '牛客网') === 4,
 )
 
 const failed = results.filter((r) => r.startsWith('FAIL'))
