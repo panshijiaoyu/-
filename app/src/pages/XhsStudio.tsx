@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import { canWrite, useAppStore } from '../store/useAppStore'
-import type { Topic, XhsCardKind, XhsCardLayout, XhsCardPlan, XhsModuleIcon, XhsModuleKey, XhsPaletteKey, XhsSceneKey } from '../types'
+import type { Article, Topic, XhsCardKind, XhsCardLayout, XhsCardPlan, XhsModuleIcon, XhsModuleKey, XhsPaletteKey, XhsSceneKey } from '../types'
 import XhsCardView from '../components/XhsCardView'
 import EmptyState from '../components/EmptyState'
 import StatusBadge from '../components/StatusBadge'
@@ -154,12 +154,61 @@ export default function XhsStudio() {
     await refreshDailyBatch({ platform: 'xhs' })
   }
 
-  const handleFromTopic = async (topic: Topic) => {
-    const article = await generateXhsFromTopic(topic.id)
-    if (article) {
-      setSelectedId(article.id)
-      window.setTimeout(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  /**
+   * 每张选题卡的「一键出笔记」各是各的状态：
+   * 点击哪张只让哪张显示生成中，其余卡片保持可点（依次排队），各自生成各自的小红书笔记。
+   * 底层仍走 store 单任务锁，队列逐条执行，避免同一时刻并发写入 store。
+   */
+  const [topicJobs, setTopicJobs] = useState<Record<string, 'queued' | 'running'>>({})
+  const topicQueueRef = useRef<string[]>([])
+  const topicRunningRef = useRef(false)
+  const topicActive = Object.keys(topicJobs).length > 0
+
+  const runTopicQueue = async () => {
+    if (topicRunningRef.current) return
+    topicRunningRef.current = true
+    try {
+      while (topicQueueRef.current.length) {
+        const topicId = topicQueueRef.current[0]
+        // 等待页面其他全局生成任务（联网刷新 / 批量配图等）结束，避免与 store 单任务锁冲突而误报失败
+        while (useAppStore.getState().busy) {
+          await new Promise<void>((resolve) => {
+            const unsub = useAppStore.subscribe((s) => {
+              if (!s.busy) {
+                unsub()
+                resolve()
+              }
+            })
+          })
+        }
+        setTopicJobs((prev) => ({ ...prev, [topicId]: 'running' }))
+        let article: Article | null = null
+        try {
+          article = await generateXhsFromTopic(topicId)
+        } finally {
+          topicQueueRef.current = topicQueueRef.current.filter((id) => id !== topicId)
+          setTopicJobs((prev) => {
+            const next = { ...prev }
+            delete next[topicId]
+            return next
+          })
+        }
+        if (article) {
+          setSelectedId(article.id)
+          window.setTimeout(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+        }
+      }
+    } finally {
+      topicRunningRef.current = false
     }
+  }
+
+  const handleFromTopic = (topic: Topic) => {
+    if (!topic.sourceUrl) return
+    if (topicJobs[topic.id] || topicQueueRef.current.includes(topic.id)) return
+    setTopicJobs((prev) => ({ ...prev, [topic.id]: 'queued' }))
+    topicQueueRef.current.push(topic.id)
+    void runTopicQueue()
   }
 
   /* ---------------- 笔记编辑 ---------------- */
@@ -326,7 +375,7 @@ export default function XhsStudio() {
               主要借鉴「小红书笔记 + 抖音短视频」的爆款选题与表达（真实经历 / 避雷 / 上岸经验 / 备考打卡），并结合当日联网检索与抖音热榜，筛选 3 条小红书口播短标题（≤20 字）；点「一键出笔记」自动生成标题、正文、话题与图集卡片。
             </p>
           </div>
-          <button type="button" disabled={!writable || Boolean(busy)} onClick={handleTopics} className="btn-primary">
+          <button type="button" disabled={!writable || Boolean(busy) || topicActive} onClick={handleTopics} className="btn-primary">
             {generatingTopics ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
             {generatingTopics ? '联网检索中…' : '联网生成 3 条小红书选题'}
           </button>
@@ -390,19 +439,40 @@ export default function XhsStudio() {
                   </div>
                 ) : null}
                 <div className="mt-3.5 flex items-center gap-2 border-t border-[#F0F2F5] pt-3">
-                  <button type="button" disabled={!writable || Boolean(busy)} onClick={() => ignoreTopic(topic.id)} className="btn-quiet btn-sm">
+                  <button
+                    type="button"
+                    disabled={!writable || Boolean(topicJobs[topic.id]) || (Boolean(busy) && !topicActive)}
+                    onClick={() => ignoreTopic(topic.id)}
+                    className="btn-quiet btn-sm"
+                  >
                     忽略
                   </button>
                   <button
                     type="button"
-                    disabled={!writable || Boolean(busy) || !topic.sourceUrl}
-                    title={topic.sourceUrl ? '一键生成小红书笔记与图集卡片' : '来源待补：无来源选题禁用写稿（FR-71 ②）'}
+                    disabled={!writable || Boolean(topicJobs[topic.id]) || (Boolean(busy) && !topicActive) || !topic.sourceUrl}
+                    title={
+                      topicJobs[topic.id]
+                        ? '正在为该选题单独生成笔记，不影响其他选题'
+                        : topic.sourceUrl
+                          ? '一键生成小红书笔记与图集卡片（仅生成这一条选题）'
+                          : '来源待补：无来源选题禁用写稿（FR-71 ②）'
+                    }
                     onClick={() => handleFromTopic(topic)}
                     className="btn-primary btn-sm flex-1"
                     style={{ background: '#C0392B' }}
                   >
-                    {busy ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}
-                    {topic.sourceUrl ? '一键出笔记' : '来源待补 · 禁写稿'}
+                    {topicJobs[topic.id] === 'running' ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <Wand2 size={13} />
+                    )}
+                    {topic.sourceUrl
+                      ? topicJobs[topic.id] === 'running'
+                        ? '生成中…'
+                        : topicJobs[topic.id] === 'queued'
+                          ? '排队中…'
+                          : '一键出笔记'
+                      : '来源待补 · 禁写稿'}
                   </button>
                 </div>
               </article>

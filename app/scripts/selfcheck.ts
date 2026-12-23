@@ -1275,7 +1275,7 @@ assert(
 )
 assert(
   'QA-R3-02：XhsStudio 一键出笔记后切到新笔记编辑区（废弃工作台已移除）',
-  readSrc('src/pages/XhsStudio.tsx').includes('generateXhsFromTopic(topic.id)') &&
+  readSrc('src/pages/XhsStudio.tsx').includes('await generateXhsFromTopic(topicId)') &&
     readSrc('src/pages/XhsStudio.tsx').includes('setSelectedId(article.id)') &&
     !readSrc('src/pages/XhsStudio.tsx').includes('reloadXhsWorkbench'),
 )
@@ -2520,6 +2520,15 @@ assert(
     pageSrc16.includes('numbered') &&
     pageSrc16.includes('moduleLabel') &&
     pageSrc16.includes("?? 'knowledge'"),
+)
+assert(
+  '小红书选题「一键出笔记」按选题各自独立：每张卡只看自己的任务状态，逐条排队生成各自笔记，不再共用全局 busy 转圈',
+  pageSrc16.includes('topicJobs') &&
+    pageSrc16.includes("topicJobs[topic.id] === 'running'") &&
+    pageSrc16.includes("topicJobs[topic.id] === 'queued'") &&
+    pageSrc16.includes('runTopicQueue') &&
+    pageSrc16.includes('topicQueueRef') &&
+    !pageSrc16.includes('{busy ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}'),
 )
 
 const failed = results.filter((r) => r.startsWith('FAIL'))
