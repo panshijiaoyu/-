@@ -1,7 +1,53 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, Plus, Trash2, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2, X } from 'lucide-react'
 import type { Block, BlockType } from '../types'
-import { createBlock, blockTypeLabel } from '../store/useAppStore'
+import { createBlock, blockTypeLabel, useAppStore } from '../store/useAppStore'
+
+/** 本地图片 → 压缩后的 dataURL（最长边 1200，JPEG，校验尺寸与大小） */
+function readImageAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('仅支持图片文件'))
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      reject(new Error('图片过大（超过 10 MB），请压缩后再上传'))
+      return
+    }
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('读取图片失败，请重试'))
+    reader.onload = () => {
+      const img = new Image()
+      img.onerror = () => reject(new Error('无法解析该图片文件'))
+      img.onload = () => {
+        const w = img.naturalWidth
+        const h = img.naturalHeight
+        if (w < 200 || h < 200) {
+          reject(new Error(`图片尺寸过小（${w}×${h}），请上传不小于 200×200 的图片`))
+          return
+        }
+        const scale = Math.min(1, 1200 / Math.max(w, h))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(w * scale))
+        canvas.height = Math.max(1, Math.round(h * scale))
+        const ctx = canvas.getContext('2d')
+        if (!ctx) {
+          reject(new Error('当前浏览器不支持图片压缩，请改用外链地址'))
+          return
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        const out = canvas.toDataURL('image/jpeg', 0.85)
+        if (out.length > 1_500_000) {
+          reject(new Error('图片压缩后仍过大，请换一张更小的图片或改用外链地址'))
+          return
+        }
+        resolve(out)
+      }
+      img.src = String(reader.result ?? '')
+    }
+    reader.readAsDataURL(file)
+  })
+}
 
 interface AutoTextareaProps {
   value: string
@@ -46,6 +92,18 @@ interface Props {
 
 export default function BlockEditor({ blocks, onChange, disabled = false }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const notify = useAppStore((s) => s.notify)
+
+  const handleBlockImage = async (file: File | undefined | null, block: Block) => {
+    if (!file) return
+    try {
+      const dataUrl = await readImageAsDataUrl(file)
+      update(block.id, { imageUrl: dataUrl })
+      notify('图片已插入正文（已压缩为最长边 1200）', 'success')
+    } catch (err) {
+      notify((err as Error).message || '图片上传失败，请重试', 'error')
+    }
+  }
 
   const update = (id: string, patch: Partial<Block>) => {
     onChange(blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)))
@@ -211,13 +269,36 @@ export default function BlockEditor({ blocks, onChange, disabled = false }: Prop
 
           {block.type === 'image' ? (
             <div className="space-y-1.5">
-              <input
-                value={block.imageUrl ?? ''}
-                disabled={disabled}
-                onChange={(e) => update(block.id, { imageUrl: e.target.value })}
-                placeholder="图片地址（https://…），留空则渲染为占位框"
-                className="w-full rounded-lg border border-[#E6E8EC] px-2 py-1.5 text-[12.5px] outline-none focus:border-[#1F3A5F] disabled:cursor-not-allowed"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={block.imageUrl ?? ''}
+                  disabled={disabled}
+                  onChange={(e) => update(block.id, { imageUrl: e.target.value })}
+                  placeholder="图片地址（https://…）或点击右侧上传本地图片"
+                  className="min-w-[180px] flex-1 rounded-lg border border-[#E6E8EC] px-2 py-1.5 text-[12.5px] outline-none focus:border-[#1F3A5F] disabled:cursor-not-allowed"
+                />
+                <label
+                  className={`btn-ghost btn-sm flex-none ${disabled ? 'pointer-events-none opacity-40' : 'cursor-pointer'}`}
+                  title="上传本地图片（自动压缩，支持 200×200 以上）"
+                >
+                  <ImagePlus size={13} /> 上传图片
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={disabled}
+                    className="hidden"
+                    onChange={(e) => {
+                      void handleBlockImage(e.target.files?.[0], block)
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+              </div>
+              {block.imageUrl ? (
+                <div className="overflow-hidden rounded-lg border border-[#E6E8EC] bg-[#F5F6F8]">
+                  <img src={block.imageUrl} alt={block.caption || '正文配图'} className="max-h-[200px] w-full object-contain" />
+                </div>
+              ) : null}
               <input
                 value={block.caption ?? ''}
                 disabled={disabled}

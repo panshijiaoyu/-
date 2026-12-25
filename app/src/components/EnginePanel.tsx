@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Globe, Image as ImageIcon, Layers, Loader2, Search, Server, Sparkles, WifiOff } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Globe, Image as ImageIcon, Layers, Loader2, Search, Server, Sparkles, WifiOff } from 'lucide-react'
 import { contentEngine, ENGINE_CHANGED_EVENT, type EngineStatus } from '../lib/engine'
 import { engineHint } from '../lib/llmConfig'
 import { useAppStore } from '../store/useAppStore'
@@ -10,6 +10,7 @@ export default function EnginePanel() {
   const [status, setStatus] = useState<EngineStatus | null>(null)
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<string>('')
+  const [testAt, setTestAt] = useState<string>('')
   const assetManifest = useAppStore((s) => s.assetManifest)
   const hint = engineHint(status)
 
@@ -38,6 +39,7 @@ export default function EnginePanel() {
     } catch (err) {
       setTestResult(`检索失败：${(err as Error).message}`)
     } finally {
+      setTestAt(new Date().toLocaleTimeString('zh-CN', { hour12: false }))
       setTesting(false)
     }
   }
@@ -52,9 +54,9 @@ export default function EnginePanel() {
             {status === null ? '检测中…' : status.available ? '引擎在线' : '引擎离线（纯静态）'}
           </span>
         </div>
-        <button type="button" className="btn-ghost btn-sm" disabled={testing} onClick={handleTest}>
+        <button type="button" className={testResult && !testResult.startsWith('检索成功') ? 'btn-primary btn-sm' : 'btn-ghost btn-sm'} disabled={testing} onClick={handleTest}>
           {testing ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
-          {testing ? '检索中…' : '测试联网检索'}
+          {testing ? '测试中…' : testResult ? '重新测试' : '测试联网检索'}
         </button>
       </div>
       <p className="mt-1.5 text-[13px] leading-relaxed text-[#6B7280]">
@@ -79,8 +81,31 @@ export default function EnginePanel() {
       </div>
 
       {testResult ? (
-        <div className={`mt-3 rounded-lg px-3 py-2 text-[12px] leading-relaxed ${testResult.startsWith('检索成功') ? 'bg-[#EDF7F1] text-[#1B7A43]' : 'bg-[#FDF3F2] text-[#B42318]'}`}>
-          {testResult}
+        <div
+          role="status"
+          className={`mt-3 flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[12.5px] leading-relaxed ${
+            testResult.startsWith('检索成功')
+              ? 'border-[#BFE3CC] bg-[#EDF7F1] text-[#1B7A43]'
+              : 'border-[#F3C6C2] bg-[#FDF3F2] text-[#B42318]'
+          }`}
+        >
+          {testResult.startsWith('检索成功') ? (
+            <CheckCircle2 size={16} className="mt-0.5 flex-none" />
+          ) : (
+            <AlertTriangle size={16} className="mt-0.5 flex-none" />
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="font-medium">
+              {testResult.startsWith('检索成功') ? '连通性测试通过' : '连通性测试失败'}
+              {testAt ? <span className="ml-2 text-[11px] font-normal opacity-70">测试时间 {testAt}</span> : null}
+            </div>
+            <div className="mt-1 break-words">{testResult}</div>
+            {!testResult.startsWith('检索成功') ? (
+              <div className="mt-1 text-[11.5px] opacity-90">
+                请确认通过 <code>npm run dev</code> / <code>npm run preview</code> / Docker 启动（/api/engine/* 可用），或检查本机网络后点击右上角「重新测试」。
+              </div>
+            ) : null}
+          </div>
         </div>
       ) : null}
 

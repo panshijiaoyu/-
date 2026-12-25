@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Check, ImagePlus, Layers, Palette, Plus, Star, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Check, ImagePlus, Layers, Palette, Plus, Search, Star, Trash2, Upload } from 'lucide-react'
 import { canAdmin, useAppStore } from '../store/useAppStore'
 import type { ImageAsset, PaletteKey, SceneKey, StyleTheme } from '../types'
 import SampleTag from '../components/SampleTag'
@@ -9,7 +9,68 @@ import { shortDateTime } from '../lib/formatDate'
 import { ASSET_MATRIX_SIZE, IMAGE_SPEC, paletteLabel, sceneLabel } from '../lib/config'
 import { resolve } from '../lib/assetManifest'
 
-function AssetImage({ asset, onDelete, disabled = false }: { asset: ImageAsset; onDelete: () => void; disabled?: boolean }) {
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+const MAX_STORED_DATA_URL = 1_800_000
+
+function parseTags(input: string): string[] {
+  return Array.from(new Set(input.split(/[,，\s]+/).map((t) => t.trim()).filter(Boolean))).slice(0, 6)
+}
+
+/** 读取本地图片并压缩到最长边 1280（JPEG），返回尺寸与 dataURL */
+function compressImage(file: File): Promise<{ dataUrl: string; width: number; height: number }> {
+  return new Promise((resolvePromise, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('读取文件失败，请重试'))
+    reader.onload = () => {
+      const img = new Image()
+      img.onerror = () => reject(new Error('无法解析该图片文件，请更换图片'))
+      img.onload = () => {
+        const w = img.naturalWidth
+        const h = img.naturalHeight
+        if (w < 200 || h < 200) {
+          reject(new Error(`图片尺寸过小（${w}×${h}），请上传不小于 200×200 的图片`))
+          return
+        }
+        if (w > 6000 || h > 6000) {
+          reject(new Error(`图片尺寸过大（${w}×${h}），请上传不超过 6000×6000 的图片`))
+          return
+        }
+        const scale = Math.min(1, 1280 / Math.max(w, h))
+        const outW = Math.max(1, Math.round(w * scale))
+        const outH = Math.max(1, Math.round(h * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = outW
+        canvas.height = outH
+        const ctx = canvas.getContext('2d')
+        if (!ctx) {
+          reject(new Error('当前浏览器不支持图片压缩'))
+          return
+        }
+        ctx.drawImage(img, 0, 0, outW, outH)
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
+        if (dataUrl.length > MAX_STORED_DATA_URL) {
+          reject(new Error('图片压缩后仍过大，请换一张更小的图片或改用外链地址'))
+          return
+        }
+        resolvePromise({ dataUrl, width: w, height: h })
+      }
+      img.src = String(reader.result ?? '')
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
+function AssetImage({
+  asset,
+  onDelete,
+  disabled = false,
+  referencedTitles,
+}: {
+  asset: ImageAsset
+  onDelete: () => void
+  disabled?: boolean
+  referencedTitles: string[]
+}) {
   const [failed, setFailed] = useState(false)
   return (
     <div className="group overflow-hidden rounded-xl border border-[#E6E8EC] bg-white">
@@ -24,6 +85,9 @@ function AssetImage({ asset, onDelete, disabled = false }: { asset: ImageAsset; 
             className="h-full w-full object-cover"
           />
         )}
+        <span className="absolute left-2 top-2 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-[#3A4655] shadow-card">
+          {asset.source === 'upload' ? '本地上传' : '外链'}
+        </span>
         <button
           type="button"
           onClick={onDelete}
@@ -36,8 +100,32 @@ function AssetImage({ asset, onDelete, disabled = false }: { asset: ImageAsset; 
       </div>
       <div className="px-3 py-2">
         <div className="truncate text-[12.5px] font-medium text-[#1F2933]">{asset.name}</div>
-        <div className="mt-0.5 truncate text-[11px] text-[#9AA3AF]" title={asset.url}>
-          {asset.url}
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#9AA3AF]">
+          {asset.width && asset.height ? (
+            <span>
+              {asset.width}×{asset.height}
+            </span>
+          ) : null}
+          <span
+            className={`chip text-[10px] ${
+              referencedTitles.length > 0 ? 'bg-[#EEF2F8] text-[#2C4E7A]' : 'bg-[#F0F2F5] text-[#9AA3AF]'
+            }`}
+            title={referencedTitles.length > 0 ? `被引用：${referencedTitles.join('、')}` : '暂无文章引用该配图'}
+          >
+            {referencedTitles.length > 0 ? `被 ${referencedTitles.length} 篇文章引用` : '未被引用'}
+          </span>
+        </div>
+        {asset.tags && asset.tags.length > 0 ? (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {asset.tags.map((t) => (
+              <span key={t} className="chip bg-[#F5F6F8] text-[10px] text-[#6B7280]">
+                #{t}
+              </span>
+            ))}
+          </div>
+        ) : null}
+        <div className="mt-1 truncate text-[11px] text-[#9AA3AF]" title={asset.source === 'upload' ? `本地图片数据（${asset.url.length} 字符）` : asset.url}>
+          {asset.source === 'upload' ? `本地图片 · ${Math.round(asset.url.length / 1024)} KB` : asset.url}
         </div>
       </div>
     </div>
@@ -118,9 +206,15 @@ export default function Materials() {
   const assetManifest = useAppStore((s) => s.assetManifest)
   const loadAssetManifest = useAppStore((s) => s.loadAssetManifest)
   const toggleAssetEnabled = useAppStore((s) => s.toggleAssetEnabled)
+  const articles = useAppStore((s) => s.articles)
 
   const [url, setUrl] = useState('')
   const [name, setName] = useState('')
+  const [tagsInput, setTagsInput] = useState('')
+  const [imgKeyword, setImgKeyword] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+  const fileRef = useRef<HTMLInputElement | null>(null)
   const [matrixSelection, setMatrixSelection] = useState<{ scene: SceneKey; palette: PaletteKey } | null>(null)
   const admin = canAdmin(role)
 
@@ -133,10 +227,63 @@ export default function Materials() {
   const aiAssets = entries.filter((e) => e.source === 'imagegen')
   const coveredCombos = new Set(aiAssets.filter((e) => e.enabled !== false).map((e) => `${e.scene}__${e.palette}`)).size
 
+  // 每张配图被哪些文章引用（image 块 imageUrl 或正文文本包含该地址）
+  const refsByImage = useMemo(() => {
+    const map = new Map<string, string[]>()
+    images.forEach((img) => {
+      const titles = articles
+        .filter((a) => a.blocks.some((b) => b.imageUrl === img.url || (b.text ?? '').includes(img.url)))
+        .map((a) => a.title || '（未命名文章）')
+      map.set(img.id, titles)
+    })
+    return map
+  }, [images, articles])
+
+  const filteredImages = useMemo(() => {
+    const kw = imgKeyword.trim().toLowerCase()
+    if (!kw) return images
+    return images.filter((img) =>
+      [img.name, img.url, ...(img.tags ?? [])].some((v) => v.toLowerCase().includes(kw)),
+    )
+  }, [images, imgKeyword])
+
   const handleAdd = () => {
-    if (addImage(url, name)) {
+    if (addImage(url, name, { tags: parseTags(tagsInput), source: 'url' })) {
       setUrl('')
       setName('')
+      setTagsInput('')
+    }
+  }
+
+  const handleUpload = async (file: File | undefined | null) => {
+    if (!file) return
+    setUploadError('')
+    if (!file.type.startsWith('image/')) {
+      setUploadError(`仅支持图片文件（当前为 ${file.type || '未知类型'}）`)
+      return
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadError(`文件过大（${(file.size / 1024 / 1024).toFixed(1)} MB），请上传 10 MB 以内的图片`)
+      return
+    }
+    setUploading(true)
+    try {
+      const { dataUrl, width, height } = await compressImage(file)
+      const ok = addImage(dataUrl, name || file.name.replace(/\.[^.]+$/, ''), {
+        tags: parseTags(tagsInput),
+        width,
+        height,
+        source: 'upload',
+      })
+      if (ok) {
+        setName('')
+        setTagsInput('')
+      }
+    } catch (err) {
+      setUploadError((err as Error).message || '图片上传失败，请重试')
+    } finally {
+      setUploading(false)
+      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -179,42 +326,97 @@ export default function Materials() {
               <SampleTag />
             </div>
             <p className="mt-1.5 text-[13px] text-[#6B7280]">
-              输入图片地址即可加入素材库；加载失败会自动显示占位，不影响排版。
+              支持本地上传（自动压缩到最长边 1280，校验 200×200 ~ 6000×6000）或输入图片地址；可加标签，卡片会显示被哪些文章引用。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => void handleUpload(e.target.files?.[0])}
+            />
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={role === 'VIEWER' || uploading}
+              className="btn-primary btn-sm"
+            >
+              <Upload size={14} /> {uploading ? '处理中…' : '上传本地图片'}
+            </button>
+            <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               disabled={role === 'VIEWER'}
-              placeholder="https://… 图片地址"
-              className="input w-[300px] py-1.5 text-[13px]"
+              placeholder="或粘贴 https://… 图片地址"
+              className="input w-[260px] py-1.5 text-[13px]"
             />
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={role === 'VIEWER'}
               placeholder="名称（可选）"
-              className="input w-[150px] py-1.5 text-[13px]"
+              className="input w-[130px] py-1.5 text-[13px]"
             />
-            <button type="button" onClick={handleAdd} disabled={role === 'VIEWER'} className="btn-primary btn-sm">
-              <Plus size={14} /> 添加
+            <input
+              value={tagsInput}
+              onChange={(e) => setTagsInput(e.target.value)}
+              disabled={role === 'VIEWER'}
+              placeholder="标签，逗号分隔"
+              className="input w-[140px] py-1.5 text-[13px]"
+            />
+            <button type="button" onClick={handleAdd} disabled={role === 'VIEWER'} className="btn-ghost btn-sm">
+              <Plus size={14} /> 添加外链
             </button>
           </div>
         </div>
 
+        {uploadError ? (
+          <div className="mt-3 rounded-lg bg-[#FDF3F2] px-3 py-2 text-[12px] text-[#B42318]" role="alert">
+            {uploadError}
+          </div>
+        ) : null}
+
+        {images.length > 0 ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9AA3AF]" />
+              <input
+                value={imgKeyword}
+                onChange={(e) => setImgKeyword(e.target.value)}
+                placeholder="按名称 / 标签 / 地址筛选配图"
+                className="input w-[240px] py-1.5 pl-7 text-[13px]"
+              />
+            </div>
+            {imgKeyword ? <span className="text-[11.5px] text-[#9AA3AF]">命中 {filteredImages.length} / {images.length} 张</span> : null}
+          </div>
+        ) : null}
+
         {images.length === 0 ? (
           <div className="mt-4 rounded-xl border border-dashed border-[#D9DEE6] px-4 py-10 text-center text-[13px] text-[#6B7280]">
-            配图库为空，添加第一张图片吧
+            配图库为空，上传或添加第一张图片吧
+          </div>
+        ) : filteredImages.length === 0 ? (
+          <div className="mt-4 rounded-xl border border-dashed border-[#D9DEE6] px-4 py-8 text-center text-[13px] text-[#6B7280]">
+            没有符合「{imgKeyword}」的配图，换个关键词或清空筛选
           </div>
         ) : (
           <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {images.map((asset) => (
-              <AssetImage key={asset.id} asset={asset} onDelete={() => removeImage(asset.id)} disabled={role === 'VIEWER'} />
+            {filteredImages.map((asset) => (
+              <AssetImage
+                key={asset.id}
+                asset={asset}
+                onDelete={() => removeImage(asset.id)}
+                disabled={role === 'VIEWER'}
+                referencedTitles={refsByImage.get(asset.id) ?? []}
+              />
             ))}
           </div>
         )}
-        <p className="mt-3 text-[11.5px] text-[#9AA3AF]">共 {images.length} 张 · 最近添加 {shortDateTime(images[0]?.createdAt)}</p>
+        <p className="mt-3 text-[11.5px] text-[#9AA3AF]">
+          共 {images.length} 张 · 最近添加 {shortDateTime(images[0]?.createdAt)} · 本地上传图片保存在浏览器本地存储，单张已压缩，建议单张不超过约 1.5 MB
+        </p>
       </section>
 
       {/* 场景素材库（6 场景 × 5 配色矩阵 · AI 预生成底图） */}

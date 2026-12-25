@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarClock, CheckCircle2, Download, FilePlus2, Send } from 'lucide-react'
+import { CalendarClock, CheckCircle2, Download, FilePlus2, Search, Send } from 'lucide-react'
 import { canWrite, useAppStore } from '../store/useAppStore'
-import type { Article } from '../types'
+import type { Article, Platform, PublishRecord } from '../types'
 import PlatformBadge from '../components/PlatformBadge'
 import StatusBadge from '../components/StatusBadge'
 import EmptyState from '../components/EmptyState'
 import SampleTag from '../components/SampleTag'
-import { dayOffset, shortDateTime } from '../lib/formatDate'
-import { exportWechatHtml, exportXhsBundle, buildAiLabelText } from '../lib/exportHtml'
+import { dayOffset, shortDateTime, today } from '../lib/formatDate'
+import { downloadFile, exportWechatHtml, exportXhsBundle, buildAiLabelText } from '../lib/exportHtml'
 import { canBeReady, checkPlatformLimits } from '../lib/guards'
 
 type TabKey = 'ready' | 'scheduled' | 'published'
@@ -27,6 +27,7 @@ export default function Publish() {
   const aiLabelTemplate = useAppStore((s) => s.aiLabelTemplate)
   const role = useAppStore((s) => s.role)
   const schedulePublish = useAppStore((s) => s.schedulePublish)
+  const schedulePublishMany = useAppStore((s) => s.schedulePublishMany)
   const markPublished = useAppStore((s) => s.markPublished)
   const notify = useAppStore((s) => s.notify)
   const platformRules = useAppStore((s) => s.platformRules)
@@ -34,8 +35,39 @@ export default function Publish() {
 
   const [tab, setTab] = useState<TabKey>('ready')
   const [scheduleMap, setScheduleMap] = useState<Record<string, string>>({})
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [batchAt, setBatchAt] = useState(`${dayOffset(1)}T09:00`)
+  const [recordKeyword, setRecordKeyword] = useState('')
+  const [recordPlatform, setRecordPlatform] = useState<'all' | Platform>('all')
+  const [recordStatus, setRecordStatus] = useState<'all' | PublishRecord['status']>('all')
 
   const writable = canWrite(role)
+
+  const filteredRecords = useMemo(() => {
+    const kw = recordKeyword.trim().toLowerCase()
+    return [...publishRecords]
+      .sort((a, b) => (b.scheduledAt ?? b.publishedAt ?? '').localeCompare(a.scheduledAt ?? a.publishedAt ?? ''))
+      .filter((r) => {
+        if (recordPlatform !== 'all' && r.platform !== recordPlatform) return false
+        if (recordStatus !== 'all' && r.status !== recordStatus) return false
+        if (kw && !r.title.toLowerCase().includes(kw)) return false
+        return true
+      })
+  }, [publishRecords, recordKeyword, recordPlatform, recordStatus])
+
+  const handleExportRecords = () => {
+    const esc = (v: string): string => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const lines = [
+      ['标题', '平台', '状态', '排期时间', '发布时间', '导出类型'].map(esc).join(','),
+      ...filteredRecords.map((r) =>
+        [r.title, r.platform === 'wechat' ? '公众号' : '小红书', r.status === 'published' ? '已发布' : '已排期', r.scheduledAt ?? '', r.publishedAt ?? '', r.exportType ?? '']
+          .map(esc)
+          .join(','),
+      ),
+    ]
+    downloadFile(`发布记录_${today()}.csv`, `\uFEFF${lines.join('\n')}`, 'text/csv;charset=utf-8')
+    notify(`已导出 ${filteredRecords.length} 条发布记录（CSV）`, 'success')
+  }
 
   const readyList = useMemo(() => articles.filter((a) => a.status === 'READY'), [articles])
   const scheduledList = useMemo(() => articles.filter((a) => a.status === 'SCHEDULED'), [articles])
@@ -73,6 +105,25 @@ export default function Publish() {
     return rec?.scheduledAt ?? '—'
   }
 
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+  const allReadySelected = readyList.length > 0 && readyList.every((a) => selectedIds.includes(a.id))
+  const toggleSelectAllReady = () => {
+    setSelectedIds(allReadySelected ? [] : readyList.map((a) => a.id))
+  }
+  const selectedReady = readyList.filter((a) => selectedIds.includes(a.id))
+  const handleBatchSchedule = () => {
+    const ids = selectedReady.map((a) => a.id)
+    if (ids.length === 0) return
+    schedulePublishMany(ids, batchAt.replace('T', ' '))
+    setSelectedIds([])
+  }
+  const handleBatchExport = () => {
+    if (selectedReady.length === 0) return
+    selectedReady.forEach((a) => handleExport(a))
+  }
+
   return (
     <div className="space-y-5">
       <section className="card overflow-hidden">
@@ -82,7 +133,10 @@ export default function Publish() {
               <button
                 key={t.key}
                 type="button"
-                onClick={() => setTab(t.key)}
+                onClick={() => {
+                  setTab(t.key)
+                  setSelectedIds([])
+                }}
                 className={`tab-btn ${
                   tab === t.key ? 'bg-[#EEF2F8] text-[#1F3A5F]' : 'text-[#6B7280] hover:text-[#1F2933]'
                 }`}
@@ -100,6 +154,46 @@ export default function Publish() {
         </div>
 
         <div className="p-5">
+          {tab === 'ready' && readyList.length > 0 ? (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#E6E8EC] bg-[#F9FAFC] px-3 py-2.5">
+              <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-[#1F2933]">
+                <input
+                  type="checkbox"
+                  checked={allReadySelected}
+                  onChange={toggleSelectAllReady}
+                  className="h-4 w-4 accent-[#1F3A5F]"
+                />
+                全选待发布（{readyList.length}）
+              </label>
+              <span className="text-[12px] text-[#9AA3AF]">已选 {selectedIds.length} 篇</span>
+              <span className="mx-1 h-4 w-px bg-[#E6E8EC]" />
+              <span className="text-[12px] text-[#6B7280]">统一排期时间</span>
+              <input
+                type="datetime-local"
+                value={batchAt}
+                disabled={!writable}
+                onChange={(e) => setBatchAt(e.target.value)}
+                className="input w-[190px] py-1.5 text-[13px]"
+              />
+              <button
+                type="button"
+                className="btn-primary btn-sm"
+                disabled={!writable || selectedIds.length === 0}
+                onClick={handleBatchSchedule}
+              >
+                <CalendarClock size={13} /> 批量排期（{selectedIds.length}）
+              </button>
+              <button
+                type="button"
+                className="btn-ghost btn-sm"
+                disabled={selectedIds.length === 0}
+                onClick={handleBatchExport}
+              >
+                <Download size={13} /> 批量导出（{selectedIds.length}）
+              </button>
+              <span className="text-[11.5px] text-[#9AA3AF]">批量排期逐篇复检事实 / 合规 / 平台限制门禁，未通过的自动跳过并提示原因</span>
+            </div>
+          ) : null}
           {lists[tab].length === 0 ? (
             <EmptyState
               text={`暂无${TABS.find((t) => t.key === tab)?.label}文章`}
@@ -113,6 +207,15 @@ export default function Publish() {
                 return (
                 <article key={article.id} className="rounded-xl border border-[#E6E8EC] p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
+                    {tab === 'ready' ? (
+                      <input
+                        type="checkbox"
+                        aria-label={`选择 ${article.title}`}
+                        checked={selectedIds.includes(article.id)}
+                        onChange={() => toggleSelect(article.id)}
+                        className="mt-1.5 h-4 w-4 flex-none accent-[#1F3A5F]"
+                      />
+                    ) : null}
                     <div className="min-w-[260px] flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-[14.5px] font-semibold text-[#1F2933]">{article.title || '（未填写标题）'}</h3>
@@ -133,6 +236,9 @@ export default function Publish() {
                         ) : null}
                         <span>退回 {article.returnCount} 次</span>
                       </div>
+                      {article.lastReturnReason ? (
+                        <div className="mt-1 line-clamp-2 text-[11.5px] text-[#9A6B18]">最近退回原因：{article.lastReturnReason}</div>
+                      ) : null}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -229,9 +335,45 @@ export default function Publish() {
         <div className="flex items-center justify-between px-5 py-4">
           <div>
             <div className="section-title">发布记录</div>
-            <p className="mt-1 text-xs text-[#6B7280]">排期与发布动作都会在这里留痕</p>
+            <p className="mt-1 text-xs text-[#6B7280]">排期与发布动作都会在这里留痕 · 支持搜索 / 筛选 / 导出</p>
           </div>
-          <span className="text-[12px] text-[#6B7280]">共 {publishRecords.length} 条</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[12px] text-[#6B7280]">
+              筛选结果 {filteredRecords.length} / 全部 {publishRecords.length} 条
+            </span>
+            <button type="button" className="btn-ghost btn-sm" onClick={handleExportRecords} disabled={filteredRecords.length === 0}>
+              <Download size={13} /> 导出记录 CSV
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#F0F2F5] bg-[#F9FAFC] px-5 py-3">
+          <div className="relative">
+            <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9AA3AF]" />
+            <input
+              value={recordKeyword}
+              onChange={(e) => setRecordKeyword(e.target.value)}
+              placeholder="搜索发布记录标题"
+              className="input w-[210px] py-1.5 pl-7 text-[13px]"
+            />
+          </div>
+          <select
+            value={recordPlatform}
+            onChange={(e) => setRecordPlatform(e.target.value as 'all' | Platform)}
+            className="input w-[120px] py-1.5 text-[13px]"
+          >
+            <option value="all">全部平台</option>
+            <option value="wechat">公众号</option>
+            <option value="xhs">小红书</option>
+          </select>
+          <select
+            value={recordStatus}
+            onChange={(e) => setRecordStatus(e.target.value as 'all' | PublishRecord['status'])}
+            className="input w-[120px] py-1.5 text-[13px]"
+          >
+            <option value="all">全部状态</option>
+            <option value="scheduled">已排期</option>
+            <option value="published">已发布</option>
+          </select>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] border-t border-[#E6E8EC]">
@@ -246,16 +388,14 @@ export default function Publish() {
               </tr>
             </thead>
             <tbody>
-              {publishRecords.length === 0 ? (
+              {filteredRecords.length === 0 ? (
                 <tr>
                   <td className="td" colSpan={6}>
-                    <EmptyState text="暂无发布记录" />
+                    <EmptyState text="暂无发布记录" hint={publishRecords.length > 0 ? '调整搜索关键词或筛选条件' : '完成排期或发布后会自动留痕'} />
                   </td>
                 </tr>
               ) : (
-                [...publishRecords]
-                  .sort((a, b) => (b.scheduledAt ?? b.publishedAt ?? '').localeCompare(a.scheduledAt ?? a.publishedAt ?? ''))
-                  .map((rec) => (
+                filteredRecords.map((rec) => (
                     <tr key={rec.id} className="border-t border-[#F0F2F5] hover:bg-[#FBFCFD]">
                       <td className="td max-w-[340px]">
                         <div className="truncate font-medium text-[#1F2933]">{rec.title}</div>

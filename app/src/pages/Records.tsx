@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Filter, RotateCcw, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ChevronDown, Eye, Filter, RotateCcw, Trash2, X } from 'lucide-react'
 import { canWrite, useAppStore } from '../store/useAppStore'
+import type { RecordLog } from '../types'
 import ConfirmDialog from '../components/ConfirmDialog'
 import EmptyState from '../components/EmptyState'
 import { parseTime } from '../lib/formatDate'
@@ -12,6 +14,7 @@ interface ConfirmState {
   description: string
   detail: string
   confirmText: string
+  tone?: 'danger' | 'primary'
   onConfirm: () => void
 }
 
@@ -26,6 +29,7 @@ export default function Records() {
   const recordLogs = useAppStore((s) => s.recordLogs)
   const recycleBin = useAppStore((s) => s.recycleBin)
   const topics = useAppStore((s) => s.topics)
+  const articles = useAppStore((s) => s.articles)
   const role = useAppStore((s) => s.role)
   const notify = useAppStore((s) => s.notify)
   const deleteLogs = useAppStore((s) => s.deleteLogs)
@@ -44,8 +48,25 @@ export default function Records() {
   const [range, setRange] = useState('all')
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
+  /** 流水详情抽屉（可跳转到对应文章） */
+  const [detailLog, setDetailLog] = useState<RecordLog | null>(null)
 
   const writable = canWrite(role)
+
+  /** 操作人角色标识配色 */
+  const operatorTone = (operator: string): string => {
+    if (operator === '管理员') return 'bg-[#EEF2F8] text-[#1F3A5F]'
+    if (operator === '编辑部') return 'bg-[#EAF0FB] text-[#2C4E7A]'
+    if (operator === '系统') return 'bg-[#FBF5EA] text-[#9A6B18]'
+    return 'bg-[#F0F2F5] text-[#6B7280]'
+  }
+
+  /** 从流水标题里反查对应文章（标题包含关系，取最长匹配，标题过短不猜） */
+  const linkedArticleOf = (log: RecordLog | null) => {
+    if (!log) return null
+    const matches = articles.filter((a) => a.title && a.title.length >= 4 && log.title.includes(a.title))
+    return matches.sort((a, b) => b.title.length - a.title.length)[0] ?? null
+  }
 
   const types = useMemo(() => Array.from(new Set(recordLogs.map((l) => l.type))), [recordLogs])
   const statuses = useMemo(() => Array.from(new Set(recordLogs.map((l) => l.status))), [recordLogs])
@@ -196,15 +217,21 @@ export default function Records() {
     })
   }
 
-  const askRestore = (id: string, title: string) => {
+  const askRestore = (id: string, title: string, articleCount = 0) => {
     setConfirm({
-      title: '恢复记录',
-      description: `把「${title}」恢复回流水列表，时间会更新为当前时间。`,
-      detail: '影响条数：1 条（恢复）',
-      confirmText: '恢复',
+      title: articleCount > 0 ? '还原文章' : '恢复记录',
+      description:
+        articleCount > 0
+          ? `把「${title}」连同 ${articleCount} 篇文章一起还原回列表吗？文章会回到删除时的状态。`
+          : `把「${title}」恢复回流水列表，时间会更新为当前时间。`,
+      detail: articleCount > 0 ? `影响条数：1 条流水 + ${articleCount} 篇文章（还原）` : '影响条数：1 条（恢复）',
+      confirmText: articleCount > 0 ? `还原 ${articleCount} 篇` : '恢复',
+      tone: articleCount > 0 ? 'primary' : 'danger',
       onConfirm: () => restoreFromRecycle([id]),
     })
   }
+
+  const linkedArticle = linkedArticleOf(detailLog)
 
   return (
     <div className="space-y-5">
@@ -379,17 +406,30 @@ export default function Records() {
                             {log.status}
                           </span>
                         </td>
-                        <td className="td text-[12.5px] text-[#6B7280]">{log.operator}</td>
+                        <td className="td">
+                          <span className={`chip text-[11px] ${operatorTone(log.operator)}`}>{log.operator || '—'}</span>
+                        </td>
                         <td className="td text-right">
-                          <button
-                            type="button"
-                            disabled={!writable}
-                            onClick={() => askDeleteOne(log.id, log.title)}
-                            className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#FDF3F2] hover:text-[#B42318] disabled:opacity-30"
-                            title="删除（移入回收站）"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setDetailLog(log)}
+                              className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#EEF2F8] hover:text-[#1F3A5F]"
+                              title="查看详情"
+                              aria-label="查看详情"
+                            >
+                              <Eye size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!writable}
+                              onClick={() => askDeleteOne(log.id, log.title)}
+                              className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#FDF3F2] hover:text-[#B42318] disabled:opacity-30"
+                              title="删除（移入回收站）"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -443,18 +483,25 @@ export default function Records() {
                           <div className="truncate text-[#1F2933]" title={item.payload.title}>
                             {item.payload.title}
                           </div>
+                          {item.articles && item.articles.length > 0 ? (
+                            <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-[#EDF7F1] px-1.5 py-0.5 text-[10.5px] text-[#1B7A43]">
+                              含 {item.articles.length} 篇文章快照 · 可还原
+                            </span>
+                          ) : null}
                         </td>
                         <td className="td text-[12.5px] text-[#6B7280]">{item.payload.status}</td>
-                        <td className="td text-[12.5px] text-[#6B7280]">{item.payload.operator}</td>
+                        <td className="td">
+                          <span className={`chip text-[11px] ${operatorTone(item.payload.operator)}`}>{item.payload.operator}</span>
+                        </td>
                         <td className="td text-right">
                           <div className="flex items-center justify-end gap-1">
                             <button
                               type="button"
                               disabled={!writable}
                               className="btn-ghost btn-sm"
-                              onClick={() => askRestore(item.id, item.payload.title)}
+                              onClick={() => askRestore(item.id, item.payload.title, item.articles?.length ?? 0)}
                             >
-                              恢复
+                              {item.articles && item.articles.length > 0 ? '还原文章' : '恢复'}
                             </button>
                             <button
                               type="button"
@@ -476,11 +523,57 @@ export default function Records() {
         )}
       </section>
 
+      {/* 流水详情抽屉 */}
+      {detailLog ? (
+        <div className="fixed inset-0 z-[70] flex justify-end">
+          <div className="absolute inset-0 bg-[#101828]/25" onClick={() => setDetailLog(null)} aria-hidden />
+          <aside className="fade-in relative flex h-full w-[420px] max-w-[92vw] flex-col border-l border-[#E6E8EC] bg-white shadow-pop">
+            <div className="flex items-center justify-between border-b border-[#E6E8EC] px-4 py-3">
+              <div className="text-[14px] font-semibold text-[#1F2933]">流水详情</div>
+              <button type="button" className="btn-quiet p-1.5" onClick={() => setDetailLog(null)} title="关闭" aria-label="关闭详情">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex-1 space-y-4 overflow-y-auto p-4">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="chip bg-[#F0F2F5] text-[11px] text-[#6B7280]">{detailLog.type}</span>
+                <span className="chip bg-[#EEF2F8] text-[11px] text-[#2C4E7A]">{detailLog.status}</span>
+                <span className={`chip text-[11px] ${operatorTone(detailLog.operator)}`}>{detailLog.operator || '—'}</span>
+              </div>
+              <div>
+                <div className="label">操作内容</div>
+                <div className="rounded-lg bg-[#F9FAFC] px-3 py-2.5 text-[13px] leading-relaxed text-[#1F2933]">{detailLog.title}</div>
+              </div>
+              <dl className="grid grid-cols-[80px_1fr] gap-y-2 text-[12.5px]">
+                <dt className="text-[#9AA3AF]">时间</dt>
+                <dd className="text-[#3A4655]">{detailLog.time}</dd>
+                <dt className="text-[#9AA3AF]">流水 ID</dt>
+                <dd className="break-all font-mono text-[11.5px] text-[#6B7280]">{detailLog.id}</dd>
+              </dl>
+              {linkedArticle ? (
+                <div className="rounded-lg border border-[#E6E8EC] p-3">
+                  <div className="text-[11.5px] text-[#9AA3AF]">关联文章</div>
+                  <div className="mt-1 text-[13px] font-medium text-[#1F2933]">{linkedArticle.title}</div>
+                  <Link to={`/compose/${linkedArticle.id}`} className="btn-primary btn-sm mt-2" onClick={() => setDetailLog(null)}>
+                    打开文章
+                  </Link>
+                </div>
+              ) : (
+                <div className="rounded-lg bg-[#F9FAFC] px-3 py-2 text-[12px] text-[#9AA3AF]">
+                  这条流水没有可跳转的现存文章（可能已删除或与文章标题无关）。
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
+      ) : null}
+
       <ConfirmDialog
         open={confirm !== null}
         title={confirm?.title ?? ''}
         description={confirm?.description}
         detail={confirm?.detail}
+        tone={confirm?.tone}
         confirmText={confirm?.confirmText ?? '确认'}
         onCancel={() => setConfirm(null)}
         onConfirm={() => {

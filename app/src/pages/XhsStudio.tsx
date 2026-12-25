@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  GripVertical,
   Image as ImageIcon,
   Layers,
   Loader2,
@@ -24,6 +25,7 @@ import type { Article, Topic, XhsCardKind, XhsCardLayout, XhsCardPlan, XhsModule
 import XhsCardView from '../components/XhsCardView'
 import XhsOverviewView from '../components/XhsOverviewView'
 import EmptyState from '../components/EmptyState'
+import ConfirmDialog from '../components/ConfirmDialog'
 import StatusBadge from '../components/StatusBadge'
 import { contentEngine, ENGINE_CHANGED_EVENT, type EngineStatus } from '../lib/engine'
 import { canBeReady, checkPlatformLimits, liveCompliance, factsReady, resolvePlatformLimits } from '../lib/guards'
@@ -61,6 +63,7 @@ export default function XhsStudio() {
   const topics = useAppStore((s) => s.topics)
   const role = useAppStore((s) => s.role)
   const busy = useAppStore((s) => s.busy)
+  const topicRun = useAppStore((s) => s.topicRun)
   const platformRules = useAppStore((s) => s.platformRules)
   const complianceWords = useAppStore((s) => s.complianceWords)
   /** FR-74：小红书向选题统一走 `daily_topics_v1` 池（与智能选题同一生成链路，7 天去重） */
@@ -71,6 +74,8 @@ export default function XhsStudio() {
   const addXhsCard = useAppStore((s) => s.addXhsCard)
   const removeXhsCard = useAppStore((s) => s.removeXhsCard)
   const moveXhsCard = useAppStore((s) => s.moveXhsCard)
+  const reorderXhsCards = useAppStore((s) => s.reorderXhsCards)
+  const setXhsCardCover = useAppStore((s) => s.setXhsCardCover)
   const updateXhsCard = useAppStore((s) => s.updateXhsCard)
   const generateXhsCardImage = useAppStore((s) => s.generateXhsCardImage)
   const generateXhsImages = useAppStore((s) => s.generateXhsImages)
@@ -115,6 +120,7 @@ export default function XhsStudio() {
   const [selectedId, setSelectedId] = useState<string>(params.get('article') ?? '')
   const selected = xhsArticles.find((a) => a.id === selectedId) ?? xhsArticles.find((a) => a.id === params.get('article')) ?? xhsArticles[0]
   const [editingCardId, setEditingCardId] = useState<string | null>(null)
+  const [draggingCardId, setDraggingCardId] = useState<string | null>(null)
   const [tagInput, setTagInput] = useState('')
   const [exporting, setExporting] = useState<string | null>(null)
   const [urlInput, setUrlInput] = useState('')
@@ -152,6 +158,8 @@ export default function XhsStudio() {
   }, [topics])
 
   const generatingTopics = busy === 'topics'
+  /** 小红书向每日选题最近一次失败 / 空结果终态（仅展示 scope=daily；成功后自动清空） */
+  const xhsRun = topicRun && topicRun.scope === 'daily' ? topicRun : null
   const topicsEngine = useMemo(() => {
     const t = topics.find((x) => x.sourceUrl)
     return t ? t.engine ?? 'rule' : null
@@ -171,6 +179,14 @@ export default function XhsStudio() {
   const topicQueueRef = useRef<string[]>([])
   const topicRunningRef = useRef(false)
   const topicActive = Object.keys(topicJobs).length > 0
+  /** 危险操作二次确认（AI 拆解 / 重建图集 / 删除笔记） */
+  const [confirm, setConfirm] = useState<{
+    title: string
+    description: string
+    detail: string
+    confirmText: string
+    onConfirm: () => void
+  } | null>(null)
 
   const runTopicQueue = async () => {
     if (topicRunningRef.current) return
@@ -178,14 +194,24 @@ export default function XhsStudio() {
     try {
       while (topicQueueRef.current.length) {
         const topicId = topicQueueRef.current[0]
-        // 等待页面其他全局生成任务（联网刷新 / 批量配图等）结束，避免与 store 单任务锁冲突而误报失败
-        while (useAppStore.getState().busy) {
+        // 等待页面其他全局生成任务（联网刷新 / 批量配图等）结束，避免与 store 单任务锁冲突而误报失败；
+        // 最多等待 200s，超时后继续尝试（避免其他任务的 busy 异常时本队列永久停在「排队中」）
+        const startedAt = Date.now()
+        while (useAppStore.getState().busy && Date.now() - startedAt < 200000) {
           await new Promise<void>((resolve) => {
-            const unsub = useAppStore.subscribe((s) => {
-              if (!s.busy) {
-                unsub()
-                resolve()
-              }
+            let settled = false
+            let unsub: () => void = () => {}
+            let timer = 0
+            const done = () => {
+              if (settled) return
+              settled = true
+              window.clearTimeout(timer)
+              unsub()
+              resolve()
+            }
+            timer = window.setTimeout(done, 5000)
+            unsub = useAppStore.subscribe((s) => {
+              if (!s.busy) done()
             })
           })
         }
@@ -273,6 +299,19 @@ export default function XhsStudio() {
       setEditingCardId(id)
       window.setTimeout(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80)
     }
+  }
+
+  const handleDropOnCard = (targetId: string) => {
+    const fromId = draggingCardId
+    setDraggingCardId(null)
+    if (!selected || !fromId || fromId === targetId) return
+    const ids = cards.map((c) => c.id)
+    const from = ids.indexOf(fromId)
+    const to = ids.indexOf(targetId)
+    if (from < 0 || to < 0) return
+    ids.splice(from, 1)
+    ids.splice(to, 0, fromId)
+    reorderXhsCards(selected.id, ids)
   }
 
   const handleDeleteCard = (card: XhsCardPlan) => {
@@ -411,6 +450,25 @@ export default function XhsStudio() {
             {generatingTopics ? '联网检索中…' : '联网生成 3 条小红书选题'}
           </button>
         </div>
+
+        {xhsRun && !generatingTopics ? (
+          <div
+            role="status"
+            className={`mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-[12.5px] ${
+              xhsRun.status === 'failed' ? 'bg-[#FDF3F2] text-[#B42318]' : 'bg-[#FDF8EE] text-[#9A6B18]'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-1.5">
+              <AlertCircle size={13} className="flex-none" />
+              <span className="min-w-0 break-words">
+                {xhsRun.status === 'failed' ? '联网生成失败' : '本次未拿到新选题'}：{xhsRun.message}
+              </span>
+            </span>
+            <button type="button" disabled={!writable || Boolean(busy) || topicActive} onClick={() => void handleTopics()} className="btn-ghost btn-sm flex-none">
+              <RefreshCw size={13} /> 重试
+            </button>
+          </div>
+        ) : null}
 
         {xhsTopics.length === 0 ? (
           <EmptyState
@@ -584,7 +642,18 @@ export default function XhsStudio() {
                     <button
                       type="button"
                       disabled={!writable || Boolean(busy)}
-                      onClick={() => selected && generateXhsNote(selected.id)}
+                      onClick={() => {
+                        if (!selected) return
+                        setConfirm({
+                          title: 'AI 拆解笔记',
+                          description: `将用当前正文与事实重新生成「${selected.title || '未命名笔记'}」的标题、正文、话题与图集卡片。`,
+                          detail: `影响条数：1 篇。现有标题 / 正文 / ${selected.xhs?.cards?.length ?? 0} 张图集卡片会被覆盖（图集配图同被清空），不可撤销。`,
+                          confirmText: '确认重新拆解',
+                          onConfirm: () => {
+                            void generateXhsNote(selected.id)
+                          },
+                        })
+                      }}
                       className="btn-ghost btn-sm"
                       title="调用内容引擎把当前正文与事实重写为小红书笔记（标题/正文/话题/图集卡片）"
                     >
@@ -593,7 +662,16 @@ export default function XhsStudio() {
                     <button
                       type="button"
                       disabled={!writable || Boolean(busy)}
-                      onClick={handlePlanCards}
+                      onClick={() => {
+                        if (!selected) return
+                        setConfirm({
+                          title: '按正文重建图集',
+                          description: `将按当前正文重新分页生成「${selected.title || '未命名笔记'}」的图集卡片。`,
+                          detail: `影响条数：1 篇。现有 ${selected.xhs?.cards?.length ?? 0} 张卡片（含已生成的配图）会被覆盖，不可撤销。`,
+                          confirmText: '确认重建图集',
+                          onConfirm: handlePlanCards,
+                        })
+                      }}
                       className="btn-ghost btn-sm"
                       title="按当前正文自动分页重建图集卡片（会覆盖现有卡片与配图）"
                     >
@@ -602,7 +680,19 @@ export default function XhsStudio() {
                     <button
                       type="button"
                       disabled={!writable}
-                      onClick={() => deleteArticle(selected.id)}
+                      onClick={() => {
+                        if (!selected) return
+                        setConfirm({
+                          title: '删除笔记',
+                          description: `确定删除「${selected.title || '未命名笔记'}」吗？`,
+                          detail: '影响条数：1 篇。删除后可在「记录管理 · 回收站」还原（恢复后回到删除时的状态）。',
+                          confirmText: '确认删除',
+                          onConfirm: () => {
+                            deleteArticle(selected.id)
+                            setEditingCardId(null)
+                          },
+                        })
+                      }}
                       className="btn-quiet btn-sm text-[#B42318]"
                       title="删除这篇笔记"
                     >
@@ -791,7 +881,19 @@ export default function XhsStudio() {
                         const generating = busy === `img:${selected.id}:${card.id}` || card.imageStatus === 'generating'
                         const active = card.id === editingCardId
                         return (
-                          <div key={card.id} className={`group relative rounded-[16px] border-2 p-1.5 transition-colors ${active ? 'border-[#C0392B]' : 'border-transparent hover:border-[#E6E8EC]'}`}>
+                          <div
+                            key={card.id}
+                            onDragOver={(e) => {
+                              if (draggingCardId) e.preventDefault()
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault()
+                              handleDropOnCard(card.id)
+                            }}
+                            className={`group relative rounded-[16px] border-2 p-1.5 transition-colors ${active ? 'border-[#C0392B]' : 'border-transparent hover:border-[#E6E8EC]'} ${
+                              draggingCardId && draggingCardId !== card.id ? 'border-dashed border-[#C0392B]/50' : ''
+                            } ${draggingCardId === card.id ? 'opacity-50' : ''}`}
+                          >
                             <button type="button" onClick={() => setEditingCardId(active ? null : card.id)} className="block w-full cursor-pointer text-left" title="点击编辑这张卡片">
                               <XhsCardView card={card} index={i} total={cards.length} />
                             </button>
@@ -800,6 +902,7 @@ export default function XhsStudio() {
                             <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1">
                               <span className="rounded-md bg-black/45 px-1.5 py-0.5 text-[10.5px] font-medium text-white backdrop-blur-sm">
                                 {CARD_KIND_LABEL[card.kind]} · {String(i + 1).padStart(2, '0')}
+                                {i === 0 ? ' · 封面' : ''}
                               </span>
                             </div>
                             <div className="absolute right-3 top-3">
@@ -819,6 +922,19 @@ export default function XhsStudio() {
                             {/* 底部操作条 */}
                             <div className="mt-1.5 flex items-center justify-between gap-1 px-0.5">
                               <div className="flex items-center gap-0.5">
+                                <span
+                                  draggable={writable && !busy}
+                                  onDragStart={(e) => {
+                                    setDraggingCardId(card.id)
+                                    e.dataTransfer.effectAllowed = 'move'
+                                    e.dataTransfer.setData('text/plain', card.id)
+                                  }}
+                                  onDragEnd={() => setDraggingCardId(null)}
+                                  className={`rounded p-1 text-[#9AA3AF] ${writable && !busy ? 'cursor-grab hover:bg-[#F0F2F5]' : 'opacity-30'}`}
+                                  title="拖到另一张卡片上可调整顺序（也可用前移 / 后移）"
+                                >
+                                  <GripVertical size={13} />
+                                </span>
                                 <button type="button" disabled={!writable || i === 0} onClick={() => moveXhsCard(selected.id, card.id, -1)} className="rounded p-1 text-[#6B7280] hover:bg-[#F0F2F5] disabled:opacity-25" title="前移">
                                   <ArrowUp size={13} />
                                 </button>
@@ -833,6 +949,17 @@ export default function XhsStudio() {
                                 </button>
                               </div>
                               <div className="flex items-center gap-0.5">
+                                {i > 0 ? (
+                                  <button
+                                    type="button"
+                                    disabled={!writable}
+                                    onClick={() => setXhsCardCover(selected.id, card.id)}
+                                    className="rounded px-1.5 py-0.5 text-[11px] text-[#9A6B18] hover:bg-[#FDF8EE] disabled:opacity-30"
+                                    title="设为封面（移到第 1 张）"
+                                  >
+                                    设为封面
+                                  </button>
+                                ) : null}
                                 <button type="button" onClick={() => setEditingCardId(active ? null : card.id)} className={`rounded px-1.5 py-0.5 text-[11px] ${active ? 'bg-[#FDECEC] text-[#C0392B]' : 'text-[#6B7280] hover:bg-[#F0F2F5]'}`}>
                                   编辑
                                 </button>
@@ -1202,6 +1329,19 @@ export default function XhsStudio() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirm !== null}
+        title={confirm?.title ?? ''}
+        description={confirm?.description}
+        detail={confirm?.detail}
+        confirmText={confirm?.confirmText ?? '确认'}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          confirm?.onConfirm()
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

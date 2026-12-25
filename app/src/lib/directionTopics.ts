@@ -40,6 +40,8 @@ export interface EnsureDirectionResult {
   topics: Topic[]
   generated: boolean
   message?: string
+  /** 联网失败（区别于「本次未找到新选题」的空结果）；供界面展示失败终态与重试 */
+  failed?: boolean
 }
 
 /* ------------------------------------------------------------------ *
@@ -257,7 +259,7 @@ export async function ensureDirection(direction: string, opts: EnsureDirectionOp
   } catch (err) {
     const msg = (err as Error).message || '联网失败'
     if (existingValid && existing) {
-      return { pool: existing, topics: [], generated: false, message: `联网不可用，未生成新选题（${msg}）` }
+      return { pool: existing, topics: [], generated: false, failed: true, message: `联网不可用，未生成新选题（${msg}）` }
     }
     const degraded: DirectionTopicPool = {
       schemaVersion: 1,
@@ -273,6 +275,6 @@ export async function ensureDirection(direction: string, opts: EnsureDirectionOp
     const nextPools = readDirectionPools()
     nextPools[direction] = degraded
     setNamespaced(NS, nextPools)
-    return { pool: degraded, topics: [], generated: false, message: `联网不可用，未生成新选题（${msg}）` }
+    return { pool: degraded, topics: [], generated: false, failed: true, message: `联网不可用，未生成新选题（${msg}）` }
   }
 }

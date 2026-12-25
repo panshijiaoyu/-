@@ -2796,6 +2796,149 @@ assert(
     !engineSrc20.includes('仅允许本机页面修改'),
 )
 
+// ===== 12. 走查优化补充（2026-12-20）：数据收敛 / 防丢稿 / 危险操作 / 素材 / 发布 / 设置 =====
+useAppStore.setState({ role: 'ADMIN' })
+
+// 12.1 批量删除文章进回收站并可整批还原
+const walkA = S().createArticle({ title: '走查断言稿 A', platform: 'wechat' })!
+const walkB = S().createArticle({ title: '走查断言稿 B', platform: 'xhs' })!
+const walkDeleted = S().deleteArticles([walkA.id, walkB.id])
+assert(
+  '走查·批量删除文章：返回篇数、移出列表、回收站带文章快照',
+  walkDeleted === 2 &&
+    !byId(walkA.id) &&
+    !byId(walkB.id) &&
+    S().recycleBin.slice(0, 2).every((r) => (r.articles?.length ?? 0) === 1) &&
+    (S().recycleBin[0].payload.title ?? '').includes('删除文章'),
+)
+const batchRecycleIds = S().recycleBin.slice(0, 2).map((r) => r.id)
+S().restoreFromRecycle(batchRecycleIds)
+assert('走查·回收站还原：批量删除的两篇文章恢复回列表', Boolean(byId(walkA.id) && byId(walkB.id)))
+
+// 12.2 退回原因留痕
+const rejectTarget = S().articles.find((a) => a.status === 'HUMAN_REVIEWED' || a.status === 'READY')
+if (rejectTarget) {
+  S().rejectArticle(rejectTarget.id, '自检退回原因：数据未标来源')
+  assert(
+    '走查·退回原因留痕：写入 lastReturnReason 与操作流水',
+    byId(rejectTarget.id)?.lastReturnReason === '自检退回原因：数据未标来源' &&
+      (S().recordLogs[0]?.title ?? '').includes('原因：自检退回原因'),
+  )
+} else {
+  assert(
+    '走查·退回原因留痕：源码守卫（rejectArticle 写入 lastReturnReason 与流水原因）',
+    readSrc('src/store/useAppStore.ts').includes('lastReturnReason: trimmedReason') &&
+      readSrc('src/store/useAppStore.ts').includes('原因：${trimmedReason}') &&
+      readSrc('src/components/PublishSettingsPanel.tsx').includes('最近退回原因'),
+  )
+}
+assert(
+  '走查·发布页：批量排期 / 批量导出 / 退回原因展示',
+  readSrc('src/pages/Publish.tsx').includes('批量排期（') &&
+    readSrc('src/pages/Publish.tsx').includes('批量导出（') &&
+    readSrc('src/pages/Publish.tsx').includes('最近退回原因') &&
+    readSrc('src/pages/Publish.tsx').includes('schedulePublishMany'),
+)
+
+// 12.3 合规词库批量导入（去重 + 单条流水）
+const walkWordsBefore = S().complianceWords.length
+const walkImport1 = S().importComplianceWords([
+  { word: '走查断言词', group: '广告法极限词', level: 'block' },
+  { word: '走查断言词', group: '广告法极限词', level: 'block' },
+  { word: '', group: '广告法极限词', level: 'warn' },
+])
+assert(
+  '走查·词库批量导入：新增 1 条、跳过 2 条，并写入单条系统流水',
+  walkImport1.added === 1 &&
+    walkImport1.skipped === 2 &&
+    S().complianceWords.length === walkWordsBefore + 1 &&
+    (S().recordLogs[0]?.title ?? '').includes('批量导入合规词条') &&
+    S().recordLogs[0]?.type === '系统',
+)
+const walkImport2 = S().importComplianceWords([{ word: '走查断言词', group: '广告法极限词', level: 'block' }])
+assert('走查·词库批量导入：重复词条不再写入', walkImport2.added === 0 && walkImport2.skipped === 1)
+
+// 12.4 配图本地上传（dataURL + 标签 + 尺寸记录）
+const imgOk = S().addImage('data:image/png;base64,AAAA', '走查上传图', {
+  tags: ['封面', '自检'],
+  width: 1080,
+  height: 1440,
+  source: 'upload',
+})
+const latestImg = S().images[0]
+assert(
+  '走查·配图本地上传：接受 dataURL 并记录标签 / 尺寸 / 来源',
+  imgOk &&
+    latestImg.source === 'upload' &&
+    latestImg.width === 1080 &&
+    latestImg.height === 1440 &&
+    (latestImg.tags ?? []).includes('封面'),
+)
+assert('走查·配图地址校验：拒绝非法协议地址', S().addImage('javascript:alert(1)', '非法图') === false)
+
+// 12.5 小红书图集：设为封面 + 拖拽重排
+const xhsTarget = S().articles.find((a) => (a.xhs?.cards?.length ?? 0) >= 2)
+if (xhsTarget) {
+  const originalIds = (xhsTarget.xhs!.cards ?? []).map((c) => c.id)
+  S().setXhsCardCover(xhsTarget.id, originalIds[1])
+  const coverMoved = (byId(xhsTarget.id)?.xhs?.cards ?? []).map((c) => c.id)
+  assert('走查·小红书设为封面：第 2 张移到首位且顺序不乱', coverMoved[0] === originalIds[1] && coverMoved.length === originalIds.length)
+  S().reorderXhsCards(xhsTarget.id, originalIds)
+  const restored = (byId(xhsTarget.id)?.xhs?.cards ?? []).map((c) => c.id)
+  assert('走查·小红书拖拽重排：按传入顺序恢复原排列', restored.join(',') === originalIds.join(','))
+}
+assert(
+  '走查·小红书工坊：卡片拖拽手柄 / 设为封面 / 二次确认',
+  readSrc('src/pages/XhsStudio.tsx').includes('handleDropOnCard') &&
+    readSrc('src/pages/XhsStudio.tsx').includes('GripVertical') &&
+    readSrc('src/pages/XhsStudio.tsx').includes('设为封面') &&
+    readSrc('src/pages/XhsStudio.tsx').includes('onDrop='),
+)
+
+// 12.6 页面源码守卫：事实核查 / 编辑器 / 素材 / 设置 / 数据中心 / 首页
+assert(
+  '走查·事实核查：未核实论断高亮 + 来源可信度 + 正文锚点核对',
+  readSrc('src/components/FactCheckPanel.tsx').includes('pendingFacts') &&
+    readSrc('src/components/FactCheckPanel.tsx').includes('sourceTrust') &&
+    readSrc('src/components/FactCheckPanel.tsx').includes('anchorIssues') &&
+    readSrc('src/components/FactCheckPanel.tsx').includes('官方 / 权威来源'),
+)
+assert(
+  '走查·编辑器：图片块支持本地上传与压缩校验',
+  readSrc('src/components/BlockEditor.tsx').includes('readImageAsDataUrl') &&
+    readSrc('src/components/BlockEditor.tsx').includes('上传图片') &&
+    readSrc('src/components/BlockEditor.tsx').includes('handleBlockImage'),
+)
+assert(
+  '走查·素材中心：本地上传 / 标签 / 引用文章 / 矩阵筛选',
+  readSrc('src/pages/Materials.tsx').includes('压缩') &&
+    readSrc('src/pages/Materials.tsx').includes('上传本地图片') &&
+    readSrc('src/pages/Materials.tsx').includes('篇文章引用') &&
+    readSrc('src/pages/Materials.tsx').includes('AssetMatrix') &&
+    readSrc('src/components/AssetMatrix.tsx').includes('已禁用'),
+)
+assert(
+  '走查·系统设置：权限矩阵 / 词库搜索 / 批量导入导出 / 连通性结果醒目',
+  readSrc('src/pages/Settings.tsx').includes('PERMISSION_ROWS') &&
+    readSrc('src/pages/Settings.tsx').includes('handleImportWords') &&
+    readSrc('src/pages/Settings.tsx').includes('handleExportWords') &&
+    readSrc('src/pages/Settings.tsx').includes('wordKeyword') &&
+    readSrc('src/components/EnginePanel.tsx').includes('连通性测试'),
+)
+assert(
+  '走查·数据中心：录入与修改历史 + 批量导入 + 互动率',
+  readSrc('src/pages/DataCenter.tsx').includes('录入与修改历史') &&
+    readSrc('src/pages/DataCenter.tsx').includes('批量粘贴导入') &&
+    readSrc('src/pages/DataCenter.tsx').includes('互动率'),
+)
+assert(
+  '走查·首页：统计卡下钻 / 待办阻塞原因 / 最近文章搜索筛选与批量删除',
+  readSrc('src/pages/Dashboard.tsx').includes('blockerOf') &&
+    readSrc('src/pages/Dashboard.tsx').includes('deleteArticles') &&
+    readSrc('src/pages/Dashboard.tsx').includes('批量删除（') &&
+    readSrc('src/pages/Dashboard.tsx').includes('recentSelected'),
+)
+
 const failed = results.filter((r) => r.startsWith('FAIL'))
 console.log(results.join('\n'))
 console.log(`==== 合计 ${results.length} 项，通过 ${results.length - failed.length} 项，失败 ${failed.length} 项 ====`)

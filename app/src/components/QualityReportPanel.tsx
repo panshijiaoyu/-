@@ -30,11 +30,10 @@ export default function QualityReportPanel({ article, report, canWrite, onOverri
         <div className="flex items-center gap-2">
           <ShieldCheck size={16} className="text-[#1F3A5F]" />
           <span className="section-title">文章质量门禁（四口径机检）</span>
-          <span className="chip bg-[#F0F2F5] text-[11px] text-[#6B7280]">非生成稿，不适用</span>
+          <span className="chip bg-[#F0F2F5] text-[11px] text-[#6B7280]">人工撰写 · 无需机检</span>
         </div>
         <p className="mt-1.5 text-[13px] leading-relaxed text-[#6B7280]">
-          质量门禁适用于「联网选题 + 真实来源 → 自动生成」的公众号文章（FR-72）。
-          当前文章为人工撰写，继续走事实核查 / 合规预检 / AI 标识四项既有门禁。
+          这项机检只针对「联网选题 + 真实来源 → 自动生成」的公众号文章；当前文章为人工撰写，不需要过机检，照常完成事实核查、合规预检与 AI 标识即可。
         </p>
       </section>
     )

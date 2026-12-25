@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, Database, Download, Plus, Shield, Sparkles, Trash2, Users } from 'lucide-react'
+import { Check, CheckCircle2, Database, Download, Minus, Plus, Search, Shield, Sparkles, Trash2, Upload, Users } from 'lucide-react'
 import { ROLE_LABEL, canAdmin, useAppStore } from '../store/useAppStore'
 import type { ComplianceWord, Platform, Role } from '../types'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -31,6 +31,19 @@ const ROLE_DESC: Record<Role, { label: string; desc: string; tone: string }> = {
 
 const WORD_GROUPS: string[] = ['广告法极限词', '金融禁语', '导流违规', '转化引导', '虚假人设']
 
+/** 角色权限可视化矩阵（与 store 内 canWrite / canAdmin 守卫口径一致） */
+const PERMISSION_ROWS: Array<{ label: string; values: Record<Role, boolean> }> = [
+  { label: '创作 / 编辑文章、题材与素材', values: { ADMIN: true, EDITOR: true, VIEWER: false } },
+  { label: '事实核查 / 合规预检 / 提交人工复核 / 设为可发布', values: { ADMIN: true, EDITOR: true, VIEWER: false } },
+  { label: '退回修改 / 转为草稿', values: { ADMIN: true, EDITOR: true, VIEWER: false } },
+  { label: '排期 / 标记发布 / 生成分享链接', values: { ADMIN: true, EDITOR: true, VIEWER: false } },
+  { label: '删除 / 清空（进回收站）/ 还原', values: { ADMIN: true, EDITOR: true, VIEWER: false } },
+  { label: '维护平台规则 / 合规词库 / AI 标识 / 品牌 VI', values: { ADMIN: true, EDITOR: false, VIEWER: false } },
+  { label: '导出全部数据（JSON 备份）', values: { ADMIN: true, EDITOR: true, VIEWER: true } },
+  { label: '清空全部数据 / 重置为种子数据', values: { ADMIN: true, EDITOR: false, VIEWER: false } },
+  { label: '切换角色（演示）', values: { ADMIN: true, EDITOR: true, VIEWER: true } },
+]
+
 export default function Settings() {
   const role = useAppStore((s) => s.role)
   const platformRules = useAppStore((s) => s.platformRules)
@@ -41,16 +54,22 @@ export default function Settings() {
   const updatePlatformRule = useAppStore((s) => s.updatePlatformRule)
   const updatePlatformRuleVerify = useAppStore((s) => s.updatePlatformRuleVerify)
   const addComplianceWord = useAppStore((s) => s.addComplianceWord)
+  const importComplianceWords = useAppStore((s) => s.importComplianceWords)
   const removeComplianceWord = useAppStore((s) => s.removeComplianceWord)
   const setAiLabel = useAppStore((s) => s.setAiLabel)
   const exportAllData = useAppStore((s) => s.exportAllData)
   const resetAllData = useAppStore((s) => s.resetAllData)
+  const notify = useAppStore((s) => s.notify)
 
   const admin = canAdmin(role)
 
   const [newWord, setNewWord] = useState('')
   const [newGroup, setNewGroup] = useState(WORD_GROUPS[0])
   const [newLevel, setNewLevel] = useState<ComplianceWord['level']>('block')
+  const [wordKeyword, setWordKeyword] = useState('')
+  const [importOpen, setImportOpen] = useState(false)
+  const [importText, setImportText] = useState('')
+  const [importMsg, setImportMsg] = useState('')
   const [resetConfirm, setResetConfirm] = useState(false)
 
   const rulesByPlatform = useMemo(() => {
@@ -59,19 +78,64 @@ export default function Settings() {
     return map
   }, [platformRules])
 
+  const allGroups = useMemo(() => {
+    const extra = Array.from(new Set(complianceWords.map((w) => w.group))).filter((g) => !WORD_GROUPS.includes(g))
+    return [...WORD_GROUPS, ...extra]
+  }, [complianceWords])
+
   const wordsByGroup = useMemo(() => {
     const map = new Map<string, ComplianceWord[]>()
-    WORD_GROUPS.forEach((g) => map.set(g, []))
+    allGroups.forEach((g) => map.set(g, []))
     complianceWords.forEach((w) => {
       const list = map.get(w.group) ?? []
       list.push(w)
       map.set(w.group, list)
     })
     return map
-  }, [complianceWords])
+  }, [complianceWords, allGroups])
+
+  const kw = wordKeyword.trim().toLowerCase()
+  const matchedWordCount = useMemo(
+    () => complianceWords.filter((w) => !kw || w.word.toLowerCase().includes(kw) || w.group.toLowerCase().includes(kw)).length,
+    [complianceWords, kw],
+  )
 
   const handleAddWord = () => {
     if (addComplianceWord(newWord, newGroup, newLevel)) setNewWord('')
+  }
+
+  const handleExportWords = () => {
+    const esc = (v: string): string => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const lines = [
+      ['词', '分组', '级别'].map(esc).join(','),
+      ...complianceWords.map((w) => [w.word, w.group, w.level === 'block' ? 'block' : 'warn'].map(esc).join(',')),
+    ]
+    downloadFile(`合规词库_${today()}.csv`, `\uFEFF${lines.join('\n')}`, 'text/csv;charset=utf-8')
+    notify(`已导出 ${complianceWords.length} 条合规词条（CSV）`, 'success')
+  }
+
+  const handleImportWords = () => {
+    const lines = importText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#'))
+    const items = lines
+      .map((line) => {
+        const cols = line.split(/[,，\t]/).map((c) => c.trim())
+        const [word, rawGroup, rawLevel] = cols
+        if (/^(词|词汇|word)$/i.test(word ?? '')) return null
+        const group = rawGroup || WORD_GROUPS[0]
+        const level: ComplianceWord['level'] = /高危|阻断|block/i.test(rawLevel ?? '') ? 'block' : 'warn'
+        return { word: word ?? '', group, level }
+      })
+      .filter((i): i is { word: string; group: string; level: ComplianceWord['level'] } => Boolean(i && i.word))
+    if (items.length === 0) {
+      setImportMsg('没有解析到有效词条：每行一条，格式「词,分组,级别」，级别填 block（高危阻断）或 warn（提示）')
+      return
+    }
+    const result = importComplianceWords(items)
+    setImportMsg(`本次解析 ${items.length} 行：新增 ${result.added} 条，跳过 ${result.skipped} 条（空行、重复或缺少字段）`)
+    if (result.added > 0) setImportText('')
   }
 
   const handleExport = () => {
@@ -115,6 +179,38 @@ export default function Settings() {
           })}
         </div>
         <div className="mt-3 text-[12px] text-[#9AA3AF]">当前角色：{ROLE_LABEL[role]}</div>
+
+        {/* 权限可视化矩阵 */}
+        <div className="mt-4 overflow-x-auto rounded-xl border border-[#E6E8EC]">
+          <table className="w-full min-w-[620px]">
+            <thead className="bg-[#F9FAFC]">
+              <tr>
+                <th className="th">操作权限</th>
+                {(['ADMIN', 'EDITOR', 'VIEWER'] as Role[]).map((r) => (
+                  <th key={r} className="th w-[120px] text-center">
+                    {ROLE_DESC[r].label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {PERMISSION_ROWS.map((row) => (
+                <tr key={row.label} className="border-t border-[#F0F2F5]">
+                  <td className="td text-[#1F2933]">{row.label}</td>
+                  {(['ADMIN', 'EDITOR', 'VIEWER'] as Role[]).map((r) => (
+                    <td key={r} className="td text-center">
+                      {row.values[r] ? (
+                        <Check size={14} className="mx-auto text-[#1B7A43]" aria-label="允许" />
+                      ) : (
+                        <Minus size={14} className="mx-auto text-[#C0C7D2]" aria-label="禁止" />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* 平台规则 */}
@@ -195,14 +291,78 @@ export default function Settings() {
 
       {/* 合规词库 */}
       <section className="card card-pad">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Shield size={16} className="text-[#1F3A5F]" />
           <span className="section-title">合规词库管理</span>
-          <span className="text-[11.5px] text-[#9AA3AF]">共 {complianceWords.length} 条</span>
+          <span className="text-[11.5px] text-[#9AA3AF]">
+            共 {complianceWords.length} 条{kw ? ` · 匹配 ${matchedWordCount} 条` : ''}
+          </span>
         </div>
         <p className="mt-1.5 text-[13px] text-[#6B7280]">
-          高危词（block）命中即硬阻断；提示词（warn）命中只提示。词库在「内容创作 · 合规预检」中生效。
+          高危词（block）命中即硬阻断；提示词（warn）命中只提示。词库在「内容创作 · 合规预检」中生效。词条增删与批量导入都会写入操作流水（记录管理可查）。
         </p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9AA3AF]" />
+            <input
+              value={wordKeyword}
+              onChange={(e) => setWordKeyword(e.target.value)}
+              placeholder="搜索词条或分组"
+              className="input w-[200px] py-1.5 pl-7 text-[13px]"
+            />
+          </div>
+          <button type="button" className="btn-ghost btn-sm" onClick={handleExportWords} disabled={complianceWords.length === 0}>
+            <Download size={13} /> 导出词库 CSV
+          </button>
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={() => {
+              setImportOpen((v) => !v)
+              setImportMsg('')
+            }}
+            disabled={!admin}
+            title={admin ? '批量粘贴导入词条' : '仅管理员可导入'}
+          >
+            <Upload size={13} /> {importOpen ? '收起批量导入' : '批量导入'}
+          </button>
+        </div>
+
+        {importOpen ? (
+          <div className="mt-3 rounded-xl border border-[#E6E8EC] bg-[#F9FAFC] p-3">
+            <div className="text-[12px] font-medium text-[#1F2933]">批量导入词条</div>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-[#6B7280]">
+              每行一条，格式：<code className="text-[#1F3A5F]">词,分组,级别</code>。级别填 <code>block</code>（高危阻断）或 <code>warn</code>（提示），
+              分组可用：{WORD_GROUPS.join(' / ')}；重复或缺少词的条目自动跳过。
+            </p>
+            <textarea
+              value={importText}
+              disabled={!admin}
+              onChange={(e) => setImportText(e.target.value)}
+              rows={5}
+              placeholder={'稳赚不赔,广告法极限词,block\n保本保息,金融禁语,block\n加我微信,导流违规,warn'}
+              className="textarea mt-2 font-mono text-[12px]"
+            />
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button type="button" className="btn-primary btn-sm" onClick={handleImportWords} disabled={!admin || !importText.trim()}>
+                <Plus size={14} /> 解析并导入
+              </button>
+              <button
+                type="button"
+                className="btn-quiet btn-sm"
+                onClick={() => {
+                  setImportText(`稳赚不赔,${WORD_GROUPS[0]},block\n加我微信,导流违规,warn`)
+                  setImportMsg('')
+                }}
+                disabled={!admin}
+              >
+                填入示例
+              </button>
+              {importMsg ? <span className="text-[12px] text-[#3A4655]">{importMsg}</span> : null}
+            </div>
+          </div>
+        ) : null}
 
         <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#E6E8EC] bg-[#F9FAFC] p-3">
           <input
@@ -245,9 +405,17 @@ export default function Settings() {
           {!admin ? <span className="text-[12px] text-[#9A6B18]">仅管理员可维护词库</span> : null}
         </div>
 
+        {kw && matchedWordCount === 0 ? (
+          <div className="mt-4 rounded-xl border border-dashed border-[#D9DEE6] px-4 py-6 text-center text-[12.5px] text-[#6B7280]">
+            没有匹配「{wordKeyword}」的词条
+          </div>
+        ) : null}
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {WORD_GROUPS.map((group) => {
-            const list = wordsByGroup.get(group) ?? []
+          {allGroups.map((group) => {
+            const list = (wordsByGroup.get(group) ?? []).filter(
+              (w) => !kw || w.word.toLowerCase().includes(kw) || group.toLowerCase().includes(kw),
+            )
+            if (kw && list.length === 0) return null
             return (
               <div key={group} className="rounded-xl border border-[#E6E8EC] p-4">
                 <div className="flex items-center justify-between">

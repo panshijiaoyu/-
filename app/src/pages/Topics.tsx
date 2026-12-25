@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, ExternalLink, Filter, Globe, Lightbulb, Loader2, RefreshCw, Sparkles, Trash2, WifiOff } from 'lucide-react'
+import { AlertTriangle, ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Filter, Globe, Lightbulb, Loader2, RefreshCw, Search, Sparkles, Trash2, WifiOff } from 'lucide-react'
 import { useAppStore, canWrite } from '../store/useAppStore'
 import type { DirectionTopicPool, Platform, Topic } from '../types'
 import PlatformBadge from '../components/PlatformBadge'
@@ -25,6 +25,7 @@ export default function Topics() {
   const role = useAppStore((s) => s.role)
   const busy = useAppStore((s) => s.busy)
   const busyDirection = useAppStore((s) => s.busyDirection)
+  const topicRun = useAppStore((s) => s.topicRun)
   const directionPools = useAppStore((s) => s.directionPools)
   const ensureDirectionTopicsOnEnter = useAppStore((s) => s.ensureDirectionTopicsOnEnter)
   const refreshDirectionBatch = useAppStore((s) => s.refreshDirectionBatch)
@@ -84,21 +85,53 @@ export default function Topics() {
   const [statusFilter, setStatusFilter] = useState<'all' | Topic['status']>('all')
   const [platformFilter, setPlatformFilter] = useState<'all' | Platform>('all')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
+  const [keyword, setKeyword] = useState('')
+  const [sortBy, setSortBy] = useState<'default' | 'score' | 'date'>('default')
+  const [page, setPage] = useState(1)
   const [pendingDelete, setPendingDelete] = useState<Topic | null>(null)
+  const [pendingRestore, setPendingRestore] = useState<Topic | null>(null)
 
   const writable = canWrite(role)
   const generating = busy === 'topics'
 
   const categories = useMemo(() => Array.from(new Set(topics.map((t) => t.category))), [topics])
 
+  /** 当前方向（或全局）最近一次联网生成失败 / 空结果终态：给用户明确失败提示与重试入口 */
+  const activeRun = topicRun && (topicRun.scope === activeDir || topicRun.scope === 'all') ? topicRun : null
+
   const filtered = useMemo(() => {
-    return topics.filter((t) => {
+    const kw = keyword.trim().toLowerCase()
+    const list = topics.filter((t) => {
       if (statusFilter !== 'all' && t.status !== statusFilter) return false
       if (platformFilter !== 'all' && !t.platformFit.includes(platformFilter)) return false
       if (categoryFilter !== 'all' && t.category !== categoryFilter) return false
+      if (kw) {
+        const haystack = `${t.title} ${t.angle} ${t.category} ${t.source ?? ''} ${t.basisTitle ?? ''}`.toLowerCase()
+        if (!haystack.includes(kw)) return false
+      }
       return true
     })
-  }, [topics, statusFilter, platformFilter, categoryFilter])
+    if (sortBy === 'score') return [...list].sort((a, b) => b.score - a.score)
+    if (sortBy === 'date') return [...list].sort((a, b) => b.date.localeCompare(a.date) || b.score - a.score)
+    return list
+  }, [topics, statusFilter, platformFilter, categoryFilter, keyword, sortBy])
+
+  const PAGE_SIZE = 10
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const pagedTopics = useMemo(
+    () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filtered, safePage],
+  )
+
+  const handleRetryActive = () => {
+    if (busy) return
+    if (activePool && activePool.items.length > 0) {
+      void refreshDirectionBatch(activeDir)
+    } else {
+      void ensureDirectionTopicsOnEnter(activeDir)
+    }
+  }
 
   const stats = useMemo(() => {
     const total = topics.length
@@ -176,12 +209,34 @@ export default function Topics() {
           </div>
         </div>
 
+        {/* 联网失败 / 空结果终态：明确告知并允许重试（按钮已恢复可点，不会停在生成中） */}
+        {activeRun && !generating ? (
+          <div
+            role="status"
+            className={`mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-[12.5px] ${
+              activeRun.status === 'failed' ? 'bg-[#FDF3F2] text-[#B42318]' : 'bg-[#FDF8EE] text-[#9A6B18]'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-1.5">
+              <AlertTriangle size={13} className="flex-none" />
+              <span className="min-w-0 break-words">
+                {activeRun.status === 'failed' ? '联网生成失败' : '本次未拿到新选题'}：{activeRun.message}
+              </span>
+            </span>
+            <button type="button" disabled={!writable || Boolean(busy)} onClick={handleRetryActive} className="btn-ghost btn-sm flex-none">
+              <RefreshCw size={13} /> 重试
+            </button>
+          </div>
+        ) : null}
+
         {/* 方向菜单：点击切换查看各方向当日 3 条选题 */}
         <div role="tablist" aria-label="选题方向" className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl bg-[#F5F6F8] p-1.5">
           {TOPIC_DIRECTIONS.map((d) => {
             const p = poolOf(d.key)
             const n = p?.items.length ?? 0
             const active = d.key === activeDir
+            const failed =
+              !busy && n === 0 && topicRun !== null && (topicRun.scope === d.key || topicRun.scope === 'all') && topicRun.status === 'failed'
             return (
               <button
                 key={d.key}
@@ -197,10 +252,16 @@ export default function Topics() {
                 {d.label}
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10.5px] leading-none ${
-                    active ? 'bg-white/20 text-white' : n > 0 ? 'bg-[#EDF7F1] text-[#1B7A43]' : 'bg-white text-[#9AA3AF]'
+                    active
+                      ? 'bg-white/20 text-white'
+                      : failed
+                        ? 'bg-[#FBEAEA] text-[#B42318]'
+                        : n > 0
+                          ? 'bg-[#EDF7F1] text-[#1B7A43]'
+                          : 'bg-white text-[#9AA3AF]'
                   }`}
                 >
-                  {n > 0 ? `${n}/3` : '待生成'}
+                  {n > 0 ? `${n}/3` : busy && busyDirection === d.key ? '生成中' : failed ? '生成失败' : '待生成'}
                 </span>
               </button>
             )
@@ -226,6 +287,16 @@ export default function Topics() {
             <EmptyState
               text="今日暂无可用选题（联网降级）"
               hint="联网不可用或未拿到新选题，已保留空池、不使用旧选题冒充当日新选题。稍后可点右上角「换一批 / 生成全部方向」重试。"
+              action={
+                <button
+                  type="button"
+                  className="btn-primary btn-sm"
+                  disabled={!writable || Boolean(busy)}
+                  onClick={handleRetryActive}
+                >
+                  {generating ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} 重试联网生成
+                </button>
+              }
             />
           ) : (
             <EmptyState
@@ -362,9 +433,37 @@ export default function Topics() {
             <span className="flex items-center gap-1 text-xs text-[#6B7280]">
               <Filter size={13} /> 筛选
             </span>
+            <div className="relative">
+              <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9AA3AF]" />
+              <input
+                value={keyword}
+                onChange={(e) => {
+                  setKeyword(e.target.value)
+                  setPage(1)
+                }}
+                placeholder="搜索标题 / 角度 / 来源"
+                className="input w-[190px] py-1.5 pl-7 text-[13px]"
+              />
+            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as 'default' | 'score' | 'date')
+                setPage(1)
+              }}
+              className="input w-[130px] py-1.5 text-[13px]"
+              title="排序方式"
+            >
+              <option value="default">默认排序</option>
+              <option value="score">评分从高到低</option>
+              <option value="date">日期从新到旧</option>
+            </select>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as 'all' | Topic['status'])}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as 'all' | Topic['status'])
+                setPage(1)
+              }}
               className="input w-[112px] py-1.5 text-[13px]"
             >
               <option value="all">全部状态</option>
@@ -374,7 +473,10 @@ export default function Topics() {
             </select>
             <select
               value={platformFilter}
-              onChange={(e) => setPlatformFilter(e.target.value as 'all' | Platform)}
+              onChange={(e) => {
+                setPlatformFilter(e.target.value as 'all' | Platform)
+                setPage(1)
+              }}
               className="input w-[112px] py-1.5 text-[13px]"
             >
               <option value="all">全部平台</option>
@@ -383,7 +485,10 @@ export default function Topics() {
             </select>
             <select
               value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
+              onChange={(e) => {
+                setCategoryFilter(e.target.value)
+                setPage(1)
+              }}
               className="input w-[124px] py-1.5 text-[13px]"
             >
               <option value="all">全部分类</option>
@@ -417,7 +522,7 @@ export default function Topics() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((topic) => (
+                pagedTopics.map((topic) => (
                   <tr key={topic.id} className="border-t border-[#F0F2F5] hover:bg-[#FBFCFD]">
                     <td className="td max-w-[360px]">
                       <div className="truncate font-medium text-[#1F2933]">{topic.title}</div>
@@ -463,7 +568,8 @@ export default function Topics() {
                             type="button"
                             disabled={!writable}
                             className="btn-quiet btn-sm"
-                            onClick={() => resetTopicStatus(topic.id)}
+                            onClick={() => setPendingRestore(topic)}
+                            title="恢复为待采纳（会先确认）"
                           >
                             恢复待采纳
                           </button>
@@ -485,8 +591,35 @@ export default function Topics() {
             </tbody>
           </table>
         </div>
-        <div className="border-t border-[#F0F2F5] px-5 py-3 text-[11.5px] text-[#9AA3AF]">
-          共 {filtered.length} 条 / 全部 {topics.length} 条 · 最近生成时间 {shortDateTime(topics[0]?.date)}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F0F2F5] px-5 py-3 text-[11.5px] text-[#9AA3AF]">
+          <span>
+            共 {filtered.length} 条 / 全部 {topics.length} 条 · 最近生成时间 {shortDateTime(topics[0]?.date)}
+          </span>
+          {filtered.length > PAGE_SIZE ? (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                className="btn-ghost btn-sm disabled:opacity-40"
+                disabled={safePage <= 1}
+                onClick={() => setPage(safePage - 1)}
+                aria-label="上一页"
+              >
+                <ChevronLeft size={13} />
+              </button>
+              <span className="text-[12px] text-[#6B7280]">
+                第 {safePage} / {totalPages} 页
+              </span>
+              <button
+                type="button"
+                className="btn-ghost btn-sm disabled:opacity-40"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage(safePage + 1)}
+                aria-label="下一页"
+              >
+                <ChevronRight size={13} />
+              </button>
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -500,6 +633,20 @@ export default function Topics() {
         onConfirm={() => {
           if (pendingDelete) deleteTopic(pendingDelete.id)
           setPendingDelete(null)
+        }}
+      />
+
+      <ConfirmDialog
+        open={pendingRestore !== null}
+        title="恢复为待采纳"
+        description={`确定把「${pendingRestore?.title ?? ''}」恢复为待采纳状态吗？`}
+        detail="影响条数：1 条。恢复后该选题重新进入待采纳列表，可再次采纳或忽略。"
+        confirmText="确认恢复"
+        tone="primary"
+        onCancel={() => setPendingRestore(null)}
+        onConfirm={() => {
+          if (pendingRestore) resetTopicStatus(pendingRestore.id)
+          setPendingRestore(null)
         }}
       />
     </div>

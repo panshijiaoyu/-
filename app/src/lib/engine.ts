@@ -160,7 +160,8 @@ async function request<T>(path: string, init: RequestInit, timeoutMs = DEFAULT_T
     try {
       data = JSON.parse(text)
     } catch {
-      // 静态托管时 /api 可能回退到 index.html（200 但非 JSON）
+      // 网关 502 / 504 等会返回 HTML 错误页；静态托管时 /api 可能回退到 index.html（200 但非 JSON）
+      if (!res.ok) throw new Error(`内容引擎暂时不可用（HTTP ${res.status}），请稍后重试`)
       throw new EngineUnavailableError('内容引擎未启动（未检测到 /api/engine 响应）')
     }
     const obj = data as { ok?: boolean; error?: string }

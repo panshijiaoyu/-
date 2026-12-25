@@ -168,6 +168,8 @@ export interface Article {
   status: ArticleStatus
   facts: FactItem[]
   returnCount: number
+  /** 最近一次退回修改的原因（人工填写，留痕展示用） */
+  lastReturnReason?: string
   aiLabel: boolean
   aiLabelText?: string
   compliance?: ComplianceResult
@@ -259,11 +261,13 @@ export interface RecordLog {
   operator: string
 }
 
-/** 回收站条目（软删除的记录流水） */
+/** 回收站条目（软删除的记录流水；文章删除时附带文章快照，可还原） */
 export interface RecycleItem {
   id: string
   deletedAt: string
   payload: RecordLog
+  /** 被删除 / 清空的文章快照（单篇删除为 1 篇，清空全部为整批）；存在时可从回收站还原 */
+  articles?: Article[]
 }
 
 export interface ComplianceWord {
@@ -285,9 +289,17 @@ export interface PlatformRule {
 
 export interface ImageAsset {
   id: string
+  /** 外链 http(s) 地址或本地上传的 data:image/* 数据地址 */
   url: string
   name: string
   createdAt: string
+  /** 标签，便于检索 */
+  tags?: string[]
+  /** 图片原始尺寸（本地上传时校验并记录） */
+  width?: number
+  height?: number
+  /** 来源：外链 / 本地上传 */
+  source?: 'url' | 'upload'
 }
 
 export interface BrandConfig {

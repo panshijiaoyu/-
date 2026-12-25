@@ -271,6 +271,8 @@ export interface DailyTopicsResult {
   generated: boolean
   /** 降级 / 错误说明（断网时非空） */
   message?: string
+  /** true = 联网（网络 / 服务）失败；false 或空 = 仅未找到新选题 */
+  failed?: boolean
 }
 
 const GEN_FALLBACK: GenEngine = 'rule'
@@ -442,6 +444,7 @@ async function refreshBatchWithBackfill(opts: DailyTopicsOptions & { rotation: n
         pool: degraded,
         topics: [],
         generated: false,
+        failed: true,
         message: `联网不可用，未生成新选题（${networkError.message || '联网失败'}）`,
       }
     }
@@ -516,6 +519,7 @@ async function generate(opts: DailyTopicsOptions): Promise<DailyTopicsResult> {
       pool: degraded,
       topics: [],
       generated: false,
+      failed: true,
       message: `联网不可用，未生成新选题（${msg}）`,
     }
   }

@@ -22,6 +22,7 @@ export default function PublishSettingsPanel({ article, disabled = false }: Prop
   const aiTemplate = useAppStore((s) => s.aiLabelTemplate)
 
   const [scheduleAt, setScheduleAt] = useState(`${dayOffset(1)}T09:00`)
+  const [rejectReason, setRejectReason] = useState('')
 
   const scheduled = publishRecords.find((r) => r.articleId === article.id && r.status === 'scheduled')
   const sharePath = article.shareToken ? `${window.location.origin}/share/${article.shareToken}` : ''
@@ -57,12 +58,25 @@ export default function PublishSettingsPanel({ article, disabled = false }: Prop
             已终止，建议放弃该选题（退回已达 {MAX_RETURN_COUNT} 次）
           </p>
         ) : null}
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3">
+          <label className="label">退回原因（选填，会留痕到操作流水与发布页）</label>
+          <input
+            value={rejectReason}
+            disabled={disabled || !canReject}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="例：第 2 段数据缺少权威来源 / 标题有极限词"
+            className="input py-1.5 text-[13px]"
+          />
+        </div>
+        <div className="mt-2.5 flex items-center gap-2">
           <button
             type="button"
             disabled={disabled || !canReject}
             title={canReject ? '退回修改（计一次退回）' : '仅「已人工复核 / 可发布」状态可退回'}
-            onClick={() => rejectArticle(article.id)}
+            onClick={() => {
+              rejectArticle(article.id, rejectReason)
+              setRejectReason('')
+            }}
             className="btn-danger btn-sm"
           >
             <Undo2 size={13} /> 退回修改
@@ -77,6 +91,11 @@ export default function PublishSettingsPanel({ article, disabled = false }: Prop
             <RotateCcw size={13} /> 转为草稿
           </button>
         </div>
+        {article.lastReturnReason ? (
+          <p className="mt-2 rounded-lg bg-[#FDF8EE] px-2.5 py-2 text-[11.5px] leading-relaxed text-[#9A6B18]">
+            最近退回原因：{article.lastReturnReason}
+          </p>
+        ) : null}
         {article.status === 'REJECTED' ? (
           <p className="mt-2 text-[11.5px] text-[#9AA3AF]">当前为「已退回」，需先修改并重新提交人工复核，才能再次退回。</p>
         ) : null}

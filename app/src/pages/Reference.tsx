@@ -22,9 +22,14 @@ export default function ReferencePage() {
   const addTopicFromReference = useAppStore((s) => s.addTopicFromReference)
   const [platform, setPlatform] = useState<Platform>('wechat')
   const [imported, setImported] = useState<string[]>([])
+  const [sortBy, setSortBy] = useState<'score' | 'likes' | 'collects' | 'comments'>('score')
 
   const writable = canWrite(role)
-  const list = useMemo(() => references.filter((r) => r.platform === platform), [references, platform])
+  const list = useMemo(() => {
+    const base = references.filter((r) => r.platform === platform)
+    const sorted = [...base].sort((a, b) => (sortBy === 'score' ? b.score - a.score : b[sortBy] - a[sortBy]))
+    return sorted
+  }, [references, platform, sortBy])
 
   const handleUse = (ref: Reference) => {
     const topic = addTopicFromReference(ref)
@@ -66,7 +71,23 @@ export default function ReferencePage() {
               </button>
             ))}
           </div>
-          <SampleTag />
+          <div className="flex items-center gap-2">
+            <label htmlFor="ref-sort" className="text-[12px] text-[#6B7280]">
+              排序
+            </label>
+            <select
+              id="ref-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'score' | 'likes' | 'collects' | 'comments')}
+              className="input w-[130px] py-1.5 text-[12.5px]"
+            >
+              <option value="score">综合分从高到低</option>
+              <option value="likes">按点赞数</option>
+              <option value="collects">按收藏数</option>
+              <option value="comments">按评论数</option>
+            </select>
+            <SampleTag />
+          </div>
         </div>
 
         {list.length === 0 ? (

@@ -267,6 +267,15 @@ export default function Compose() {
   const xhsCardCount = limitCheck.counts.cards
   const xhsTags = article.xhs?.tags ?? []
 
+  /** 正文纯文本字数（不含空白）与预计阅读时长（按 400 字 / 分钟估算，仅公众号正文口径） */
+  const bodyChars = article.blocks.reduce((sum, b) => {
+    const text = `${b.text ?? ''}${(b.items ?? []).join('')}`.replace(/\s/g, '')
+    return sum + text.length
+  }, 0)
+  const readMinutes = bodyChars > 0 ? Math.max(1, Math.round(bodyChars / 400)) : 0
+  /** 自动保存时间（编辑即写入本地存储，updatedAt 即最近一次保存时间） */
+  const savedHM = article.updatedAt.length >= 16 ? article.updatedAt.slice(11, 16) : ''
+
   const titleOver = limitCheck.counts.title > titleLimit
   const bodyOver = limitCheck.counts.body > bodyLimit
   const cardsOver = limitCheck.counts.cards > cardsLimit
@@ -389,6 +398,18 @@ export default function Compose() {
               <span className="text-[#9AA3AF]">指纹 {article.fingerprint ?? '—'}</span>
               <span className="text-[#D9DEE6]">|</span>
               <span className="text-[#9AA3AF]">更新 {shortDateTime(article.updatedAt)}</span>
+              <span className="text-[#D9DEE6]">|</span>
+              <span
+                className={`inline-flex items-center gap-1 ${bodyOver ? 'font-medium text-red-600' : 'text-[#6B7280]'}`}
+                title="正文字数按非空白字符统计；超过平台限制会即时标红，并在导出 / 发布前阻断"
+              >
+                正文 {platform === 'xhs' ? xhsBodyCount : bodyChars} 字
+                {platform === 'xhs' ? ` / ${bodyLimit}` : ''} · 约 {readMinutes} 分钟阅读
+              </span>
+              <span className="text-[#D9DEE6]">|</span>
+              <span className="inline-flex items-center gap-1 text-[#1B7A43]" title="编辑内容会实时写入本地存储（localStorage），刷新或误关页面不丢稿">
+                <CheckCircle2 size={12} /> 草稿已自动保存{savedHM ? ` ${savedHM}` : ''}
+              </span>
             </div>
             {article.generation ? (
               <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-[#9AA3AF]">
@@ -427,6 +448,7 @@ export default function Compose() {
         ) : null}
 
         <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#F0F2F5] pt-3.5">
+          <span className="text-[11px] font-medium text-[#9AA3AF]">写作</span>
           <button
             type="button"
             disabled={!writable || Boolean(busy)}
@@ -437,6 +459,25 @@ export default function Compose() {
             {busy === `write:${article.id}` ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />}
             {busy === `write:${article.id}` ? '联网撰写中…' : 'AI 生成全文'}
           </button>
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={handleCopyMp}
+            disabled={
+              !writable ||
+              Boolean(busy) ||
+              article.blocks.every((b) => !(b.text ?? '').trim() && !(b.items ?? []).some((i) => i.trim()))
+            }
+            title="复制到公众号：把排版后的正文（内联样式）写入剪贴板，到公众号编辑器正文处直接粘贴即可（标题请在后台标题栏填写）"
+          >
+            <ClipboardCopy size={14} /> 复制到公众号
+          </button>
+          <button type="button" className="btn-ghost btn-sm" onClick={handleExport}>
+            <Download size={14} /> 导出
+          </button>
+
+          <span className="mx-1 h-4 w-px bg-[#E6E8EC]" />
+          <span className="text-[11px] font-medium text-[#9AA3AF]">校验与复核</span>
           <button
             type="button"
             disabled={!writable}
@@ -479,34 +520,20 @@ export default function Compose() {
           >
             设为可发布
           </button>
+
           <span className="mx-1 h-4 w-px bg-[#E6E8EC]" />
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
-            onClick={handleCopyMp}
-            disabled={
-              !writable ||
-              Boolean(busy) ||
-              article.blocks.every((b) => !(b.text ?? '').trim() && !(b.items ?? []).some((i) => i.trim()))
-            }
-            title="复制到公众号：把排版后的正文（内联样式）写入剪贴板，到公众号编辑器正文处直接粘贴即可（标题请在后台标题栏填写）"
-          >
-            <ClipboardCopy size={14} /> 复制到公众号
-          </button>
-          <button type="button" className="btn-ghost btn-sm" onClick={handleExport}>
-            <Download size={14} /> 导出
+          <span className="text-[11px] font-medium text-[#9AA3AF]">发布</span>
+          <button type="button" className="btn-quiet btn-sm" onClick={() => openPanel('publish')}>
+            <Settings2 size={14} /> 事实 / 合规 / 发布设置
           </button>
           <button
             type="button"
-            className="btn-quiet btn-sm"
+            className="btn-quiet btn-sm ml-auto text-[#B42318] hover:bg-[#FDF3F2] hover:text-[#96180F]"
             disabled={!writable || Boolean(busy)}
             title="重置本文：清空正文、事实与核查结果，回到空白草稿（不可恢复）"
             onClick={() => setResetOpen(true)}
           >
             <RotateCcw size={14} /> 重置
-          </button>
-          <button type="button" className="btn-quiet btn-sm ml-auto" onClick={() => openPanel('publish')}>
-            <Settings2 size={14} /> 事实 / 合规 / 发布设置
           </button>
         </div>
 

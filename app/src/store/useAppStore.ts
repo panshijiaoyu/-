@@ -365,6 +365,15 @@ function commitArticleMutation(
   return true
 }
 
+/** 最近一次联网选题任务的终态（成功不记录，失败 / 空结果记录；仅瞬时展示用，不持久化） */
+export interface TopicRunState {
+  /** 方向 key；'daily' = 小红书工坊使用的每日混合池；'all' = 一次生成全部方向 */
+  scope: string
+  status: 'failed' | 'empty'
+  message: string
+  at: string
+}
+
 /* ------------------------------------------------------------------ *
  * Store 类型
  * ------------------------------------------------------------------ */
@@ -410,6 +419,8 @@ export interface AppState {
   busyDirection: string | null
   /** 生成期间用户切 tab 想生成、但被 busy 拦下的方向 key（不持久化；以最后切的为准） */
   queuedDirection: string | null
+  /** 最近一次联网选题任务的失败 / 空结果终态（不持久化；成功后清空） */
+  topicRun: TopicRunState | null
 
   notify: (text: string, kind?: ToastMessage['kind']) => void
   clearToast: () => void
@@ -433,6 +444,8 @@ export interface AppState {
   /** 重置文章：清空正文 / 事实 / 核查结果 / 生成信息，回到空白草稿（不可恢复；写流水） */
   resetArticle: (id: string) => boolean
   deleteArticle: (id: string) => void
+  /** 批量删除文章（进回收站，可整批还原），返回删除篇数 */
+  deleteArticles: (ids: string[]) => number
   /**
    * 清空全部文章：移除所有文章 + 取消其待排期发布记录 + 写回收站流水。
    * 只读角色 / 无文章时返回 0（不改状态）；成功返回被清空的篇数。
@@ -453,6 +466,10 @@ export interface AppState {
   addXhsCard: (articleId: string, kind?: XhsCardKind) => string | null
   removeXhsCard: (articleId: string, cardId: string) => void
   moveXhsCard: (articleId: string, cardId: string, dir: -1 | 1) => void
+  /** 小红书：拖拽排序（按传入的新顺序重排卡片） */
+  reorderXhsCards: (articleId: string, orderedIds: string[]) => void
+  /** 小红书：把指定卡片设为封面（移到第 1 张） */
+  setXhsCardCover: (articleId: string, cardId: string) => void
   /** 小红书：为单张卡片生成 3:4 场景配图（AI 图像模型 / 设计渲染器） */
   generateXhsCardImage: (articleId: string, cardId: string) => Promise<boolean>
   /** 小红书：批量生成图集配图（onlyIdle=true 时跳过已有图） */
@@ -472,14 +489,18 @@ export interface AppState {
   // ---------- 状态机 ----------
   submitHumanReview: (articleId: string) => boolean
   markReady: (articleId: string) => boolean
-  rejectArticle: (articleId: string) => void
+  rejectArticle: (articleId: string, reason?: string) => void
   schedulePublish: (articleId: string, at: string) => boolean
+  /** 批量排期（仅对 READY 且通过出口门禁的文章生效），返回成功篇数与失败明细 */
+  schedulePublishMany: (articleIds: string[], at: string) => { ok: number; failed: Array<{ title: string; reason: string }> }
   markPublished: (articleId: string) => boolean
   generateShare: (articleId: string) => string | null
   revokeShare: (articleId: string) => void
 
   // ---------- 数据 ----------
   addMetric: (input: { articleId?: string; title: string; platform: Platform; date: string; fields: Record<string, number> }) => void
+  /** 批量录入（CSV / 粘贴导入）：一次写入并只记一条流水，返回成功条数 */
+  addMetrics: (inputs: Array<{ articleId?: string; title: string; platform: Platform; date: string; fields: Record<string, number> }>) => number
 
   // ---------- 记录流水 / 回收站 ----------
   addLog: (type: string, title: string, status?: string, operator?: string) => void
@@ -494,13 +515,19 @@ export interface AppState {
   // ---------- 系统设置 ----------
   setRole: (role: Role) => void
   addComplianceWord: (word: string, group: string, level: ComplianceWord['level']) => boolean
+  /** 批量导入词条（词库导入）：返回新增与跳过条数，只记一条流水 */
+  importComplianceWords: (items: Array<{ word: string; group: string; level: ComplianceWord['level'] }>) => { added: number; skipped: number }
   removeComplianceWord: (word: string, group: string) => void
   updatePlatformRule: (key: string, value: string) => void
   updatePlatformRuleVerify: (key: string, verifyStatus: PlatformRule['verifyStatus']) => void
   setAiLabel: (enabled: boolean, template?: string) => void
   setBrand: (patch: Partial<BrandConfig>) => void
   setDefaultStyle: (styleId: string) => void
-  addImage: (url: string, name?: string) => boolean
+  addImage: (
+    url: string,
+    name?: string,
+    extra?: { tags?: string[]; width?: number; height?: number; source?: 'url' | 'upload' },
+  ) => boolean
   removeImage: (id: string) => void
   exportAllData: () => string
   resetAllData: () => void
@@ -643,6 +670,7 @@ export const useAppStore = create<AppState>()(
       busy: null,
       busyDirection: null,
       queuedDirection: null,
+      topicRun: null,
 
       notify: (text, kind = 'info') => set({ toast: { id: uid('ts'), text, kind } }),
       clearToast: () => set({ toast: null }),
@@ -1047,11 +1075,45 @@ export const useAppStore = create<AppState>()(
           publishRecords: cancelScheduled(state.publishRecords, id),
           qualityReports,
           recycleBin: [
-            { id: uid('rc'), deletedAt: now(), payload: makeLog('文章', `删除文章：${article.title}`, '已删除', operatorOf(state.role)) },
+            {
+              id: uid('rc'),
+              deletedAt: now(),
+              payload: makeLog('文章', `删除文章：${article.title}`, '已删除', operatorOf(state.role)),
+              // 文章快照：可在「记录管理 · 回收站」还原（恢复后回到删除时的状态）
+              articles: [article],
+            },
             ...state.recycleBin,
           ],
         })
-        state.notify('文章已删除（回收站可查看流水）', 'success')
+        state.notify('文章已删除（回收站可还原）', 'success')
+      },
+
+      deleteArticles: (ids) => {
+        const state = get()
+        if (!canWrite(state.role)) {
+          state.notify('当前为「查看者」角色，无法删除', 'warn')
+          return 0
+        }
+        const idSet = new Set(ids)
+        const targets = state.articles.filter((a) => idSet.has(a.id))
+        if (targets.length === 0) return 0
+        const targetIds = new Set(targets.map((a) => a.id))
+        const qualityReports = withoutKeys(state.qualityReports, targetIds)
+        if (qualityReports !== state.qualityReports) setNamespaced('qualityReports', qualityReports)
+        const recycleItems: RecycleItem[] = targets.map((article) => ({
+          id: uid('rc'),
+          deletedAt: now(),
+          payload: makeLog('文章', `删除文章：${article.title}`, '已删除', operatorOf(state.role)),
+          articles: [article],
+        }))
+        set({
+          articles: state.articles.filter((a) => !idSet.has(a.id)),
+          publishRecords: targets.reduce((recs, a) => cancelScheduled(recs, a.id), state.publishRecords),
+          qualityReports,
+          recycleBin: [...recycleItems, ...state.recycleBin],
+        })
+        state.notify(`已删除 ${targets.length} 篇文章（回收站可还原）`, 'success')
+        return targets.length
       },
 
       clearAllArticles: () => {
@@ -1080,6 +1142,8 @@ export const useAppStore = create<AppState>()(
               id: uid('rc'),
               deletedAt: now(),
               payload: makeLog('文章', `清空全部文章：${count} 篇（${titleSummary}）`, '已清空', operatorOf(state.role)),
+              // 整批文章快照：回收站可一键还原
+              articles: [...state.articles],
             },
             ...state.recycleBin,
           ],
@@ -1426,6 +1490,37 @@ export const useAppStore = create<AppState>()(
         const next = [...cards]
         ;[next[idx], next[target]] = [next[target], next[idx]]
         get().updateXhs(articleId, { cards: next })
+      },
+
+      reorderXhsCards: (articleId, orderedIds) => {
+        const state = get()
+        if (!canWrite(state.role)) return
+        const article = state.articles.find((a) => a.id === articleId)
+        const cards = article?.xhs?.cards
+        if (!cards || cards.length < 2) return
+        const byId = new Map(cards.map((c) => [c.id, c]))
+        const ordered = orderedIds
+          .map((id) => byId.get(id))
+          .filter((c): c is NonNullable<typeof c> => Boolean(c))
+        if (ordered.length !== cards.length) return
+        const changed = ordered.some((c, i) => c.id !== cards[i].id)
+        if (changed) get().updateXhs(articleId, { cards: ordered })
+      },
+
+      setXhsCardCover: (articleId, cardId) => {
+        const state = get()
+        if (!canWrite(state.role)) {
+          state.notify('当前为「查看者」角色，无法调整卡片', 'warn')
+          return
+        }
+        const article = state.articles.find((a) => a.id === articleId)
+        const cards = article?.xhs?.cards
+        if (!cards) return
+        const idx = cards.findIndex((c) => c.id === cardId)
+        if (idx <= 0) return
+        const next = [cards[idx], ...cards.filter((_, i) => i !== idx)]
+        get().updateXhs(articleId, { cards: next })
+        state.notify('已设为封面（移到第 1 张）', 'success')
       },
 
       generateXhsCardImage: async (articleId, cardId) => {
@@ -1776,7 +1871,7 @@ export const useAppStore = create<AppState>()(
         return true
       },
 
-      rejectArticle: (articleId) => {
+      rejectArticle: (articleId, reason) => {
         const state = get()
         const article = state.articles.find((a) => a.id === articleId)
         if (!article) return
@@ -1790,13 +1885,27 @@ export const useAppStore = create<AppState>()(
           return
         }
         const nextCount = Math.min(MAX_RETURN, article.returnCount + 1)
+        const trimmedReason = (reason ?? '').trim()
         set({
           articles: state.articles.map((a) =>
-            a.id === articleId ? { ...a, status: 'REJECTED', returnCount: nextCount, updatedAt: now() } : a,
+            a.id === articleId
+              ? {
+                  ...a,
+                  status: 'REJECTED',
+                  returnCount: nextCount,
+                  lastReturnReason: trimmedReason || a.lastReturnReason,
+                  updatedAt: now(),
+                }
+              : a,
           ),
           publishRecords: cancelScheduled(state.publishRecords, articleId),
           recordLogs: [
-            makeLog('复核', `退回修改：${article.title}（第 ${nextCount} 次退回）`, '待处理', operatorOf(state.role)),
+            makeLog(
+              '复核',
+              `退回修改：${article.title}（第 ${nextCount} 次退回）${trimmedReason ? ` · 原因：${trimmedReason}` : ''}`,
+              '待处理',
+              operatorOf(state.role),
+            ),
             ...state.recordLogs,
           ],
         })
@@ -1847,6 +1956,64 @@ export const useAppStore = create<AppState>()(
         })
         state.notify(`已排期：${at}`, 'success')
         return true
+      },
+
+      schedulePublishMany: (articleIds, at) => {
+        const state = get()
+        const failed: Array<{ title: string; reason: string }> = []
+        if (!canWrite(state.role)) {
+          state.notify('当前为「查看者」角色，无法排期', 'warn')
+          return { ok: 0, failed }
+        }
+        if (!at) {
+          state.notify('请选择排期时间', 'error')
+          return { ok: 0, failed }
+        }
+        const wanted = new Set(articleIds)
+        const scheduable: Article[] = []
+        state.articles.forEach((article) => {
+          if (!wanted.has(article.id)) return
+          if (article.status !== 'READY') {
+            failed.push({ title: article.title, reason: '仅「可发布」状态可排期' })
+            return
+          }
+          const gate = canBeReady(article, state.complianceWords, state.platformRules)
+          if (!gate.ok) {
+            failed.push({ title: article.title, reason: gate.reasons.join('；') })
+            return
+          }
+          scheduable.push(article)
+        })
+        if (scheduable.length === 0) {
+          state.notify(failed.length > 0 ? `批量排期未执行：${failed[0].reason}` : '未选择可排期的文章', 'error')
+          return { ok: 0, failed }
+        }
+        const ids = new Set(scheduable.map((a) => a.id))
+        const records: PublishRecord[] = scheduable.map((article) => ({
+          id: uid('pb'),
+          articleId: article.id,
+          platform: article.platform,
+          title: article.title,
+          scheduledAt: at,
+          status: 'scheduled',
+          exportType: article.platform === 'wechat' ? 'wechat-html' : 'xhs-html',
+        }))
+        set({
+          articles: state.articles.map((a) => (ids.has(a.id) ? { ...a, status: 'SCHEDULED', updatedAt: now() } : a)),
+          publishRecords: [...records, ...state.publishRecords],
+          recordLogs: [
+            makeLog('发布', `批量排期发布 ${records.length} 篇（${at}）`, '待处理', operatorOf(state.role)),
+            ...scheduable.map((a) => makeLog('发布', `排期发布：${a.title}（${at}）`, '待处理', operatorOf(state.role))),
+            ...state.recordLogs,
+          ],
+        })
+        state.notify(
+          failed.length > 0
+            ? `已排期 ${scheduable.length} 篇，${failed.length} 篇未通过门禁（${failed[0].title}：${failed[0].reason}）`
+            : `已批量排期 ${scheduable.length} 篇：${at}`,
+          failed.length > 0 ? 'warn' : 'success',
+        )
+        return { ok: scheduable.length, failed }
       },
 
       markPublished: (articleId) => {
@@ -1961,6 +2128,36 @@ export const useAppStore = create<AppState>()(
         state.notify('数据已录入', 'success')
       },
 
+      addMetrics: (inputs) => {
+        const state = get()
+        if (!canWrite(state.role)) {
+          state.notify('当前为「查看者」角色，无法录入数据', 'warn')
+          return 0
+        }
+        const valid = inputs.filter((i) => i.title.trim() && i.date && Object.keys(i.fields).length > 0)
+        if (valid.length === 0) {
+          state.notify('没有可导入的有效数据行', 'warn')
+          return 0
+        }
+        const records: MetricRecord[] = valid.map((input) => ({
+          id: uid('mr'),
+          articleId: input.articleId,
+          title: input.title.trim(),
+          platform: input.platform,
+          date: input.date,
+          fields: input.fields,
+        }))
+        set({
+          metrics: [...records, ...state.metrics],
+          recordLogs: [
+            makeLog('数据', `批量导入 ${records.length} 条数据（${valid[0].platform === 'wechat' ? '公众号' : '小红书'}，${valid[0].date} 起）`, '已完成', operatorOf(state.role)),
+            ...state.recordLogs,
+          ],
+        })
+        state.notify(`已批量导入 ${records.length} 条数据`, 'success')
+        return records.length
+      },
+
       /* ================= 记录流水 ================= */
       addLog: (type, title, status = '已完成', operator) => {
         const state = get()
@@ -2044,11 +2241,25 @@ export const useAppStore = create<AppState>()(
         const idSet = new Set(ids)
         const items = state.recycleBin.filter((r) => idSet.has(r.id))
         if (items.length === 0) return
+        // 文章快照还原：跳过当前已存在的同 id 文章（避免重复），按原顺序补回
+        const existingIds = new Set(state.articles.map((a) => a.id))
+        const restoredArticles: Article[] = []
+        items.forEach((item) => {
+          ;(item.articles ?? []).forEach((a) => {
+            if (existingIds.has(a.id)) return
+            existingIds.add(a.id)
+            restoredArticles.push(a)
+          })
+        })
         set({
           recycleBin: state.recycleBin.filter((r) => !idSet.has(r.id)),
           recordLogs: [...items.map((i) => ({ ...i.payload, time: now() })), ...state.recordLogs],
+          ...(restoredArticles.length > 0 ? { articles: [...restoredArticles, ...state.articles] } : {}),
         })
-        state.notify(`已恢复 ${items.length} 条记录`, 'success')
+        state.notify(
+          `已恢复 ${items.length} 条记录${restoredArticles.length > 0 ? `，并还原 ${restoredArticles.length} 篇文章` : ''}`,
+          'success',
+        )
       },
 
       purgeFromRecycle: (ids) => {
@@ -2108,9 +2319,56 @@ export const useAppStore = create<AppState>()(
           complianceWords: [{ word: trimmed, group, level }, ...state.complianceWords],
           // 词库变化 → 全量合规结论与指纹缓存失效（下次预检/出口复检都会实时重算）
           articles: resetArticleCaches(state.articles),
+          recordLogs: [makeLog('系统', `新增合规词条：${trimmed}（${group} · ${level === 'block' ? '高危阻断' : '提示'}）`, '已完成', operatorOf(state.role)), ...state.recordLogs],
         })
         state.notify('词条已添加；既有文章的合规结论已失效，将在下一次预检/发布出口实时复检', 'success')
         return true
+      },
+
+      importComplianceWords: (items) => {
+        const state = get()
+        if (!canAdmin(state.role)) {
+          state.notify('仅「管理员」可维护合规词库', 'warn')
+          return { added: 0, skipped: items.length }
+        }
+        const seen = new Set(state.complianceWords.map((w) => `${w.group}__${w.word}`))
+        const addedList: ComplianceWord[] = []
+        let skipped = 0
+        items.forEach((item) => {
+          const word = (item.word ?? '').trim()
+          const group = (item.group ?? '').trim()
+          const level: ComplianceWord['level'] = item.level === 'block' ? 'block' : 'warn'
+          if (!word || !group) {
+            skipped += 1
+            return
+          }
+          const key = `${group}__${word}`
+          if (seen.has(key)) {
+            skipped += 1
+            return
+          }
+          seen.add(key)
+          addedList.push({ word, group, level })
+        })
+        if (addedList.length === 0) {
+          state.notify('没有可导入的新词条（可能已存在或格式不正确）', 'warn')
+          return { added: 0, skipped }
+        }
+        set({
+          complianceWords: [...addedList, ...state.complianceWords],
+          articles: resetArticleCaches(state.articles),
+          recordLogs: [
+            makeLog(
+              '系统',
+              `批量导入合规词条：新增 ${addedList.length} 条${skipped > 0 ? `（跳过 ${skipped} 条）` : ''}`,
+              '已完成',
+              operatorOf(state.role),
+            ),
+            ...state.recordLogs,
+          ],
+        })
+        state.notify(`已导入 ${addedList.length} 条词条${skipped > 0 ? `，跳过 ${skipped} 条` : ''}；既有文章合规结论已失效`, 'success')
+        return { added: addedList.length, skipped }
       },
 
       removeComplianceWord: (word, group) => {
@@ -2122,6 +2380,7 @@ export const useAppStore = create<AppState>()(
         set({
           complianceWords: state.complianceWords.filter((w) => !(w.word === word && w.group === group)),
           articles: resetArticleCaches(state.articles),
+          recordLogs: [makeLog('系统', `删除合规词条：${word}（${group}）`, '已完成', operatorOf(state.role)), ...state.recordLogs],
         })
         state.notify('词条已删除；既有文章的合规结论已失效', 'success')
       },
@@ -2132,8 +2391,11 @@ export const useAppStore = create<AppState>()(
           state.notify('仅「管理员」可修改平台规则', 'warn')
           return
         }
+        const prev = state.platformRules.find((r) => r.key === key)
+        const label = prev?.label ?? key
         set({
           platformRules: state.platformRules.map((r) => (r.key === key ? { ...r, value } : r)),
+          recordLogs: [makeLog('系统', `修改平台规则：${label} ${prev?.value ?? '—'} → ${value}${prev?.unit ?? ''}`, '已完成', operatorOf(state.role)), ...state.recordLogs],
         })
       },
 
@@ -2143,8 +2405,13 @@ export const useAppStore = create<AppState>()(
           state.notify('仅「管理员」可修改核实状态', 'warn')
           return
         }
+        const prev = state.platformRules.find((r) => r.key === key)
         set({
           platformRules: state.platformRules.map((r) => (r.key === key ? { ...r, verifyStatus } : r)),
+          recordLogs: [
+            makeLog('系统', `平台规则核实状态：${prev?.label ?? key} → ${verifyStatus === 'verified' ? '已核实' : '待核实'}`, '已完成', operatorOf(state.role)),
+            ...state.recordLogs,
+          ],
         })
       },
 
@@ -2158,6 +2425,7 @@ export const useAppStore = create<AppState>()(
         set({
           aiLabelEnabled: enabled === true,
           aiLabelTemplate: typeof template === 'string' ? template : state.aiLabelTemplate,
+          recordLogs: [makeLog('系统', `更新 AI 标识设置：${enabled === true ? '开启' : '关闭'}${typeof template === 'string' ? '（含文案模板）' : ''}`, '已完成', operatorOf(state.role)), ...state.recordLogs],
         })
       },
 
@@ -2181,22 +2449,28 @@ export const useAppStore = create<AppState>()(
         state.notify('已设为默认排版风格', 'success')
       },
 
-      addImage: (url, name) => {
+      addImage: (url, name, extra) => {
         const state = get()
         if (!canWrite(state.role)) {
           state.notify('当前为「查看者」角色，无法添加配图', 'warn')
           return false
         }
         const trimmed = url.trim()
-        if (!/^https?:\/\//i.test(trimmed)) {
-          state.notify('请输入以 http:// 或 https:// 开头的图片地址', 'error')
+        const isData = /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(trimmed)
+        if (!isData && !/^https?:\/\//i.test(trimmed)) {
+          state.notify('请输入以 http:// 或 https:// 开头的图片地址，或直接上传本地图片', 'error')
           return false
         }
+        const tags = (extra?.tags ?? []).map((t) => t.trim()).filter(Boolean)
         const asset: ImageAsset = {
           id: uid('img'),
           url: trimmed,
           name: name?.trim() || `配图 ${state.images.length + 1}`,
           createdAt: now(),
+          source: extra?.source ?? (isData ? 'upload' : 'url'),
+          ...(tags.length > 0 ? { tags } : {}),
+          ...(extra?.width ? { width: extra.width } : {}),
+          ...(extra?.height ? { height: extra.height } : {}),
         }
         set({ images: [asset, ...state.images] })
         state.notify('配图已添加', 'success')
@@ -2267,6 +2541,7 @@ export const useAppStore = create<AppState>()(
           directionPools: readDirectionPools(),
           busyDirection: null,
           queuedDirection: null,
+          topicRun: null,
           qualityReports: {},
           xhsWorkbench: {},
           llmConfig: readLlmConfig(),
@@ -2313,6 +2588,7 @@ export const useAppStore = create<AppState>()(
               topics: [...res.topics, ...cur.topics],
               dailyPool: res.pool,
               busy: null,
+              topicRun: null,
               recordLogs: [
                 makeLog(
                   '选题',
@@ -2332,7 +2608,17 @@ export const useAppStore = create<AppState>()(
               'success',
             )
           } else {
-            set({ dailyPool: res.pool, busy: null })
+            // 失败 / 空结果都落终态：界面据此显示「失败 + 重试」或「暂无新选题」，不再让按钮停在生成中
+            set({
+              dailyPool: res.pool,
+              busy: null,
+              topicRun: {
+                scope: 'daily',
+                status: res.failed ? 'failed' : 'empty',
+                message: res.message ?? (res.pool.degraded ? '联网不可用，未生成新选题（已标记降级）' : '本次未找到新选题，请稍后再试'),
+                at: now(),
+              },
+            })
             // 区分「无新结果」（pool 未变、未降级）与「联网异常」（pool.degraded=true）
             cur.notify(
               res.message ?? (res.pool.degraded ? '联网不可用，未生成新选题（已标记降级）' : '本次未找到新选题，请稍后再试'),
@@ -2340,8 +2626,12 @@ export const useAppStore = create<AppState>()(
             )
           }
         } catch (err) {
-          set({ busy: null })
-          get().notify(`每日选题生成失败：${(err as Error).message || '未知错误'}`, 'warn')
+          const msg = (err as Error).message || '未知错误'
+          set({
+            busy: null,
+            topicRun: { scope: 'daily', status: 'failed', message: `每日选题生成失败：${msg}`, at: now() },
+          })
+          get().notify(`每日选题生成失败：${msg}`, 'warn')
         }
       },
 
@@ -2398,10 +2688,17 @@ export const useAppStore = create<AppState>()(
             // ① 联网异常（pool.degraded=true，空池）→ 镜像降级态，明确告知是降级；
             // ② 只是没拿到新结果 → 原池一字不动（不写库、不置 degraded），仅提示稍后再试。
             if (res.pool.degraded) {
-              set({ busy: null, dailyPool: res.pool })
+              set({
+                busy: null,
+                dailyPool: res.pool,
+                topicRun: { scope: 'daily', status: res.failed ? 'failed' : 'empty', message: res.message ?? '联网不可用，换一批未生效（已标记降级）', at: now() },
+              })
               cur.notify(res.message ?? '联网不可用，换一批未生效（已标记降级）', 'warn')
             } else {
-              set({ busy: null })
+              set({
+                busy: null,
+                topicRun: { scope: 'daily', status: res.failed ? 'failed' : 'empty', message: res.message ?? '本次未找到新选题，请稍后再试', at: now() },
+              })
               cur.notify(res.message ?? '本次未找到新选题，请稍后再试', 'info')
             }
             return
@@ -2415,6 +2712,7 @@ export const useAppStore = create<AppState>()(
             topics: [...freshTopics, ...cur.topics],
             dailyPool: pool,
             busy: null,
+            topicRun: null,
             recordLogs: [
               makeLog(
                 '选题',
@@ -2432,8 +2730,9 @@ export const useAppStore = create<AppState>()(
             res.message ? 'info' : 'success',
           )
         } catch (err) {
-          set({ busy: null })
-          get().notify(`换一批失败：${(err as Error).message || '未知错误'}`, 'warn')
+          const msg = (err as Error).message || '未知错误'
+          set({ busy: null, topicRun: { scope: 'daily', status: 'failed', message: `换一批失败：${msg}`, at: now() } })
+          get().notify(`换一批失败：${msg}`, 'warn')
         }
       },
 
@@ -2469,6 +2768,7 @@ export const useAppStore = create<AppState>()(
               directionPools: pools,
               busy: null,
               busyDirection: null,
+              topicRun: null,
               recordLogs: [
                 makeLog(
                   '选题',
@@ -2486,14 +2786,28 @@ export const useAppStore = create<AppState>()(
               'success',
             )
           } else if (res.message) {
-            set({ directionPools: pools, busy: null, busyDirection: null })
+            set({
+              directionPools: pools,
+              busy: null,
+              busyDirection: null,
+              topicRun: {
+                scope: direction,
+                status: res.failed || res.pool.degraded ? 'failed' : 'empty',
+                message: res.message,
+                at: now(),
+              },
+            })
             cur.notify(res.message, res.pool.degraded ? 'warn' : 'info')
           } else {
             // 复用当日池：静默同步内存镜像，不打扰用户
-            set({ directionPools: pools, busy: null, busyDirection: null })
+            set({ directionPools: pools, busy: null, busyDirection: null, topicRun: null })
           }
         } catch (err) {
-          set({ busy: null, busyDirection: null })
+          set({
+            busy: null,
+            busyDirection: null,
+            topicRun: { scope: direction, status: 'failed', message: `生成「${directionLabel(direction)}」选题失败：${(err as Error).message || '未知错误'}`, at: now() },
+          })
           get().notify(`生成「${directionLabel(direction)}」选题失败：${(err as Error).message || '未知错误'}`, 'warn')
         } finally {
           drainQueuedDirection(get, set)
@@ -2541,6 +2855,7 @@ export const useAppStore = create<AppState>()(
               directionPools: pools,
               busy: null,
               busyDirection: null,
+              topicRun: null,
               recordLogs: [
                 makeLog(
                   '选题',
@@ -2556,13 +2871,27 @@ export const useAppStore = create<AppState>()(
               'success',
             )
           } else if (res.message) {
-            set({ directionPools: pools, busy: null, busyDirection: null })
+            set({
+              directionPools: pools,
+              busy: null,
+              busyDirection: null,
+              topicRun: {
+                scope: direction,
+                status: res.failed || res.pool.degraded ? 'failed' : 'empty',
+                message: res.message,
+                at: now(),
+              },
+            })
             cur.notify(res.message, res.pool.degraded ? 'warn' : 'info')
           } else {
-            set({ directionPools: pools, busy: null, busyDirection: null })
+            set({ directionPools: pools, busy: null, busyDirection: null, topicRun: null })
           }
         } catch (err) {
-          set({ busy: null, busyDirection: null })
+          set({
+            busy: null,
+            busyDirection: null,
+            topicRun: { scope: direction, status: 'failed', message: `换一批「${label}」失败：${(err as Error).message || '未知错误'}`, at: now() },
+          })
           get().notify(`换一批「${label}」失败：${(err as Error).message || '未知错误'}`, 'warn')
         } finally {
           drainQueuedDirection(get, set)
@@ -2587,8 +2916,9 @@ export const useAppStore = create<AppState>()(
           state.notify(`今日 ${TOPIC_DIRECTIONS.length} 个方向的选题均已生成（可点「换一批」刷新当前方向）`, 'info')
           return
         }
-        set({ busy: 'topics', busyDirection: null, queuedDirection: null })
+        set({ busy: 'topics', busyDirection: null, queuedDirection: null, topicRun: null })
         const failures: string[] = []
+        let hardFailed = false
         let totalAdded = 0
         let doneDirs = 0
         try {
@@ -2628,16 +2958,31 @@ export const useAppStore = create<AppState>()(
                 })
               } else if (res.message) {
                 set({ directionPools: pools })
+                if (res.failed || res.pool.degraded) hardFailed = true
                 failures.push(`${d.label}：${res.message}`)
               } else {
                 set({ directionPools: pools })
               }
             } catch (err) {
+              hardFailed = true
               failures.push(`${d.label}：${(err as Error).message || '未知错误'}`)
             }
           }
         } finally {
-          set({ busy: null, busyDirection: null })
+          set({
+            busy: null,
+            busyDirection: null,
+            ...(failures.length > 0
+              ? {
+                  topicRun: {
+                    scope: 'all',
+                    status: (hardFailed ? 'failed' : 'empty') as TopicRunState['status'],
+                    message: `部分方向未生成：${failures.join('；')}`,
+                    at: now(),
+                  },
+                }
+              : { topicRun: null }),
+          })
           drainQueuedDirection(get, set)
         }
         if (failures.length > 0) {
